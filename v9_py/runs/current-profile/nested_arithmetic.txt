@@ -1,0 +1,38 @@
+         803061 function calls (738202 primitive calls) in 0.890 seconds
+
+   Ordered by: cumulative time
+   List reduced from 295 to 30 due to restriction <30>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.012    0.012    0.944    0.944 /teamspace/studios/this_studio/RCA Learning/v9_py/src/workflow.py:120(run)
+      650    0.013    0.000    0.810    0.001 /teamspace/studios/this_studio/RCA Learning/v9_py/src/workflow.py:196(step)
+3244/1345    0.003    0.000    0.513    0.000 {built-in method builtins.next}
+  709/668    0.001    0.000    0.512    0.001 /teamspace/studios/this_studio/RCA Learning/v9_py/src/workflow.py:850(acquire)
+  709/668    0.001    0.000    0.510    0.001 /teamspace/studios/this_studio/RCA Learning/v9_py/src/workflow.py:205(<genexpr>)
+  709/668    0.001    0.000    0.489    0.001 /teamspace/studios/this_studio/RCA Learning/v9_py/src/workflow.py:255(service_events)
+  709/668    0.004    0.000    0.488    0.001 /teamspace/studios/this_studio/RCA Learning/v9_py/src/workflow.py:676(investigate)
+     1054    0.006    0.000    0.242    0.000 /teamspace/studios/this_studio/RCA Learning/v9_py/src/workflow.py:911(verify)
+      923    0.024    0.000    0.238    0.000 /teamspace/studios/this_studio/RCA Learning/v9_py/src/workflow.py:631(observe)
+ 1706/706    0.012    0.000    0.222    0.000 /teamspace/studios/this_studio/RCA Learning/v9_py/src/workflow.py:409(complete)
+      851    0.004    0.000    0.167    0.000 /teamspace/studios/this_studio/RCA Learning/v9_py/src/computation.py:247(evaluate)
+    61/57    0.011    0.000    0.163    0.003 /teamspace/studios/this_studio/RCA Learning/v9_py/src/workflow.py:771(abstract)
+ 2843/884    0.016    0.000    0.132    0.000 /teamspace/studios/this_studio/RCA Learning/v9_py/src/computation.py:261(_evaluate)
+15442/8923    0.014    0.000    0.099    0.000 /teamspace/studios/this_studio/RCA Learning/v9_py/src/computation.py:59(validate)
+23790/19040    0.011    0.000    0.096    0.000 /teamspace/studios/this_studio/RCA Learning/v9_py/src/computation.py:26(structural_key)
+ 1128/859    0.002    0.000    0.095    0.000 /teamspace/studios/this_studio/RCA Learning/v9_py/src/workflow.py:539(completed)
+4836/3044    0.077    0.000    0.088    0.000 /teamspace/studios/this_studio/RCA Learning/v9_py/src/computation.py:36(_structural_key)
+      651    0.013    0.000    0.085    0.000 /teamspace/studios/this_studio/RCA Learning/v9_py/src/scheduler.py:59(refresh)
+       47    0.005    0.000    0.081    0.002 /teamspace/studios/this_studio/RCA Learning/v9_py/src/workflow.py:807(verify_abstraction)
+      201    0.001    0.000    0.075    0.000 /teamspace/studios/this_studio/RCA Learning/v9_py/src/workflow.py:749(proposals)
+4292/2217    0.013    0.000    0.074    0.000 /teamspace/studios/this_studio/RCA Learning/v9_py/src/computation.py:464(argument)
+     2199    0.011    0.000    0.071    0.000 /teamspace/studios/this_studio/RCA Learning/v9_py/src/computation.py:188(generalize)
+     6803    0.028    0.000    0.066    0.000 /teamspace/studios/this_studio/RCA Learning/v9_py/src/policies.py:33(investigations)
+      897    0.009    0.000    0.066    0.000 /teamspace/studios/this_studio/RCA Learning/v9_py/src/computation.py:108(bind)
+4530/2501    0.028    0.000    0.063    0.000 /teamspace/studios/this_studio/RCA Learning/v9_py/src/computation.py:68(_validate)
+    88/86    0.000    0.000    0.050    0.001 /teamspace/studios/this_studio/RCA Learning/v9_py/src/primitives/integer.py:47(_select)
+    88/86    0.002    0.000    0.050    0.001 /teamspace/studios/this_studio/RCA Learning/v9_py/src/primitives/matching.py:130(conditional)
+2315/1666    0.027    0.000    0.048    0.000 /teamspace/studios/this_studio/RCA Learning/v9_py/src/computation.py:197(build)
+      364    0.001    0.000    0.048    0.000 /teamspace/studios/this_studio/RCA Learning/v9_py/src/workflow.py:937(_rank)
+     1385    0.006    0.000    0.047    0.000 /teamspace/studios/this_studio/RCA Learning/v9_py/src/workflow.py:176(attach_root)
+
+

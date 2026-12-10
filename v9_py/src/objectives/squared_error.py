@@ -33,6 +33,9 @@ class SquaredErrorRequirement:
     def loss(self, outputs: np.ndarray) -> np.ndarray:
         return _squared_errors(outputs, self.target)
 
+    def priority_rank(self, behavior):
+        return self.rank(self.loss(behavior.values), 0., 0.)
+
     def shifted(self, offset):
         """Loss-preserving additive inversion, with observation alignment unchanged."""
         if row_count(offset) != row_count(self.target):

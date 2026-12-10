@@ -1,0 +1,94 @@
+{
+  "tests": 85,
+  "source_lines": 3016,
+  "files": {
+    "v9_py/src/computation.py": {
+      "lines": 498,
+      "sha256": "62b0af87319a3d8d4bdbc0e7bf525c325533099067abb55b7e9554489ff69f19"
+    },
+    "v9_py/src/frontier.py": {
+      "lines": 70,
+      "sha256": "545b9eb19314df1bb0150114d3e01aba5336e7722b9e170770ce64a2940d1a48"
+    },
+    "v9_py/src/language.py": {
+      "lines": 136,
+      "sha256": "0b3bf81af6e50e64cb5b3cd6bac7e953421632926b5acfb427395a41c314bc51"
+    },
+    "v9_py/src/objectives/comparison.py": {
+      "lines": 29,
+      "sha256": "8ba222deb2e67065884fb8541115ffcff7cc0f80253022a0477d419434f8a145"
+    },
+    "v9_py/src/objectives/exact_boolean.py": {
+      "lines": 59,
+      "sha256": "72493fe6e76c02d8e23ea49b74bfd3a904f3901519675913ca672a7deb22d965"
+    },
+    "v9_py/src/objectives/exact_match.py": {
+      "lines": 113,
+      "sha256": "0dd6a982cd8125d51ae9d952636119ba3011d6948a9885928c8888af3d41653c"
+    },
+    "v9_py/src/objectives/squared_error.py": {
+      "lines": 82,
+      "sha256": "304a73d5a7c3b42bc503961866cf0819e5caebab8ea4eec71543e9b0a4cff9d1"
+    },
+    "v9_py/src/plugins.py": {
+      "lines": 185,
+      "sha256": "30178eec599d8d660c6237e927314dd2c92de86e22706049c9d644ff8138ce5c"
+    },
+    "v9_py/src/policies.py": {
+      "lines": 134,
+      "sha256": "1779f98a5fdd6eb7cce92dba0e4d35223095a3926695b0ce6070677d9080229a"
+    },
+    "v9_py/src/primitives/boolean.py": {
+      "lines": 150,
+      "sha256": "1e844dbf0bede116f5f7f13a872921718e73d589dd42f7daf002f9c694f686ef"
+    },
+    "v9_py/src/primitives/integer.py": {
+      "lines": 73,
+      "sha256": "97e3dcf9bd1552eacc3920021c65b5900b7bcbc168a8887f137f59ea56d68ca0"
+    },
+    "v9_py/src/primitives/product.py": {
+      "lines": 59,
+      "sha256": "f4827d3a58c7060ec99bacf3c4d660d83fc2918fe268eacb5a0e86cf232bd4e1"
+    },
+    "v9_py/src/primitives/real.py": {
+      "lines": 212,
+      "sha256": "60137097ed8cd66127d8b06cc057c5e86cbd62d677b174d1f25f99bc8346ea0d"
+    },
+    "v9_py/src/primitives/sequence.py": {
+      "lines": 113,
+      "sha256": "2b5ff0437ec0a47c1856f7244ee6390fca9c29d27c50d1d626a34144a80e8d7d"
+    },
+    "v9_py/src/representation.py": {
+      "lines": 193,
+      "sha256": "0cd4030bda0b4a3b1d6a7b6155e94fa7470400cbb448f2bc8f42eb7e5193cca1"
+    },
+    "v9_py/src/scheduler.py": {
+      "lines": 89,
+      "sha256": "67431b173a5dc2b52b973432c467bcdde047df131c1655cdd6e631c14298d290"
+    },
+    "v9_py/src/workflow.py": {
+      "lines": 821,
+      "sha256": "ad39e6a9abc53fe9630a4f5e9973e007f195305e3b44e63c95c4c1219ea8460e"
+    }
+  },
+  "examples": {
+    "negation": {
+      "services": 1,
+      "fit_exact": "4/4",
+      "verification_exact": "6/6",
+      "stop": "satisfied"
+    },
+    "square": {
+      "services": 1,
+      "fit_mse": 0.00026,
+      "verification_mse": 0.000415,
+      "stop": "satisfied"
+    },
+    "reuse": {
+      "services": 51,
+      "fit_mse": 0,
+      "verification_mse": 0,
+      "stop": "satisfied"
+    }
+  }
+}

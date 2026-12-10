@@ -1,0 +1,159 @@
+{
+  "program": "Application(definition='not', arguments=(Input(type='bool'),), type='bool')",
+  "scores": {
+    "fit": {
+      "mean_loss": 0.0
+    },
+    "verification": {
+      "mean_loss": 0.0
+    }
+  },
+  "telemetry": {
+    "run": {
+      "cpu_seconds": 0.0007950709999999805,
+      "wall_seconds": 0.0007998499786481261,
+      "budgets": {
+        "wall": null,
+        "cpu": null,
+        "work": 1
+      },
+      "termination": "budget",
+      "exception": null,
+      "completed_services": 1
+    },
+    "progress": {
+      "initial": {
+        "cpu_seconds": 0.0002290199999999687,
+        "wall_seconds": 0.0002345299581065774,
+        "revision": 0,
+        "rank": [
+          1,
+          1.0001
+        ],
+        "feasible": true,
+        "all_constraints_established": true,
+        "objective_satisfied": false
+      },
+      "final": {
+        "cpu_seconds": 0.0006952519999999796,
+        "wall_seconds": 0.0007009099936112761,
+        "revision": 1,
+        "rank": [
+          0,
+          0.0002
+        ],
+        "feasible": true,
+        "all_constraints_established": true,
+        "objective_satisfied": true
+      },
+      "commits": 1,
+      "first_objective_satisfaction": {
+        "cpu_seconds": 0.0006952519999999796,
+        "wall_seconds": 0.0007009099936112761,
+        "revision": 1,
+        "rank": [
+          0,
+          0.0002
+        ],
+        "feasible": true,
+        "all_constraints_established": true,
+        "objective_satisfied": true
+      },
+      "first_satisfactory_incumbent": {
+        "cpu_seconds": 0.0006952519999999796,
+        "wall_seconds": 0.0007009099936112761,
+        "revision": 1,
+        "rank": [
+          0,
+          0.0002
+        ],
+        "feasible": true,
+        "all_constraints_established": true,
+        "objective_satisfied": true
+      },
+      "search_after_satisfaction": {
+        "cpu_seconds": 9.981900000000099e-05,
+        "wall_seconds": 9.893998503684998e-05
+      }
+    },
+    "investigations": {
+      "explore": {
+        "services": 1,
+        "expenditure": 1,
+        "cpu_seconds": 0.000437551000000036,
+        "pending": 1,
+        "reported_gain": 0.9999,
+        "services_with_gain": 1
+      }
+    },
+    "discovery": {
+      "returned_hypotheses": 1,
+      "completed_assessments": 1,
+      "full_program_assessments": 1,
+      "new_retained_structures": 1
+    },
+    "evidence": {
+      "fitting": {
+        "observe_calls": 2,
+        "rows_evaluated": 8,
+        "rows_reused": 0
+      },
+      "verification": {
+        "observe_calls": 2,
+        "rows_evaluated": 12,
+        "rows_reused": 0
+      },
+      "staged_rejections": 0,
+      "staged_invalid": 0
+    },
+    "language": {
+      "abstraction_proposals": 0,
+      "invalid_abstractions": 0,
+      "valid_abstraction_assessments": 0,
+      "utility_rejections": 0,
+      "other_policy_rejections": 0,
+      "admissions": 0,
+      "usage": {
+        "not": {
+          "hypothesis_activations": 1,
+          "capability_cpu_seconds": 0.0,
+          "improving_program_revisions_with_gain": 1,
+          "final_program_occurrences": 1
+        }
+      }
+    },
+    "resources": {
+      "frontier_structures": 2,
+      "pending_dependencies": 0,
+      "behavior_cache_entries": 4,
+      "requirement_cache_entries": 1,
+      "index_instances": 0
+    },
+    "trace": [
+      {
+        "event": "commit",
+        "cpu_seconds": 0.0006952519999999796,
+        "wall_seconds": 0.0007009099936112761,
+        "revision": 1,
+        "rank": [
+          0,
+          0.0002
+        ],
+        "feasible": true,
+        "all_constraints_established": true,
+        "objective_satisfied": true
+      },
+      {
+        "event": "service",
+        "purpose": "explore",
+        "service": 1,
+        "status": "pending",
+        "expenditure": 1,
+        "cpu_seconds": 0.000437551000000036,
+        "gain": 0.9999
+      }
+    ],
+    "trace_limit": 8,
+    "trace_records_dropped": 0
+  }
+}

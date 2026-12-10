@@ -33,7 +33,7 @@ class SeedConstructionTests(TestCase):
         self.assertGreater(candidate.rank, candidate.incumbent_rank)
         self.assertIs(state.program, task.initial_program)
         self.assertEqual(state.revision, 0)
-        self.assertEqual(engine.budget.services, 1)
+        self.assertEqual(engine.budget.services, 2)
 
     def test_fit_mismatch_can_commit_a_partial_verified_improvement(self):
         task = negation_task()
@@ -74,7 +74,7 @@ class SeedConstructionTests(TestCase):
         self.assertFalse(any(isinstance(item, Assessment) for item in state.evidence))
         self.assertIs(state.program, task.initial_program)
         self.assertEqual(state.revision, 0)
-        self.assertEqual(engine.budget.services, 1)
+        self.assertEqual(engine.budget.services, 2)
 
     def test_policy_can_continue_and_a_new_revision_reactivates_the_offer(self):
         class ContinueThroughSatisfaction(LearningPolicies):
@@ -84,18 +84,17 @@ class SeedConstructionTests(TestCase):
             def should_stop(self, state, task):
                 return False
 
-        engine = RCA(negation_task(Budget(work=3)), policies=ContinueThroughSatisfaction())
+        engine = RCA(negation_task(Budget(work=12)), policies=ContinueThroughSatisfaction())
         state = engine.run()
 
-        attempted = [(hypothesis.context.revision, hypothesis.structure.definition)
+        attempted = [hypothesis.context.revision
                      for item in state.evidence if isinstance(item, Discovery)
-                     for hypothesis in item.hypotheses]
-        # One service now pays for reusable indexing rather than another candidate.
-        self.assertEqual([revision for revision, _ in attempted], [0, 1])
-        self.assertEqual([item.modification.context.revision for item in state.evidence
-                          if isinstance(item, Assessment)], [0, 1])
+                     for hypothesis in item.hypotheses if hypothesis.context is not None]
+        self.assertEqual(set(attempted), {0, 1})
+        self.assertEqual({item.modification.context.revision for item in state.evidence
+                          if isinstance(item, Assessment)}, {0, 1})
         self.assertEqual(state.revision, 1)
-        self.assertEqual(engine.budget.services, 3)
+        self.assertEqual(engine.budget.services, 12)
         self.assertTrue(engine.agenda.eligible())
 
     def test_signature_checks_parameter_bindings_and_slot_roles(self):

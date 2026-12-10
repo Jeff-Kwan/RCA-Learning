@@ -1,0 +1,20 @@
+{
+  "attempts": 57,
+  "baseline": {
+    "exact": 6,
+    "budget_exits": 51,
+    "learner_cpu_seconds": 27.497610545999986,
+    "solved_by_case": {
+      "sequence": 6
+    }
+  },
+  "current": {
+    "exact": 7,
+    "budget_exits": 50,
+    "learner_cpu_seconds": 27.713017589999996,
+    "solved_by_case": {
+      "sequence": 6,
+      "mix_arithmetic": 1
+    }
+  }
+}

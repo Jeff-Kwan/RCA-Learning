@@ -1,0 +1,95 @@
+401 bool 181
+         285314 function calls (274292 primitive calls) in 0.185 seconds
+
+   Ordered by: cumulative time
+   List reduced from 382 to 22 due to restriction <22>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.003    0.003    0.200    0.200 workflow.py:170(run)
+      181    0.003    0.000    0.132    0.001 workflow.py:492(step)
+ 1723/451    0.001    0.000    0.110    0.000 {built-in method builtins.next}
+      168    0.000    0.000    0.081    0.000 workflow.py:564(service_events)
+      168    0.002    0.000    0.081    0.000 workflow.py:1032(investigate)
+      182    0.011    0.000    0.055    0.000 scheduler.py:59(refresh)
+       79    0.000    0.000    0.044    0.001 workflow.py:855(capability_results)
+    12014    0.012    0.000    0.038    0.000 workflow.py:240(investigation_offers)
+       26    0.001    0.000    0.028    0.001 workflow.py:1230(acquire)
+      175    0.002    0.000    0.023    0.000 workflow.py:978(observe)
+       17    0.002    0.000    0.023    0.001 boolean.py:330(xor_on_evidence)
+  753/159    0.004    0.000    0.019    0.000 computation.py:297(_evaluate)
+     5049    0.008    0.000    0.018    0.000 policies.py:37(investigations)
+      134    0.000    0.000    0.015    0.000 computation.py:276(evaluate)
+  247/116    0.001    0.000    0.015    0.000 workflow.py:735(complete)
+ 1238/352    0.003    0.000    0.014    0.000 computation.py:529(argument)
+       62    0.000    0.000    0.012    0.000 product.py:41(execute)
+  275/125    0.000    0.000    0.011    0.000 boolean.py:31(_argument)
+      248    0.000    0.000    0.011    0.000 product.py:42(<genexpr>)
+   121/52    0.000    0.000    0.011    0.000 boolean.py:46(_xor)
+  237/195    0.000    0.000    0.010    0.000 workflow.py:869(completed)
+      375    0.000    0.000    0.009    0.000 boolean.py:400(new_bindings)
+
+
+1103 int 189
+         407720 function calls (395504 primitive calls) in 0.250 seconds
+
+   Ordered by: cumulative time
+   List reduced from 378 to 22 due to restriction <22>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.003    0.003    0.262    0.262 workflow.py:170(run)
+      189    0.004    0.000    0.210    0.001 workflow.py:492(step)
+ 1227/481    0.001    0.000    0.190    0.000 {built-in method builtins.next}
+      182    0.000    0.000    0.173    0.001 workflow.py:564(service_events)
+      182    0.003    0.000    0.173    0.001 workflow.py:1032(investigate)
+       87    0.001    0.000    0.125    0.001 workflow.py:855(capability_results)
+       42    0.033    0.001    0.094    0.002 matching.py:166(additive_on_evidence)
+      190    0.007    0.000    0.040    0.000 scheduler.py:59(refresh)
+     8135    0.008    0.000    0.029    0.000 workflow.py:240(investigation_offers)
+    59144    0.015    0.000    0.025    0.000 matching.py:156(through)
+      470    0.012    0.000    0.024    0.000 matching.py:147(extend)
+       17    0.013    0.001    0.022    0.001 integer.py:162(select_on_evidence)
+      146    0.002    0.000    0.018    0.000 workflow.py:978(observe)
+  256/115    0.002    0.000    0.018    0.000 workflow.py:735(complete)
+       14    0.000    0.000    0.016    0.001 workflow.py:1230(acquire)
+    80039    0.015    0.000    0.016    0.000 {method 'get' of 'dict' objects}
+     3567    0.006    0.000    0.015    0.000 policies.py:37(investigations)
+  617/134    0.003    0.000    0.014    0.000 computation.py:297(_evaluate)
+      114    0.000    0.000    0.011    0.000 computation.py:276(evaluate)
+3130/1785    0.002    0.000    0.011    0.000 computation.py:66(validate)
+  275/229    0.000    0.000    0.011    0.000 workflow.py:869(completed)
+  223/177    0.000    0.000    0.010    0.000 workflow.py:886(complete_results)
+
+
+1201 shuffled conditional 402
+         546113 function calls (533708 primitive calls) in 0.466 seconds
+
+   Ordered by: cumulative time
+   List reduced from 394 to 24 due to restriction <24>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.008    0.008    0.494    0.494 workflow.py:170(run)
+      402    0.009    0.000    0.382    0.001 workflow.py:492(step)
+ 2538/894    0.002    0.000    0.318    0.000 {built-in method builtins.next}
+      317    0.000    0.000    0.222    0.001 workflow.py:564(service_events)
+      317    0.005    0.000    0.222    0.001 workflow.py:1032(investigate)
+      108    0.001    0.000    0.123    0.001 workflow.py:855(capability_results)
+      202    0.005    0.000    0.095    0.000 workflow.py:1230(acquire)
+      403    0.017    0.000    0.085    0.000 scheduler.py:59(refresh)
+      432    0.007    0.000    0.075    0.000 workflow.py:978(observe)
+       50    0.012    0.000    0.073    0.001 matching.py:166(additive_on_evidence)
+    15327    0.018    0.000    0.055    0.000 workflow.py:240(investigation_offers)
+      359    0.001    0.000    0.051    0.000 computation.py:276(evaluate)
+  674/274    0.005    0.000    0.050    0.000 workflow.py:735(complete)
+  808/404    0.009    0.000    0.046    0.000 computation.py:297(_evaluate)
+      701    0.004    0.000    0.033    0.000 computation.py:388(select_observations)
+      216    0.016    0.000    0.033    0.000 matching.py:147(extend)
+  530/377    0.001    0.000    0.032    0.000 workflow.py:869(completed)
+       15    0.023    0.002    0.032    0.002 integer.py:162(select_on_evidence)
+      151    0.003    0.000    0.031    0.000 workflow.py:376(enqueue_verification)
+  486/333    0.001    0.000    0.031    0.000 workflow.py:886(complete_results)
+     6969    0.014    0.000    0.030    0.000 policies.py:37(investigations)
+       51    0.000    0.000    0.026    0.001 integer.py:50(_select)
+       51    0.001    0.000    0.026    0.001 matching.py:288(conditional)
+      566    0.019    0.000    0.024    0.000 computation.py:361(row_positions)
+
+

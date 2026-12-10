@@ -83,7 +83,13 @@ class Observations:
 
 
 class Requirement(Protocol):
-    """Observation-scoped demand on a computation; may be explicit or deferred."""
+    """Observation-scoped demand on a computation.
+
+    An optional priority_rank(behavior) orders fitting evidence in this
+    requirement and scope. It may return None and cannot authorize rejection.
+    An optional satisfied(behavior) indicates local fitting satisfaction for
+    allocation. Whole-program verification still governs commitment.
+    """
     scope: ObservationScope
     output_type: TypeRef
 
@@ -164,6 +170,12 @@ class Discovery:
     hypotheses: tuple[Hypothesis, ...] = ()
     modifications: tuple[Modification, ...] = ()
     status: Literal["pending", "exhausted"] = "pending"
+    work: int = 1  # Mathematical probes represented by this result, including unsuccessful work.
+    priority_evidence: RequirementEvidence | None = None
+
+    def __post_init__(self):
+        if not isinstance(self.work, int) or self.work < 1:
+            raise ValueError("Discovery work must be a positive integer")
 
 
 @dataclass(frozen=True, slots=True)
@@ -199,7 +211,8 @@ class Assessment:
 @dataclass(frozen=True, slots=True, eq=False)
 class Investigation:
     """A description of bounded work, not a callback owning the learning loop."""
-    purpose: Literal["explore", "complete", "observe", "reconstruct", "abstract", "prepare", "retrieve"]
+    purpose: Literal["explore", "complete", "observe", "reconstruct", "abstract", "prepare", "retrieve", "verify"]
     subject: str | Context | Hypothesis | Requirement | Term | Behavior | tuple[Witness, ...]
     revision: Hashable | None = None
     expected: float | None = None
+    evidence_method: str | None = None

@@ -1,0 +1,168 @@
+{
+  "previous": {
+    "exact": 406,
+    "cpu_seconds": 85.34217095200006,
+    "verification_cpu_seconds": 7.383632302000617,
+    "verification_rows": 1375184,
+    "completed_assessments": 869,
+    "verification_priority": {
+      "ranked": 59563,
+      "evicted": 50588,
+      "ranking_cpu_seconds": 3.373252462999512,
+      "duplicates": 3740,
+      "unranked": 7234
+    },
+    "batch_termination": {
+      "policy": 402,
+      "budget": 51
+    },
+    "suites": {
+      "standalone": {
+        "exact": 42,
+        "outputs": 57,
+        "cpu_seconds": 13.550393837000021
+      },
+      "streams": {
+        "exact": 118,
+        "outputs": 120,
+        "cpu_seconds": 24.54836559800001
+      },
+      "curricula": {
+        "exact": 193,
+        "outputs": 210,
+        "cpu_seconds": 34.57346288900001
+      },
+      "overlap": {
+        "exact": 4,
+        "outputs": 36,
+        "cpu_seconds": 7.802631350999995
+      },
+      "depth": {
+        "exact": 49,
+        "outputs": 54,
+        "cpu_seconds": 4.867317277000019
+      }
+    }
+  },
+  "current": {
+    "exact": 470,
+    "cpu_seconds": 34.72964367400005,
+    "verification_cpu_seconds": 7.933571493000042,
+    "verification_rows": 1668688,
+    "completed_assessments": 865,
+    "verification_priority": {
+      "ranked": 12439,
+      "evicted": 0,
+      "ranking_cpu_seconds": 1.0621077059999204,
+      "duplicates": 429,
+      "rebased": 649,
+      "invalidated_site": 42
+    },
+    "batch_termination": {
+      "policy": 447,
+      "budget": 6
+    },
+    "suites": {
+      "standalone": {
+        "exact": 57,
+        "outputs": 57,
+        "cpu_seconds": 6.173187746000013
+      },
+      "streams": {
+        "exact": 120,
+        "outputs": 120,
+        "cpu_seconds": 4.53469095300002
+      },
+      "curricula": {
+        "exact": 210,
+        "outputs": 210,
+        "cpu_seconds": 14.97897935800001
+      },
+      "overlap": {
+        "exact": 29,
+        "outputs": 36,
+        "cpu_seconds": 7.028995714000001
+      },
+      "depth": {
+        "exact": 54,
+        "outputs": 54,
+        "cpu_seconds": 2.0137899030000046
+      }
+    }
+  },
+  "timing": {
+    "command_wall_seconds": 35.833236626000144,
+    "exit_status": 1
+  },
+  "gained": 64,
+  "lost": [],
+  "remaining": [
+    [
+      "fresh",
+      "overlap",
+      1009,
+      "int",
+      "root_1",
+      1,
+      0.65
+    ],
+    [
+      "fresh",
+      "overlap",
+      1103,
+      "int",
+      "root_1",
+      1,
+      0.65
+    ],
+    [
+      "fresh",
+      "overlap",
+      1103,
+      "int",
+      "root_2",
+      2,
+      0.65
+    ],
+    [
+      "fresh",
+      "overlap",
+      1201,
+      "int",
+      "root_0",
+      0,
+      0.65
+    ],
+    [
+      "historical",
+      "overlap",
+      401,
+      "bool",
+      "root_2",
+      2,
+      0.65
+    ],
+    [
+      "historical",
+      "overlap",
+      607,
+      "bool",
+      "root_2",
+      2,
+      0.65
+    ],
+    [
+      "historical",
+      "overlap",
+      607,
+      "int",
+      "root_1",
+      1,
+      0.65
+    ]
+  ],
+  "reference2": {
+    "exact": 477,
+    "median_learner_cpu_seconds": 8.595
+  }
+}

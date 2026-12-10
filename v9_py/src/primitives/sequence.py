@@ -6,9 +6,9 @@ from operator import index
 import numpy as np
 
 from ..plugins import Argument, Definition, PrimitivePlugin, TypeDefinition
-from ..representation import Application, Discovery, Hypothesis, Input, Slot, Value
-from .integer import INTEGER, integer_type, valid_integer, _probes
-from .matching import inverse_matches
+from ..representation import Application, Behavior, Discovery, Hypothesis, Input, Slot, Value
+from .integer import INTEGER, integer_type, prepare_scalar_pairs, valid_integer, _probes
+from .matching import additive_on_evidence, inverse_matches
 
 # Saved protocol proposal domains. Legality accepts all in-bounds windows and
 # all int32 shifts; these finite enumerations do not change operation semantics.
@@ -99,11 +99,16 @@ def _sequence(width):
         if request.computation.input_type != kind:
             return
         source = Input(kind)
-        for position in range(width):
+        terms = tuple(Application(f"{prefix}.read", (source, Value(INTEGER, position)), INTEGER)
+                      for position in range(width))
+        inputs = request.observations.inputs
+        for start in range(0, width, request.work_limit):
             if not request.available():
                 return
-            yield Discovery(hypotheses=(Hypothesis(Application(f"{prefix}.read",
-                (source, Value(INTEGER, position)), INTEGER)),))
+            stop = min(start + request.work_limit, width)
+            yield Discovery(work=stop - start, evidence=tuple(
+                Behavior(terms[i], request.requirement.scope, inputs[:, i]) for i in range(start, stop)))
+        yield from prepare_scalar_pairs(request, terms, inputs)
 
     return PrimitivePlugin(
         prefix, types=(TypeDefinition(kind, valid_value, tuple, row_count,
@@ -121,10 +126,14 @@ def _sequence(width):
             Definition(f"{prefix}.sub", (Argument(kind), Argument(kind)), kind,
                        execute=lambda call: np.subtract(values(call, 0), values(call, 1)), row_local=True,
                        propose=partial(inverse_matches, name=f"{prefix}.sub", kind=kind,
-                                       operation=np.subtract, inverse=partial(_probes, "sub"))),
+                                       operation=np.subtract, inverse=partial(_probes, "sub")),
+                       on_evidence=partial(additive_on_evidence, name=f"{prefix}.sub", kind=kind,
+                                           operation=np.subtract, inverse=partial(_probes, "sub"))),
             Definition(f"{prefix}.add", (Argument(kind), Argument(kind)), kind,
                        execute=lambda call: np.add(values(call, 0), values(call, 1)), row_local=True,
                        propose=partial(inverse_matches, name=f"{prefix}.add", kind=kind,
-                                       operation=np.add, inverse=partial(_probes, "add"))),
+                                       operation=np.add, inverse=partial(_probes, "add")),
+                       on_evidence=partial(additive_on_evidence, name=f"{prefix}.add", kind=kind,
+                                           operation=np.add, inverse=partial(_probes, "add"))),
         ),
     )

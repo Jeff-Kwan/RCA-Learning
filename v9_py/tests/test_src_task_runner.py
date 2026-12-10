@@ -41,6 +41,8 @@ class TaskRunnerTests(TestCase):
         for record in records:
             self.assertEqual(record["batch_outputs"], 3)
             self.assertEqual(record["heldout"]["values"], 512)
+            self.assertIs(record["telemetry"], records[0]["telemetry"])
+            self.assertEqual(record["telemetry"]["run"]["completed_services"], 0)
         json.dumps(records)
 
     def test_evaluation_catches_heldout_errors_separately(self):
@@ -69,7 +71,9 @@ class TaskRunnerTests(TestCase):
         engine = SimpleNamespace(run=lambda: state,
             budget=SimpleNamespace(available=lambda: not evaluated, services=0),
             computation=SimpleNamespace(evaluate=evaluate))
-        with patch("v9_py.tasks.__main__.RCA", return_value=engine):
+        with patch("v9_py.tasks.__main__.RCA", return_value=engine), \
+                patch("v9_py.tasks.__main__.Telemetry") as collector:
+            collector.return_value.report.return_value = {}
             records, _ = train_batch((row,), 1.)
         self.assertTrue(evaluated)
         self.assertEqual(records[0]["stop"], "exhausted")

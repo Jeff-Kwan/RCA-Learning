@@ -1,0 +1,2444 @@
+[
+  {
+    "suite": "overlap",
+    "seed": 1009,
+    "case": "root_0",
+    "group": "int",
+    "solved": [
+      0,
+      2
+    ],
+    "frontier": [
+      [
+        565,
+        499.851
+      ],
+      null,
+      [
+        259,
+        171.46
+      ]
+    ],
+    "exact_candidates": [
+      {
+        "count": 1,
+        "first": {
+          "when": [
+            564,
+            499.827
+          ],
+          "provider": "('evidence', ('directed', (0,)), 'int.sub')",
+          "rev": 1,
+          "selected": [
+            565,
+            500.234
+          ],
+          "rebased": false,
+          "verified": [
+            565,
+            501.668
+          ],
+          "committed": [
+            565,
+            501.685
+          ]
+        },
+        "first_verified": {
+          "when": [
+            564,
+            499.827
+          ],
+          "provider": "('evidence', ('directed', (0,)), 'int.sub')",
+          "rev": 1,
+          "selected": [
+            565,
+            500.234
+          ],
+          "rebased": false,
+          "verified": [
+            565,
+            501.668
+          ],
+          "committed": [
+            565,
+            501.685
+          ]
+        },
+        "first_committed": {
+          "when": [
+            564,
+            499.827
+          ],
+          "provider": "('evidence', ('directed', (0,)), 'int.sub')",
+          "rev": 1,
+          "selected": [
+            565,
+            500.234
+          ],
+          "rebased": false,
+          "verified": [
+            565,
+            501.668
+          ],
+          "committed": [
+            565,
+            501.685
+          ]
+        }
+      },
+      {
+        "count": 0,
+        "first": null,
+        "first_verified": null,
+        "first_committed": null
+      },
+      {
+        "count": 1,
+        "first": {
+          "when": [
+            258,
+            171.42
+          ],
+          "provider": "('evidence', ('directed', (2,)), 'int.sub')",
+          "rev": 0,
+          "selected": [
+            259,
+            171.674
+          ],
+          "rebased": false,
+          "verified": [
+            259,
+            174.268
+          ],
+          "committed": [
+            259,
+            174.295
+          ]
+        },
+        "first_verified": {
+          "when": [
+            258,
+            171.42
+          ],
+          "provider": "('evidence', ('directed', (2,)), 'int.sub')",
+          "rev": 0,
+          "selected": [
+            259,
+            171.674
+          ],
+          "rebased": false,
+          "verified": [
+            259,
+            174.268
+          ],
+          "committed": [
+            259,
+            174.295
+          ]
+        },
+        "first_committed": {
+          "when": [
+            258,
+            171.42
+          ],
+          "provider": "('evidence', ('directed', (2,)), 'int.sub')",
+          "rev": 0,
+          "selected": [
+            259,
+            171.674
+          ],
+          "rebased": false,
+          "verified": [
+            259,
+            174.268
+          ],
+          "committed": [
+            259,
+            174.295
+          ]
+        }
+      }
+    ],
+    "report": {
+      "run": {
+        "cpu_seconds": 0.650434996,
+        "wall_seconds": 0.6534954799572006,
+        "budgets": {
+          "wall": 7.800000000000001,
+          "cpu": 0.65,
+          "work": null
+        },
+        "termination": "budget",
+        "exception": null,
+        "completed_services": 688
+      },
+      "progress": {
+        "initial": {
+          "cpu_seconds": 0.0007764710000000008,
+          "wall_seconds": 0.0008208699873648584,
+          "revision": 0,
+          "rank": [
+            1,
+            18.230310714285714
+          ],
+          "feasible": true,
+          "all_constraints_established": true,
+          "objective_satisfied": false
+        },
+        "final": {
+          "cpu_seconds": 0.501694141,
+          "wall_seconds": 0.5047063629608601,
+          "revision": 2,
+          "rank": [
+            1,
+            5.989726984126985
+          ],
+          "feasible": true,
+          "all_constraints_established": true,
+          "objective_satisfied": false
+        },
+        "commits": 2,
+        "first_objective_satisfaction": null,
+        "first_verified_improvement": {
+          "cpu_seconds": 0.17431188399999997,
+          "wall_seconds": 0.17543554794974625,
+          "revision": 1,
+          "rank": [
+            1,
+            12.090249603174605
+          ],
+          "feasible": true,
+          "all_constraints_established": true,
+          "objective_satisfied": false
+        },
+        "first_satisfactory_incumbent": null,
+        "search_after_satisfaction": null
+      },
+      "investigations": {
+        "explore": {
+          "services": 263,
+          "expenditure": 263,
+          "cpu_seconds": 0.039389638999999366,
+          "pending": 263
+        },
+        "complete": {
+          "services": 319,
+          "expenditure": 136665,
+          "cpu_seconds": 0.24674059399999987,
+          "exhausted": 77,
+          "pending": 242
+        },
+        "reconstruct": {
+          "services": 46,
+          "expenditure": 46,
+          "cpu_seconds": 0.0020905219999996505,
+          "exhausted": 43,
+          "pending": 3
+        },
+        "prepare": {
+          "services": 14,
+          "expenditure": 596,
+          "cpu_seconds": 0.0114400320000001,
+          "pending": 13,
+          "exhausted": 1
+        },
+        "verify": {
+          "services": 46,
+          "expenditure": 159,
+          "cpu_seconds": 0.05493944900000025,
+          "pending": 46,
+          "reported_gain": 12.240583730158729,
+          "services_with_gain": 2
+        }
+      },
+      "verification_priority": {
+        "ranked": 47,
+        "evicted": 0,
+        "ranking_cpu_seconds": 0.014736433000000715,
+        "duplicates": 1,
+        "rebased": 2
+      },
+      "discovery": {
+        "returned_hypotheses": 313,
+        "completed_assessments": 2,
+        "full_program_assessments": 2,
+        "new_retained_structures": 908
+      },
+      "evidence": {
+        "fitting": {
+          "observe_calls": 412,
+          "rows_evaluated": 25760,
+          "rows_reused": 7200,
+          "cache_hits": 90
+        },
+        "verification": {
+          "observe_calls": 162,
+          "rows_evaluated": 8496,
+          "rows_reused": 1152,
+          "cache_hits": 11
+        },
+        "staged_rejections": 44,
+        "staged_invalid": 0
+      },
+      "language": {
+        "abstraction_proposals": 0,
+        "invalid_abstractions": 0,
+        "valid_abstraction_assessments": 0,
+        "utility_rejections": 0,
+        "other_policy_rejections": 0,
+        "admissions": 0,
+        "usage": {
+          "int.add": {
+            "hypothesis_activations": 13,
+            "capability_cpu_seconds": 0.019952984000000007,
+            "improving_program_revisions_with_gain": 2,
+            "final_program_occurrences": 9
+          },
+          "int.absdiff": {
+            "hypothesis_activations": 4,
+            "capability_cpu_seconds": 0.039063629999999905,
+            "improving_program_revisions_with_gain": 0,
+            "final_program_occurrences": 0
+          },
+          "int.sub": {
+            "hypothesis_activations": 17,
+            "capability_cpu_seconds": 0.09235236000000058,
+            "improving_program_revisions_with_gain": 2,
+            "final_program_occurrences": 2
+          },
+          "int.minimum": {
+            "hypothesis_activations": 4,
+            "capability_cpu_seconds": 0.017139972000000114,
+            "improving_program_revisions_with_gain": 0,
+            "final_program_occurrences": 0
+          },
+          "int.lt": {
+            "hypothesis_activations": 4,
+            "capability_cpu_seconds": 0.0,
+            "improving_program_revisions_with_gain": 0,
+            "final_program_occurrences": 0
+          },
+          "int.select": {
+            "hypothesis_activations": 4,
+            "capability_cpu_seconds": 0.03699623200000024,
+            "improving_program_revisions_with_gain": 0,
+            "final_program_occurrences": 0
+          },
+          "seq16.read": {
+            "hypothesis_activations": 55,
+            "capability_cpu_seconds": 0.0019285219999999326,
+            "improving_program_revisions_with_gain": 2,
+            "final_program_occurrences": 11
+          },
+          "seq16.sum_window": {
+            "hypothesis_activations": 120,
+            "capability_cpu_seconds": 0.0,
+            "improving_program_revisions_with_gain": 2,
+            "final_program_occurrences": 2
+          },
+          "seq16.shift": {
+            "hypothesis_activations": 50,
+            "capability_cpu_seconds": 0.0,
+            "improving_program_revisions_with_gain": 1,
+            "final_program_occurrences": 1
+          },
+          "seq16.sub": {
+            "hypothesis_activations": 10,
+            "capability_cpu_seconds": 0.00018734300000000648,
+            "improving_program_revisions_with_gain": 0,
+            "final_program_occurrences": 0
+          },
+          "seq16.add": {
+            "hypothesis_activations": 4,
+            "capability_cpu_seconds": 0.0001474249999998123,
+            "improving_program_revisions_with_gain": 0,
+            "final_program_occurrences": 0
+          },
+          "pack:('int32', 'int32', 'int32')": {
+            "hypothesis_activations": 10,
+            "capability_cpu_seconds": 0.0,
+            "improving_program_revisions_with_gain": 2,
+            "final_program_occurrences": 1
+          },
+          "not": {
+            "hypothesis_activations": 4,
+            "capability_cpu_seconds": 0.0,
+            "improving_program_revisions_with_gain": 0,
+            "final_program_occurrences": 0
+          },
+          "both": {
+            "hypothesis_activations": 4,
+            "capability_cpu_seconds": 0.0,
+            "improving_program_revisions_with_gain": 0,
+            "final_program_occurrences": 0
+          },
+          "xor": {
+            "hypothesis_activations": 3,
+            "capability_cpu_seconds": 0.0,
+            "improving_program_revisions_with_gain": 0,
+            "final_program_occurrences": 0
+          },
+          "either": {
+            "hypothesis_activations": 3,
+            "capability_cpu_seconds": 0.0,
+            "improving_program_revisions_with_gain": 0,
+            "final_program_occurrences": 0
+          }
+        }
+      },
+      "resources": {
+        "frontier_structures": 911,
+        "pending_dependencies": 0,
+        "behavior_cache_entries": 1064,
+        "requirement_cache_entries": 60,
+        "index_instances": 54
+      },
+      "trace": [],
+      "trace_limit": 0,
+      "trace_records_dropped": 690
+    }
+  },
+  {
+    "suite": "overlap",
+    "seed": 1103,
+    "case": "root_0",
+    "group": "int",
+    "solved": [
+      0
+    ],
+    "frontier": [
+      [
+        243,
+        142.332
+      ],
+      null,
+      null
+    ],
+    "exact_candidates": [
+      {
+        "count": 1,
+        "first": {
+          "when": [
+            242,
+            142.296
+          ],
+          "provider": "('evidence', ('directed', (0,)), 'int.sub')",
+          "rev": 0,
+          "selected": [
+            243,
+            142.541
+          ],
+          "rebased": false,
+          "verified": [
+            243,
+            144.933
+          ],
+          "committed": [
+            243,
+            144.955
+          ]
+        },
+        "first_verified": {
+          "when": [
+            242,
+            142.296
+          ],
+          "provider": "('evidence', ('directed', (0,)), 'int.sub')",
+          "rev": 0,
+          "selected": [
+            243,
+            142.541
+          ],
+          "rebased": false,
+          "verified": [
+            243,
+            144.933
+          ],
+          "committed": [
+            243,
+            144.955
+          ]
+        },
+        "first_committed": {
+          "when": [
+            242,
+            142.296
+          ],
+          "provider": "('evidence', ('directed', (0,)), 'int.sub')",
+          "rev": 0,
+          "selected": [
+            243,
+            142.541
+          ],
+          "rebased": false,
+          "verified": [
+            243,
+            144.933
+          ],
+          "committed": [
+            243,
+            144.955
+          ]
+        }
+      },
+      {
+        "count": 0,
+        "first": null,
+        "first_verified": null,
+        "first_committed": null
+      },
+      {
+        "count": 0,
+        "first": null,
+        "first_verified": null,
+        "first_committed": null
+      }
+    ],
+    "report": {
+      "run": {
+        "cpu_seconds": 0.6500342069999999,
+        "wall_seconds": 0.6511443500057794,
+        "budgets": {
+          "wall": 7.800000000000001,
+          "cpu": 0.65,
+          "work": null
+        },
+        "termination": "budget",
+        "exception": null,
+        "completed_services": 636
+      },
+      "progress": {
+        "initial": {
+          "cpu_seconds": 0.00040668100000007534,
+          "wall_seconds": 0.00041199999395757914,
+          "revision": 0,
+          "rank": [
+            1,
+            15.69186825396826
+          ],
+          "feasible": true,
+          "all_constraints_established": true,
+          "objective_satisfied": false
+        },
+        "final": {
+          "cpu_seconds": 0.1449641760000001,
+          "wall_seconds": 0.1452149780234322,
+          "revision": 1,
+          "rank": [
+            1,
+            10.702900793650794
+          ],
+          "feasible": true,
+          "all_constraints_established": true,
+          "objective_satisfied": false
+        },
+        "commits": 1,
+        "first_objective_satisfaction": null,
+        "first_verified_improvement": {
+          "cpu_seconds": 0.1449641760000001,
+          "wall_seconds": 0.1452149780234322,
+          "revision": 1,
+          "rank": [
+            1,
+            10.702900793650794
+          ],
+          "feasible": true,
+          "all_constraints_established": true,
+          "objective_satisfied": false
+        },
+        "first_satisfactory_incumbent": null,
+        "search_after_satisfaction": null
+      },
+      "investigations": {
+        "explore": {
+          "services": 252,
+          "expenditure": 252,
+          "cpu_seconds": 0.0393437649999997,
+          "pending": 252
+        },
+        "complete": {
+          "services": 283,
+          "expenditure": 141448,
+          "cpu_seconds": 0.23601155100000115,
+          "exhausted": 64,
+          "pending": 219
+        },
+        "reconstruct": {
+          "services": 40,
+          "expenditure": 40,
+          "cpu_seconds": 0.0021183040000001263,
+          "exhausted": 37,
+          "pending": 3
+        },
+        "prepare": {
+          "services": 14,
+          "expenditure": 596,
+          "cpu_seconds": 0.010633339000000297,
+          "pending": 13,
+          "exhausted": 1
+        },
+        "verify": {
+          "services": 47,
+          "expenditure": 169,
+          "cpu_seconds": 0.06832250699999998,
+          "pending": 47,
+          "reported_gain": 4.988967460317465,
+          "services_with_gain": 1
+        }
+      },
+      "verification_priority": {
+        "ranked": 50,
+        "evicted": 0,
+        "ranking_cpu_seconds": 0.017443045999998574,
+        "duplicates": 1
+      },
+      "discovery": {
+        "returned_hypotheses": 305,
+        "completed_assessments": 1,
+        "full_program_assessments": 1,
+        "new_retained_structures": 899
+      },
+      "evidence": {
+        "fitting": {
+          "observe_calls": 393,
+          "rows_evaluated": 24880,
+          "rows_reused": 6560,
+          "cache_hits": 82
+        },
+        "verification": {
+          "observe_calls": 171,
+          "rows_evaluated": 8624,
+          "rows_reused": 1216,
+          "cache_hits": 15
+        },
+        "staged_rejections": 46,
+        "staged_invalid": 0
+      },
+      "language": {
+        "abstraction_proposals": 0,
+        "invalid_abstractions": 0,
+        "valid_abstraction_assessments": 0,
+        "utility_rejections": 0,
+        "other_policy_rejections": 0,
+        "admissions": 0,
+        "usage": {
+          "int.add": {
+            "hypothesis_activations": 19,
+            "capability_cpu_seconds": 0.013451835999999884,
+            "improving_program_revisions_with_gain": 1,
+            "final_program_occurrences": 4
+          },
+          "int.absdiff": {
+            "hypothesis_activations": 4,
+            "capability_cpu_seconds": 0.021533046999999805,
+            "improving_program_revisions_with_gain": 0,
+            "final_program_occurrences": 0
+          },
+          "int.sub": {
+            "hypothesis_activations": 17,
+            "capability_cpu_seconds": 0.1018972660000006,
+            "improving_program_revisions_with_gain": 1,
+            "final_program_occurrences": 1
+          },
+          "int.minimum": {
+            "hypothesis_activations": 4,
+            "capability_cpu_seconds": 0.02223089399999978,
+            "improving_program_revisions_with_gain": 0,
+            "final_program_occurrences": 0
+          },
+          "int.lt": {
+            "hypothesis_activations": 4,
+            "capability_cpu_seconds": 0.0,
+            "improving_program_revisions_with_gain": 0,
+            "final_program_occurrences": 0
+          },
+          "int.select": {
+            "hypothesis_activations": 4,
+            "capability_cpu_seconds": 0.033310365999999814,
+            "improving_program_revisions_with_gain": 0,
+            "final_program_occurrences": 0
+          },
+          "seq16.read": {
+            "hypothesis_activations": 54,
+            "capability_cpu_seconds": 0.0018707169999998552,
+            "improving_program_revisions_with_gain": 1,
+            "final_program_occurrences": 4
+          },
+          "seq16.sum_window": {
+            "hypothesis_activations": 113,
+            "capability_cpu_seconds": 0.0,
+            "improving_program_revisions_with_gain": 1,
+            "final_program_occurrences": 2
+          },
+          "seq16.shift": {
+            "hypothesis_activations": 45,
+            "capability_cpu_seconds": 0.0,
+            "improving_program_revisions_with_gain": 1,
+            "final_program_occurrences": 1
+          },
+          "seq16.sub": {
+            "hypothesis_activations": 11,
+            "capability_cpu_seconds": 0.00017996800000008584,
+            "improving_program_revisions_with_gain": 0,
+            "final_program_occurrences": 0
+          },
+          "seq16.add": {
+            "hypothesis_activations": 4,
+            "capability_cpu_seconds": 0.0001411990000002028,
+            "improving_program_revisions_with_gain": 0,
+            "final_program_occurrences": 0
+          },
+          "pack:('int32', 'int32', 'int32')": {
+            "hypothesis_activations": 10,
+            "capability_cpu_seconds": 0.0,
+            "improving_program_revisions_with_gain": 1,
+            "final_program_occurrences": 1
+          },
+          "not": {
+            "hypothesis_activations": 3,
+            "capability_cpu_seconds": 0.0,
+            "improving_program_revisions_with_gain": 0,
+            "final_program_occurrences": 0
+          },
+          "both": {
+            "hypothesis_activations": 3,
+            "capability_cpu_seconds": 0.0,
+            "improving_program_revisions_with_gain": 0,
+            "final_program_occurrences": 0
+          },
+          "xor": {
+            "hypothesis_activations": 3,
+            "capability_cpu_seconds": 0.0,
+            "improving_program_revisions_with_gain": 0,
+            "final_program_occurrences": 0
+          },
+          "either": {
+            "hypothesis_activations": 3,
+            "capability_cpu_seconds": 0.0,
+            "improving_program_revisions_with_gain": 0,
+            "final_program_occurrences": 0
+          }
+        }
+      },
+      "resources": {
+        "frontier_structures": 902,
+        "pending_dependencies": 0,
+        "behavior_cache_entries": 1057,
+        "requirement_cache_entries": 23,
+        "index_instances": 31
+      },
+      "trace": [],
+      "trace_limit": 0,
+      "trace_records_dropped": 637
+    }
+  },
+  {
+    "suite": "overlap",
+    "seed": 1201,
+    "case": "root_0",
+    "group": "int",
+    "solved": [
+      1,
+      2
+    ],
+    "frontier": [
+      null,
+      [
+        311,
+        189.422
+      ],
+      [
+        435,
+        292.839
+      ]
+    ],
+    "exact_candidates": [
+      {
+        "count": 0,
+        "first": null,
+        "first_verified": null,
+        "first_committed": null
+      },
+      {
+        "count": 1,
+        "first": {
+          "when": [
+            310,
+            189.39
+          ],
+          "provider": "('evidence', ('directed', (1,)), 'int.sub')",
+          "rev": 0,
+          "selected": [
+            311,
+            189.572
+          ],
+          "rebased": false,
+          "verified": [
+            311,
+            191.066
+          ],
+          "committed": [
+            311,
+            191.082
+          ]
+        },
+        "first_verified": {
+          "when": [
+            310,
+            189.39
+          ],
+          "provider": "('evidence', ('directed', (1,)), 'int.sub')",
+          "rev": 0,
+          "selected": [
+            311,
+            189.572
+          ],
+          "rebased": false,
+          "verified": [
+            311,
+            191.066
+          ],
+          "committed": [
+            311,
+            191.082
+          ]
+        },
+        "first_committed": {
+          "when": [
+            310,
+            189.39
+          ],
+          "provider": "('evidence', ('directed', (1,)), 'int.sub')",
+          "rev": 0,
+          "selected": [
+            311,
+            189.572
+          ],
+          "rebased": false,
+          "verified": [
+            311,
+            191.066
+          ],
+          "committed": [
+            311,
+            191.082
+          ]
+        }
+      },
+      {
+        "count": 1,
+        "first": {
+          "when": [
+            434,
+            292.815
+          ],
+          "provider": "('evidence', ('directed', (2,)), 'int.sub')",
+          "rev": 2,
+          "selected": [
+            435,
+            293.606
+          ],
+          "rebased": false,
+          "verified": [
+            435,
+            295.293
+          ],
+          "committed": [
+            435,
+            295.308
+          ]
+        },
+        "first_verified": {
+          "when": [
+            434,
+            292.815
+          ],
+          "provider": "('evidence', ('directed', (2,)), 'int.sub')",
+          "rev": 2,
+          "selected": [
+            435,
+            293.606
+          ],
+          "rebased": false,
+          "verified": [
+            435,
+            295.293
+          ],
+          "committed": [
+            435,
+            295.308
+          ]
+        },
+        "first_committed": {
+          "when": [
+            434,
+            292.815
+          ],
+          "provider": "('evidence', ('directed', (2,)), 'int.sub')",
+          "rev": 2,
+          "selected": [
+            435,
+            293.606
+          ],
+          "rebased": false,
+          "verified": [
+            435,
+            295.293
+          ],
+          "committed": [
+            435,
+            295.308
+          ]
+        }
+      }
+    ],
+    "report": {
+      "run": {
+        "cpu_seconds": 0.6505948260000001,
+        "wall_seconds": 0.7753153379890136,
+        "budgets": {
+          "wall": 7.800000000000001,
+          "cpu": 0.65,
+          "work": null
+        },
+        "termination": "budget",
+        "exception": null,
+        "completed_services": 619
+      },
+      "progress": {
+        "initial": {
+          "cpu_seconds": 0.00038841100000008844,
+          "wall_seconds": 0.00039315002504736185,
+          "revision": 0,
+          "rank": [
+            1,
+            15.124903968253971
+          ],
+          "feasible": true,
+          "all_constraints_established": true,
+          "objective_satisfied": false
+        },
+        "final": {
+          "cpu_seconds": 0.29531459300000007,
+          "wall_seconds": 0.2953334160265513,
+          "revision": 3,
+          "rank": [
+            1,
+            5.172110714285714
+          ],
+          "feasible": true,
+          "all_constraints_established": true,
+          "objective_satisfied": false
+        },
+        "commits": 3,
+        "first_objective_satisfaction": null,
+        "first_verified_improvement": {
+          "cpu_seconds": 0.19108949100000006,
+          "wall_seconds": 0.19110851699952036,
+          "revision": 1,
+          "rank": [
+            1,
+            10.015944841269844
+          ],
+          "feasible": true,
+          "all_constraints_established": true,
+          "objective_satisfied": false
+        },
+        "first_satisfactory_incumbent": null,
+        "search_after_satisfaction": null
+      },
+      "investigations": {
+        "explore": {
+          "services": 239,
+          "expenditure": 239,
+          "cpu_seconds": 0.03501232900000173,
+          "pending": 239
+        },
+        "complete": {
+          "services": 299,
+          "expenditure": 170203,
+          "cpu_seconds": 0.2916836860000005,
+          "exhausted": 65,
+          "pending": 234
+        },
+        "reconstruct": {
+          "services": 40,
+          "expenditure": 40,
+          "cpu_seconds": 0.002054513999999008,
+          "exhausted": 37,
+          "pending": 3
+        },
+        "prepare": {
+          "services": 15,
+          "expenditure": 660,
+          "cpu_seconds": 0.01060711299999939,
+          "pending": 14,
+          "exhausted": 1
+        },
+        "verify": {
+          "services": 24,
+          "expenditure": 76,
+          "cpu_seconds": 0.03328443299999995,
+          "pending": 24,
+          "reported_gain": 9.952793253968256,
+          "services_with_gain": 3
+        },
+        "abstract": {
+          "services": 1,
+          "expenditure": 1,
+          "cpu_seconds": 0.0005226210000000009,
+          "pending": 1
+        },
+        "retrieve": {
+          "services": 1,
+          "expenditure": 1,
+          "cpu_seconds": 0.00012174999999992053,
+          "pending": 1
+        }
+      },
+      "verification_priority": {
+        "ranked": 24,
+        "evicted": 0,
+        "ranking_cpu_seconds": 0.01050237300000001,
+        "duplicates": 2
+      },
+      "discovery": {
+        "returned_hypotheses": 269,
+        "completed_assessments": 4,
+        "full_program_assessments": 3,
+        "new_retained_structures": 917
+      },
+      "evidence": {
+        "fitting": {
+          "observe_calls": 344,
+          "rows_evaluated": 21360,
+          "rows_reused": 6160,
+          "cache_hits": 77
+        },
+        "verification": {
+          "observe_calls": 80,
+          "rows_evaluated": 4400,
+          "rows_reused": 960,
+          "cache_hits": 5
+        },
+        "staged_rejections": 21,
+        "staged_invalid": 0
+      },
+      "language": {
+        "abstraction_proposals": 1,
+        "invalid_abstractions": 0,
+        "valid_abstraction_assessments": 1,
+        "utility_rejections": 0,
+        "other_policy_rejections": 0,
+        "admissions": 1,
+        "usage": {
+          "int.add": {
+            "hypothesis_activations": 4,
+            "capability_cpu_seconds": 0.02058937900000135,
+            "improving_program_revisions_with_gain": 3,
+            "final_program_occurrences": 7
+          },
+          "int.absdiff": {
+            "hypothesis_activations": 4,
+            "capability_cpu_seconds": 0.05090391199999944,
+            "improving_program_revisions_with_gain": 0,
+            "final_program_occurrences": 0
+          },
+          "int.sub": {
+            "hypothesis_activations": 9,
+            "capability_cpu_seconds": 0.147488429999999,
+            "improving_program_revisions_with_gain": 3,
+            "final_program_occurrences": 2
+          },
+          "int.minimum": {
+            "hypothesis_activations": 4,
+            "capability_cpu_seconds": 0.0021478810000001847,
+            "improving_program_revisions_with_gain": 0,
+            "final_program_occurrences": 0
+          },
+          "int.lt": {
+            "hypothesis_activations": 4,
+            "capability_cpu_seconds": 0.0,
+            "improving_program_revisions_with_gain": 0,
+            "final_program_occurrences": 0
+          },
+          "int.select": {
+            "hypothesis_activations": 4,
+            "capability_cpu_seconds": 0.0365943169999996,
+            "improving_program_revisions_with_gain": 0,
+            "final_program_occurrences": 0
+          },
+          "seq16.read": {
+            "hypothesis_activations": 51,
+            "capability_cpu_seconds": 0.0015781919999997562,
+            "improving_program_revisions_with_gain": 3,
+            "final_program_occurrences": 8
+          },
+          "seq16.sum_window": {
+            "hypothesis_activations": 107,
+            "capability_cpu_seconds": 0.0,
+            "improving_program_revisions_with_gain": 3,
+            "final_program_occurrences": 3
+          },
+          "seq16.shift": {
+            "hypothesis_activations": 49,
+            "capability_cpu_seconds": 0.0,
+            "improving_program_revisions_with_gain": 0,
+            "final_program_occurrences": 0
+          },
+          "seq16.sub": {
+            "hypothesis_activations": 3,
+            "capability_cpu_seconds": 0.00015283199999971409,
+            "improving_program_revisions_with_gain": 0,
+            "final_program_occurrences": 0
+          },
+          "seq16.add": {
+            "hypothesis_activations": 3,
+            "capability_cpu_seconds": 0.00011924600000035035,
+            "improving_program_revisions_with_gain": 0,
+            "final_program_occurrences": 0
+          },
+          "pack:('int32', 'int32', 'int32')": {
+            "hypothesis_activations": 9,
+            "capability_cpu_seconds": 0.0,
+            "improving_program_revisions_with_gain": 3,
+            "final_program_occurrences": 1
+          },
+          "not": {
+            "hypothesis_activations": 3,
+            "capability_cpu_seconds": 0.0,
+            "improving_program_revisions_with_gain": 0,
+            "final_program_occurrences": 0
+          },
+          "both": {
+            "hypothesis_activations": 4,
+            "capability_cpu_seconds": 0.0,
+            "improving_program_revisions_with_gain": 0,
+            "final_program_occurrences": 0
+          },
+          "xor": {
+            "hypothesis_activations": 4,
+            "capability_cpu_seconds": 0.0,
+            "improving_program_revisions_with_gain": 0,
+            "final_program_occurrences": 0
+          },
+          "either": {
+            "hypothesis_activations": 3,
+            "capability_cpu_seconds": 0.0,
+            "improving_program_revisions_with_gain": 0,
+            "final_program_occurrences": 0
+          },
+          "acquired:16": {
+            "hypothesis_activations": 1,
+            "capability_cpu_seconds": 0.0,
+            "improving_program_revisions_with_gain": 0,
+            "final_program_occurrences": 0
+          }
+        }
+      },
+      "resources": {
+        "frontier_structures": 920,
+        "pending_dependencies": 1,
+        "behavior_cache_entries": 998,
+        "requirement_cache_entries": 68,
+        "index_instances": 55
+      },
+      "trace": [],
+      "trace_limit": 0,
+      "trace_records_dropped": 622
+    }
+  },
+  {
+    "suite": "overlap",
+    "seed": 401,
+    "case": "root_0",
+    "group": "bool",
+    "solved": [
+      0,
+      1
+    ],
+    "frontier": [
+      [
+        155,
+        81.601
+      ],
+      [
+        545,
+        550.458
+      ],
+      null
+    ],
+    "exact_candidates": [
+      {
+        "count": 1,
+        "first": {
+          "when": [
+            154,
+            81.567
+          ],
+          "provider": "('evidence', ('directed', (0,)), 'xor')",
+          "rev": 1,
+          "selected": [
+            158,
+            83.772
+          ],
+          "rebased": false,
+          "verified": [
+            158,
+            86.448
+          ],
+          "committed": [
+            158,
+            86.468
+          ]
+        },
+        "first_verified": {
+          "when": [
+            154,
+            81.567
+          ],
+          "provider": "('evidence', ('directed', (0,)), 'xor')",
+          "rev": 1,
+          "selected": [
+            158,
+            83.772
+          ],
+          "rebased": false,
+          "verified": [
+            158,
+            86.448
+          ],
+          "committed": [
+            158,
+            86.468
+          ]
+        },
+        "first_committed": {
+          "when": [
+            154,
+            81.567
+          ],
+          "provider": "('evidence', ('directed', (0,)), 'xor')",
+          "rev": 1,
+          "selected": [
+            158,
+            83.772
+          ],
+          "rebased": false,
+          "verified": [
+            158,
+            86.448
+          ],
+          "committed": [
+            158,
+            86.468
+          ]
+        }
+      },
+      {
+        "count": 1,
+        "first": {
+          "when": [
+            544,
+            550.426
+          ],
+          "provider": "('evidence', ('directed', (1,)), 'xor')",
+          "rev": 2,
+          "selected": [
+            545,
+            551.382
+          ],
+          "rebased": false,
+          "verified": [
+            545,
+            553.073
+          ],
+          "committed": [
+            545,
+            553.091
+          ]
+        },
+        "first_verified": {
+          "when": [
+            544,
+            550.426
+          ],
+          "provider": "('evidence', ('directed', (1,)), 'xor')",
+          "rev": 2,
+          "selected": [
+            545,
+            551.382
+          ],
+          "rebased": false,
+          "verified": [
+            545,
+            553.073
+          ],
+          "committed": [
+            545,
+            553.091
+          ]
+        },
+        "first_committed": {
+          "when": [
+            544,
+            550.426
+          ],
+          "provider": "('evidence', ('directed', (1,)), 'xor')",
+          "rev": 2,
+          "selected": [
+            545,
+            551.382
+          ],
+          "rebased": false,
+          "verified": [
+            545,
+            553.073
+          ],
+          "committed": [
+            545,
+            553.091
+          ]
+        }
+      },
+      {
+        "count": 0,
+        "first": null,
+        "first_verified": null,
+        "first_committed": null
+      }
+    ],
+    "report": {
+      "run": {
+        "cpu_seconds": 0.6503784609999999,
+        "wall_seconds": 0.6549766400130466,
+        "budgets": {
+          "wall": 7.800000000000001,
+          "cpu": 0.65,
+          "work": null
+        },
+        "termination": "budget",
+        "exception": null,
+        "completed_services": 597
+      },
+      "progress": {
+        "initial": {
+          "cpu_seconds": 0.0004150809999998728,
+          "wall_seconds": 0.0004187700105831027,
+          "revision": 0,
+          "rank": [
+            1,
+            0.4837829365079367
+          ],
+          "feasible": true,
+          "all_constraints_established": true,
+          "objective_satisfied": false
+        },
+        "final": {
+          "cpu_seconds": 0.5530988829999997,
+          "wall_seconds": 0.5575040910043754,
+          "revision": 3,
+          "rank": [
+            1,
+            0.1710825396825397
+          ],
+          "feasible": true,
+          "all_constraints_established": true,
+          "objective_satisfied": false
+        },
+        "commits": 3,
+        "first_objective_satisfaction": null,
+        "first_verified_improvement": {
+          "cpu_seconds": 0.05492970999999969,
+          "wall_seconds": 0.05509070900734514,
+          "revision": 1,
+          "rank": [
+            1,
+            0.47118611111111125
+          ],
+          "feasible": true,
+          "all_constraints_established": true,
+          "objective_satisfied": false
+        },
+        "first_satisfactory_incumbent": null,
+        "search_after_satisfaction": null
+      },
+      "investigations": {
+        "explore": {
+          "services": 196,
+          "expenditure": 196,
+          "cpu_seconds": 0.029624124000000585,
+          "pending": 196
+        },
+        "complete": {
+          "services": 299,
+          "expenditure": 42644,
+          "cpu_seconds": 0.14676565499999894,
+          "exhausted": 67,
+          "pending": 232
+        },
+        "reconstruct": {
+          "services": 48,
+          "expenditure": 48,
+          "cpu_seconds": 0.0020073400000018005,
+          "exhausted": 45,
+          "pending": 3
+        },
+        "prepare": {
+          "services": 9,
+          "expenditure": 276,
+          "cpu_seconds": 0.004608597000000714,
+          "pending": 8,
+          "exhausted": 1
+        },
+        "verify": {
+          "services": 44,
+          "expenditure": 152,
+          "cpu_seconds": 0.060834239999999706,
+          "pending": 44,
+          "reported_gain": 0.31270039682539696,
+          "services_with_gain": 3
+        },
+        "abstract": {
+          "services": 1,
+          "expenditure": 1,
+          "cpu_seconds": 3.36089999999345e-05,
+          "exhausted": 1
+        }
+      },
+      "verification_priority": {
+        "ranked": 45,
+        "evicted": 0,
+        "ranking_cpu_seconds": 0.014488952000001998
+      },
+      "discovery": {
+        "returned_hypotheses": 244,
+        "completed_assessments": 3,
+        "full_program_assessments": 3,
+        "new_retained_structures": 513
+      },
+      "evidence": {
+        "fitting": {
+          "observe_calls": 345,
+          "rows_evaluated": 19840,
+          "rows_reused": 7760,
+          "cache_hits": 97
+        },
+        "verification": {
+          "observe_calls": 156,
+          "rows_evaluated": 8112,
+          "rows_reused": 1440,
+          "cache_hits": 14
+        },
+        "staged_rejections": 41,
+        "staged_invalid": 0
+      },
+      "language": {
+        "abstraction_proposals": 0,
+        "invalid_abstractions": 0,
+        "valid_abstraction_assessments": 0,
+        "utility_rejections": 0,
+        "other_policy_rejections": 0,
+        "admissions": 0,
+        "usage": {
+          "not": {
+            "hypothesis_activations": 10,
+            "capability_cpu_seconds": 0.023790088000002374,
+            "improving_program_revisions_with_gain": 2,
+            "final_program_occurrences": 0
+          },
+          "both": {
+            "hypothesis_activations": 8,
+            "capability_cpu_seconds": 0.009607147000001426,
+            "improving_program_revisions_with_gain": 2,
+            "final_program_occurrences": 0
+          },
+          "xor": {
+            "hypothesis_activations": 9,
+            "capability_cpu_seconds": 0.034407702000001095,
+            "improving_program_revisions_with_gain": 2,
+            "final_program_occurrences": 6
+          },
+          "either": {
+            "hypothesis_activations": 8,
+            "capability_cpu_seconds": 0.008899503999999503,
+            "improving_program_revisions_with_gain": 0,
+            "final_program_occurrences": 0
+          },
+          "seq16.read": {
+            "hypothesis_activations": 44,
+            "capability_cpu_seconds": 0.0006832010000006328,
+            "improving_program_revisions_with_gain": 2,
+            "final_program_occurrences": 16
+          },
+          "seq16.sum_window": {
+            "hypothesis_activations": 81,
+            "capability_cpu_seconds": 0.0,
+            "improving_program_revisions_with_gain": 0,
+            "final_program_occurrences": 0
+          },
+          "seq16.shift": {
+            "hypothesis_activations": 44,
+            "capability_cpu_seconds": 0.0,
+            "improving_program_revisions_with_gain": 0,
+            "final_program_occurrences": 0
+          },
+          "seq16.sub": {
+            "hypothesis_activations": 11,
+            "capability_cpu_seconds": 0.00021804199999975182,
+            "improving_program_revisions_with_gain": 0,
+            "final_program_occurrences": 0
+          },
+          "int.add": {
+            "hypothesis_activations": 3,
+            "capability_cpu_seconds": 0.005894303000001155,
+            "improving_program_revisions_with_gain": 0,
+            "final_program_occurrences": 0
+          },
+          "seq16.add": {
+            "hypothesis_activations": 3,
+            "capability_cpu_seconds": 0.00015939300000056278,
+            "improving_program_revisions_with_gain": 0,
+            "final_program_occurrences": 0
+          },
+          "pack:('bool', 'bool', 'bool')": {
+            "hypothesis_activations": 9,
+            "capability_cpu_seconds": 0.0,
+            "improving_program_revisions_with_gain": 3,
+            "final_program_occurrences": 1
+          },
+          "int.sub": {
+            "hypothesis_activations": 3,
+            "capability_cpu_seconds": 0.005708892999999549,
+            "improving_program_revisions_with_gain": 0,
+            "final_program_occurrences": 0
+          },
+          "int.absdiff": {
+            "hypothesis_activations": 2,
+            "capability_cpu_seconds": 0.009679270000000795,
+            "improving_program_revisions_with_gain": 0,
+            "final_program_occurrences": 0
+          },
+          "int.minimum": {
+            "hypothesis_activations": 2,
+            "capability_cpu_seconds": 0.008952698000000314,
+            "improving_program_revisions_with_gain": 0,
+            "final_program_occurrences": 0
+          },
+          "int.lt": {
+            "hypothesis_activations": 2,
+            "capability_cpu_seconds": 0.0,
+            "improving_program_revisions_with_gain": 2,
+            "final_program_occurrences": 8
+          },
+          "int.select": {
+            "hypothesis_activations": 2,
+            "capability_cpu_seconds": 7.264900000070185e-05,
+            "improving_program_revisions_with_gain": 0,
+            "final_program_occurrences": 0
+          }
+        }
+      },
+      "resources": {
+        "frontier_structures": 516,
+        "pending_dependencies": 0,
+        "behavior_cache_entries": 661,
+        "requirement_cache_entries": 82,
+        "index_instances": 39
+      },
+      "trace": [],
+      "trace_limit": 0,
+      "trace_records_dropped": 600
+    }
+  },
+  {
+    "suite": "overlap",
+    "seed": 607,
+    "case": "root_0",
+    "group": "bool",
+    "solved": [
+      0,
+      1,
+      2
+    ],
+    "frontier": [
+      [
+        235,
+        167.834
+      ],
+      [
+        393,
+        350.618
+      ],
+      [
+        555,
+        589.196
+      ]
+    ],
+    "exact_candidates": [
+      {
+        "count": 1,
+        "first": {
+          "when": [
+            234,
+            167.8
+          ],
+          "provider": "('evidence', ('directed', (0,)), 'xor')",
+          "rev": 2,
+          "selected": [
+            235,
+            168.084
+          ],
+          "rebased": false,
+          "verified": [
+            235,
+            170.43
+          ],
+          "committed": [
+            235,
+            170.45
+          ]
+        },
+        "first_verified": {
+          "when": [
+            234,
+            167.8
+          ],
+          "provider": "('evidence', ('directed', (0,)), 'xor')",
+          "rev": 2,
+          "selected": [
+            235,
+            168.084
+          ],
+          "rebased": false,
+          "verified": [
+            235,
+            170.43
+          ],
+          "committed": [
+            235,
+            170.45
+          ]
+        },
+        "first_committed": {
+          "when": [
+            234,
+            167.8
+          ],
+          "provider": "('evidence', ('directed', (0,)), 'xor')",
+          "rev": 2,
+          "selected": [
+            235,
+            168.084
+          ],
+          "rebased": false,
+          "verified": [
+            235,
+            170.43
+          ],
+          "committed": [
+            235,
+            170.45
+          ]
+        }
+      },
+      {
+        "count": 1,
+        "first": {
+          "when": [
+            392,
+            350.586
+          ],
+          "provider": "('evidence', ('directed', (1,)), 'xor')",
+          "rev": 3,
+          "selected": [
+            393,
+            351.438
+          ],
+          "rebased": false,
+          "verified": [
+            393,
+            353.179
+          ],
+          "committed": [
+            393,
+            353.198
+          ]
+        },
+        "first_verified": {
+          "when": [
+            392,
+            350.586
+          ],
+          "provider": "('evidence', ('directed', (1,)), 'xor')",
+          "rev": 3,
+          "selected": [
+            393,
+            351.438
+          ],
+          "rebased": false,
+          "verified": [
+            393,
+            353.179
+          ],
+          "committed": [
+            393,
+            353.198
+          ]
+        },
+        "first_committed": {
+          "when": [
+            392,
+            350.586
+          ],
+          "provider": "('evidence', ('directed', (1,)), 'xor')",
+          "rev": 3,
+          "selected": [
+            393,
+            351.438
+          ],
+          "rebased": false,
+          "verified": [
+            393,
+            353.179
+          ],
+          "committed": [
+            393,
+            353.198
+          ]
+        }
+      },
+      {
+        "count": 1,
+        "first": {
+          "when": [
+            554,
+            589.164
+          ],
+          "provider": "('evidence', ('directed', (2,)), 'xor')",
+          "rev": 4,
+          "selected": [
+            555,
+            590.584
+          ],
+          "rebased": false,
+          "verified": [
+            555,
+            592.38
+          ],
+          "committed": [
+            555,
+            592.4
+          ]
+        },
+        "first_verified": {
+          "when": [
+            554,
+            589.164
+          ],
+          "provider": "('evidence', ('directed', (2,)), 'xor')",
+          "rev": 4,
+          "selected": [
+            555,
+            590.584
+          ],
+          "rebased": false,
+          "verified": [
+            555,
+            592.38
+          ],
+          "committed": [
+            555,
+            592.4
+          ]
+        },
+        "first_committed": {
+          "when": [
+            554,
+            589.164
+          ],
+          "provider": "('evidence', ('directed', (2,)), 'xor')",
+          "rev": 4,
+          "selected": [
+            555,
+            590.584
+          ],
+          "rebased": false,
+          "verified": [
+            555,
+            592.38
+          ],
+          "committed": [
+            555,
+            592.4
+          ]
+        }
+      }
+    ],
+    "report": {
+      "run": {
+        "cpu_seconds": 0.5927766010000002,
+        "wall_seconds": 0.5930621810257435,
+        "budgets": {
+          "wall": 7.800000000000001,
+          "cpu": 0.65,
+          "work": null
+        },
+        "termination": "policy",
+        "exception": null,
+        "completed_services": 555
+      },
+      "progress": {
+        "initial": {
+          "cpu_seconds": 0.00037976000000039534,
+          "wall_seconds": 0.00038372003473341465,
+          "revision": 0,
+          "rank": [
+            1,
+            0.5048642857142859
+          ],
+          "feasible": true,
+          "all_constraints_established": true,
+          "objective_satisfied": false
+        },
+        "final": {
+          "cpu_seconds": 0.5924091500000004,
+          "wall_seconds": 0.5926948109990917,
+          "revision": 5,
+          "rank": [
+            0,
+            0.0094
+          ],
+          "feasible": true,
+          "all_constraints_established": true,
+          "objective_satisfied": true
+        },
+        "commits": 5,
+        "first_objective_satisfaction": {
+          "cpu_seconds": 0.5924091500000004,
+          "wall_seconds": 0.5926948109990917,
+          "revision": 5,
+          "rank": [
+            0,
+            0.0094
+          ],
+          "feasible": true,
+          "all_constraints_established": true,
+          "objective_satisfied": true
+        },
+        "first_verified_improvement": {
+          "cpu_seconds": 0.03901321000000024,
+          "wall_seconds": 0.039146929048001766,
+          "revision": 1,
+          "rank": [
+            1,
+            0.4878031746031747
+          ],
+          "feasible": true,
+          "all_constraints_established": true,
+          "objective_satisfied": false
+        },
+        "first_satisfactory_incumbent": {
+          "cpu_seconds": 0.5924091500000004,
+          "wall_seconds": 0.5926948109990917,
+          "revision": 5,
+          "rank": [
+            0,
+            0.0094
+          ],
+          "feasible": true,
+          "all_constraints_established": true,
+          "objective_satisfied": true
+        },
+        "search_after_satisfaction": {
+          "cpu_seconds": 0.0003674509999997966,
+          "wall_seconds": 0.0003673700266517699
+        }
+      },
+      "investigations": {
+        "explore": {
+          "services": 193,
+          "expenditure": 193,
+          "cpu_seconds": 0.02953723699999866,
+          "pending": 193
+        },
+        "complete": {
+          "services": 273,
+          "expenditure": 41764,
+          "cpu_seconds": 0.16380981599999478,
+          "exhausted": 55,
+          "pending": 218
+        },
+        "reconstruct": {
+          "services": 42,
+          "expenditure": 42,
+          "cpu_seconds": 0.002318154999998878,
+          "exhausted": 38,
+          "pending": 4
+        },
+        "prepare": {
+          "services": 9,
+          "expenditure": 276,
+          "cpu_seconds": 0.005516059000000517,
+          "pending": 8,
+          "exhausted": 1
+        },
+        "verify": {
+          "services": 36,
+          "expenditure": 121,
+          "cpu_seconds": 0.04720076399999984,
+          "pending": 36,
+          "reported_gain": 0.4954642857142859,
+          "services_with_gain": 5
+        },
+        "abstract": {
+          "services": 2,
+          "expenditure": 2,
+          "cpu_seconds": 6.856099999996701e-05,
+          "exhausted": 2
+        }
+      },
+      "verification_priority": {
+        "ranked": 36,
+        "evicted": 0,
+        "ranking_cpu_seconds": 0.011792221000000325
+      },
+      "discovery": {
+        "returned_hypotheses": 233,
+        "completed_assessments": 5,
+        "full_program_assessments": 5,
+        "new_retained_structures": 496
+      },
+      "evidence": {
+        "fitting": {
+          "observe_calls": 319,
+          "rows_evaluated": 18320,
+          "rows_reused": 7200,
+          "cache_hits": 90
+        },
+        "verification": {
+          "observe_calls": 127,
+          "rows_evaluated": 6000,
+          "rows_reused": 2080,
+          "cache_hits": 21
+        },
+        "staged_rejections": 31,
+        "staged_invalid": 0
+      },
+      "language": {
+        "abstraction_proposals": 0,
+        "invalid_abstractions": 0,
+        "valid_abstraction_assessments": 0,
+        "utility_rejections": 0,
+        "other_policy_rejections": 0,
+        "admissions": 0,
+        "usage": {
+          "not": {
+            "hypothesis_activations": 9,
+            "capability_cpu_seconds": 0.039090306999999935,
+            "improving_program_revisions_with_gain": 4,
+            "final_program_occurrences": 0
+          },
+          "both": {
+            "hypothesis_activations": 6,
+            "capability_cpu_seconds": 0.01163839099999997,
+            "improving_program_revisions_with_gain": 1,
+            "final_program_occurrences": 0
+          },
+          "xor": {
+            "hypothesis_activations": 9,
+            "capability_cpu_seconds": 0.041718641000000556,
+            "improving_program_revisions_with_gain": 3,
+            "final_program_occurrences": 9
+          },
+          "either": {
+            "hypothesis_activations": 6,
+            "capability_cpu_seconds": 0.01120584100000066,
+            "improving_program_revisions_with_gain": 0,
+            "final_program_occurrences": 0
+          },
+          "seq16.read": {
+            "hypothesis_activations": 43,
+            "capability_cpu_seconds": 0.0008545310000003248,
+            "improving_program_revisions_with_gain": 3,
+            "final_program_occurrences": 24
+          },
+          "seq16.sum_window": {
+            "hypothesis_activations": 79,
+            "capability_cpu_seconds": 0.0,
+            "improving_program_revisions_with_gain": 0,
+            "final_program_occurrences": 0
+          },
+          "seq16.shift": {
+            "hypothesis_activations": 48,
+            "capability_cpu_seconds": 0.0,
+            "improving_program_revisions_with_gain": 0,
+            "final_program_occurrences": 0
+          },
+          "seq16.sub": {
+            "hypothesis_activations": 3,
+            "capability_cpu_seconds": 0.00014384199999950553,
+            "improving_program_revisions_with_gain": 0,
+            "final_program_occurrences": 0
+          },
+          "int.add": {
+            "hypothesis_activations": 3,
+            "capability_cpu_seconds": 0.00451643600000029,
+            "improving_program_revisions_with_gain": 0,
+            "final_program_occurrences": 0
+          },
+          "seq16.add": {
+            "hypothesis_activations": 3,
+            "capability_cpu_seconds": 0.00011547099999997812,
+            "improving_program_revisions_with_gain": 0,
+            "final_program_occurrences": 0
+          },
+          "pack:('bool', 'bool', 'bool')": {
+            "hypothesis_activations": 10,
+            "capability_cpu_seconds": 0.0,
+            "improving_program_revisions_with_gain": 5,
+            "final_program_occurrences": 1
+          },
+          "int.sub": {
+            "hypothesis_activations": 3,
+            "capability_cpu_seconds": 0.004758988000000297,
+            "improving_program_revisions_with_gain": 0,
+            "final_program_occurrences": 0
+          },
+          "int.absdiff": {
+            "hypothesis_activations": 2,
+            "capability_cpu_seconds": 0.013449516999999744,
+            "improving_program_revisions_with_gain": 0,
+            "final_program_occurrences": 0
+          },
+          "int.minimum": {
+            "hypothesis_activations": 2,
+            "capability_cpu_seconds": 0.0,
+            "improving_program_revisions_with_gain": 0,
+            "final_program_occurrences": 0
+          },
+          "int.lt": {
+            "hypothesis_activations": 2,
+            "capability_cpu_seconds": 0.0,
+            "improving_program_revisions_with_gain": 3,
+            "final_program_occurrences": 12
+          },
+          "int.select": {
+            "hypothesis_activations": 2,
+            "capability_cpu_seconds": 5.413099999973525e-05,
+            "improving_program_revisions_with_gain": 0,
+            "final_program_occurrences": 0
+          }
+        }
+      },
+      "resources": {
+        "frontier_structures": 499,
+        "pending_dependencies": 0,
+        "behavior_cache_entries": 608,
+        "requirement_cache_entries": 83,
+        "index_instances": 57
+      },
+      "trace": [],
+      "trace_limit": 0,
+      "trace_records_dropped": 560
+    }
+  },
+  {
+    "suite": "overlap",
+    "seed": 607,
+    "case": "root_0",
+    "group": "int",
+    "solved": [
+      0,
+      2
+    ],
+    "frontier": [
+      [
+        303,
+        203.687
+      ],
+      null,
+      [
+        469,
+        468.18
+      ]
+    ],
+    "exact_candidates": [
+      {
+        "count": 1,
+        "first": {
+          "when": [
+            302,
+            203.662
+          ],
+          "provider": "('evidence', ('directed', (0,)), 'int.sub')",
+          "rev": 0,
+          "selected": [
+            303,
+            203.817
+          ],
+          "rebased": false,
+          "verified": [
+            303,
+            205.283
+          ],
+          "committed": [
+            303,
+            205.299
+          ]
+        },
+        "first_verified": {
+          "when": [
+            302,
+            203.662
+          ],
+          "provider": "('evidence', ('directed', (0,)), 'int.sub')",
+          "rev": 0,
+          "selected": [
+            303,
+            203.817
+          ],
+          "rebased": false,
+          "verified": [
+            303,
+            205.283
+          ],
+          "committed": [
+            303,
+            205.299
+          ]
+        },
+        "first_committed": {
+          "when": [
+            302,
+            203.662
+          ],
+          "provider": "('evidence', ('directed', (0,)), 'int.sub')",
+          "rev": 0,
+          "selected": [
+            303,
+            203.817
+          ],
+          "rebased": false,
+          "verified": [
+            303,
+            205.283
+          ],
+          "committed": [
+            303,
+            205.299
+          ]
+        }
+      },
+      {
+        "count": 0,
+        "first": null,
+        "first_verified": null,
+        "first_committed": null
+      },
+      {
+        "count": 1,
+        "first": {
+          "when": [
+            468,
+            468.146
+          ],
+          "provider": "('evidence', ('directed', (2,)), 'int.sub')",
+          "rev": 1,
+          "selected": [
+            469,
+            469.04
+          ],
+          "rebased": false,
+          "verified": [
+            469,
+            471.078
+          ],
+          "committed": [
+            469,
+            471.096
+          ]
+        },
+        "first_verified": {
+          "when": [
+            468,
+            468.146
+          ],
+          "provider": "('evidence', ('directed', (2,)), 'int.sub')",
+          "rev": 1,
+          "selected": [
+            469,
+            469.04
+          ],
+          "rebased": false,
+          "verified": [
+            469,
+            471.078
+          ],
+          "committed": [
+            469,
+            471.096
+          ]
+        },
+        "first_committed": {
+          "when": [
+            468,
+            468.146
+          ],
+          "provider": "('evidence', ('directed', (2,)), 'int.sub')",
+          "rev": 1,
+          "selected": [
+            469,
+            469.04
+          ],
+          "rebased": false,
+          "verified": [
+            469,
+            471.078
+          ],
+          "committed": [
+            469,
+            471.096
+          ]
+        }
+      }
+    ],
+    "report": {
+      "run": {
+        "cpu_seconds": 0.6500729070000002,
+        "wall_seconds": 0.6501825600280426,
+        "budgets": {
+          "wall": 7.800000000000001,
+          "cpu": 0.65,
+          "work": null
+        },
+        "termination": "budget",
+        "exception": null,
+        "completed_services": 578
+      },
+      "progress": {
+        "initial": {
+          "cpu_seconds": 0.0003502499999998854,
+          "wall_seconds": 0.00035406998358666897,
+          "revision": 0,
+          "rank": [
+            1,
+            16.338445634920635
+          ],
+          "feasible": true,
+          "all_constraints_established": true,
+          "objective_satisfied": false
+        },
+        "final": {
+          "cpu_seconds": 0.47110399099999967,
+          "wall_seconds": 0.47111928300000727,
+          "revision": 2,
+          "rank": [
+            1,
+            5.285317857142859
+          ],
+          "feasible": true,
+          "all_constraints_established": true,
+          "objective_satisfied": false
+        },
+        "commits": 2,
+        "first_objective_satisfaction": null,
+        "first_verified_improvement": {
+          "cpu_seconds": 0.20530556900000008,
+          "wall_seconds": 0.2053078769822605,
+          "revision": 1,
+          "rank": [
+            1,
+            10.730334523809523
+          ],
+          "feasible": true,
+          "all_constraints_established": true,
+          "objective_satisfied": false
+        },
+        "first_satisfactory_incumbent": null,
+        "search_after_satisfaction": null
+      },
+      "investigations": {
+        "explore": {
+          "services": 224,
+          "expenditure": 224,
+          "cpu_seconds": 0.033930895999998434,
+          "pending": 224
+        },
+        "complete": {
+          "services": 282,
+          "expenditure": 151428,
+          "cpu_seconds": 0.29135950800000376,
+          "exhausted": 61,
+          "pending": 221
+        },
+        "reconstruct": {
+          "services": 38,
+          "expenditure": 38,
+          "cpu_seconds": 0.0017260689999996082,
+          "exhausted": 36,
+          "pending": 2
+        },
+        "prepare": {
+          "services": 14,
+          "expenditure": 596,
+          "cpu_seconds": 0.01141154400000044,
+          "pending": 13,
+          "exhausted": 1
+        },
+        "verify": {
+          "services": 20,
+          "expenditure": 64,
+          "cpu_seconds": 0.027170074000001154,
+          "pending": 20,
+          "reported_gain": 11.053127777777776,
+          "services_with_gain": 2
+        }
+      },
+      "verification_priority": {
+        "ranked": 20,
+        "evicted": 0,
+        "ranking_cpu_seconds": 0.009088769000000774,
+        "duplicates": 2
+      },
+      "discovery": {
+        "returned_hypotheses": 248,
+        "completed_assessments": 2,
+        "full_program_assessments": 2,
+        "new_retained_structures": 832
+      },
+      "evidence": {
+        "fitting": {
+          "observe_calls": 317,
+          "rows_evaluated": 19680,
+          "rows_reused": 5680,
+          "cache_hits": 71
+        },
+        "verification": {
+          "observe_calls": 67,
+          "rows_evaluated": 3856,
+          "rows_reused": 624,
+          "cache_hits": 2
+        },
+        "staged_rejections": 18,
+        "staged_invalid": 0
+      },
+      "language": {
+        "abstraction_proposals": 0,
+        "invalid_abstractions": 0,
+        "valid_abstraction_assessments": 0,
+        "utility_rejections": 0,
+        "other_policy_rejections": 0,
+        "admissions": 0,
+        "usage": {
+          "int.add": {
+            "hypothesis_activations": 4,
+            "capability_cpu_seconds": 0.01936946800000161,
+            "improving_program_revisions_with_gain": 2,
+            "final_program_occurrences": 11
+          },
+          "int.absdiff": {
+            "hypothesis_activations": 4,
+            "capability_cpu_seconds": 0.04373039300000103,
+            "improving_program_revisions_with_gain": 0,
+            "final_program_occurrences": 0
+          },
+          "int.sub": {
+            "hypothesis_activations": 7,
+            "capability_cpu_seconds": 0.09181687600000199,
+            "improving_program_revisions_with_gain": 2,
+            "final_program_occurrences": 2
+          },
+          "int.minimum": {
+            "hypothesis_activations": 4,
+            "capability_cpu_seconds": 0.0023745339999989845,
+            "improving_program_revisions_with_gain": 0,
+            "final_program_occurrences": 0
+          },
+          "int.lt": {
+            "hypothesis_activations": 4,
+            "capability_cpu_seconds": 0.0,
+            "improving_program_revisions_with_gain": 0,
+            "final_program_occurrences": 0
+          },
+          "int.select": {
+            "hypothesis_activations": 4,
+            "capability_cpu_seconds": 0.10300966399999956,
+            "improving_program_revisions_with_gain": 0,
+            "final_program_occurrences": 0
+          },
+          "seq16.read": {
+            "hypothesis_activations": 49,
+            "capability_cpu_seconds": 0.0016103469999992903,
+            "improving_program_revisions_with_gain": 2,
+            "final_program_occurrences": 14
+          },
+          "seq16.sum_window": {
+            "hypothesis_activations": 97,
+            "capability_cpu_seconds": 0.0,
+            "improving_program_revisions_with_gain": 1,
+            "final_program_occurrences": 1
+          },
+          "seq16.shift": {
+            "hypothesis_activations": 46,
+            "capability_cpu_seconds": 0.0,
+            "improving_program_revisions_with_gain": 1,
+            "final_program_occurrences": 1
+          },
+          "seq16.sub": {
+            "hypothesis_activations": 3,
+            "capability_cpu_seconds": 0.0001519009999992882,
+            "improving_program_revisions_with_gain": 0,
+            "final_program_occurrences": 0
+          },
+          "seq16.add": {
+            "hypothesis_activations": 3,
+            "capability_cpu_seconds": 0.00011444099999957658,
+            "improving_program_revisions_with_gain": 0,
+            "final_program_occurrences": 0
+          },
+          "pack:('int32', 'int32', 'int32')": {
+            "hypothesis_activations": 7,
+            "capability_cpu_seconds": 0.0,
+            "improving_program_revisions_with_gain": 2,
+            "final_program_occurrences": 1
+          },
+          "not": {
+            "hypothesis_activations": 3,
+            "capability_cpu_seconds": 0.0,
+            "improving_program_revisions_with_gain": 0,
+            "final_program_occurrences": 0
+          },
+          "both": {
+            "hypothesis_activations": 3,
+            "capability_cpu_seconds": 0.0,
+            "improving_program_revisions_with_gain": 0,
+            "final_program_occurrences": 0
+          },
+          "xor": {
+            "hypothesis_activations": 3,
+            "capability_cpu_seconds": 0.0,
+            "improving_program_revisions_with_gain": 0,
+            "final_program_occurrences": 0
+          },
+          "either": {
+            "hypothesis_activations": 3,
+            "capability_cpu_seconds": 0.0,
+            "improving_program_revisions_with_gain": 0,
+            "final_program_occurrences": 0
+          }
+        }
+      },
+      "resources": {
+        "frontier_structures": 835,
+        "pending_dependencies": 0,
+        "behavior_cache_entries": 902,
+        "requirement_cache_entries": 72,
+        "index_instances": 59
+      },
+      "trace": [],
+      "trace_limit": 0,
+      "trace_records_dropped": 580
+    }
+  }
+]

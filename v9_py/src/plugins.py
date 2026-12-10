@@ -93,6 +93,8 @@ class Definition:
     # Execution commutes with selecting/reordering observation rows. Schemas derive
     # this property from their constituents; type-level concatenation is insufficient.
     row_local: bool = False
+    # A bounded completion pass triggered by evidence for the operand types.
+    on_evidence: Callable[[CapabilityRequest], Iterable[Discovery]] | None = None
 
 
 class ComputationalAccess(Protocol):
@@ -138,6 +140,10 @@ class CapabilityRequest:
     hypothesis: Hypothesis | None = None
     pullback: Pullback | None = None
     index: Callable[[Hashable, Callable], object] | None = None
+    work_limit: int = 1  # RCA allowance for bounded mathematical probes per result.
+    latest_evidence: Callable[[], tuple[Discovery, ...]] | None = None  # Published fitting behavior only.
+    # Ordered, scoped access by operand type and half-open insertion range.
+    bank_operands: Callable[[TypeRef, int, int], Sequence[Behavior]] | None = None
 
 
 @dataclass(frozen=True, slots=True)

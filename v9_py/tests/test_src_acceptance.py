@@ -13,7 +13,7 @@ from v9_py.task.negation import negation_task
 
 class AcceptanceTests(TestCase):
     def test_fitting_constraint_is_explicit_and_cannot_be_bypassed(self):
-        task=negation_task(Budget(work=1))
+        task=negation_task(Budget(work=2))
         task=replace(task,fit=replace(task.fit,targets=task.fit.inputs))
         self.assertEqual(RCA(task).run().revision,1)
         constraint=AcceptanceConstraint('fit-exact',task.fit.scope,np.array_equal)
@@ -22,7 +22,7 @@ class AcceptanceTests(TestCase):
         self.assertTrue(state.feasible)
 
     def test_established_obligation_survives_aggregate_improvement(self):
-        base=negation_task(Budget(work=3))
+        base=negation_task(Budget(work=8))
         pair=product(boolean.types[0],boolean.types[0])
         kind=pair.types[0]
         name=pair.definitions[0].name

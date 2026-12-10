@@ -26,7 +26,7 @@ def squaring_task() -> Task:
         verification=observations("verification"),
         language=(real,),
         objective=SquaredError(target_mse=0.001),
-        budget=Budget(work=1),
+        budget=Budget(work=2),
         costs=StructuralCosts(),
         initial_program=Input(REAL),
     )
@@ -41,7 +41,7 @@ def main() -> None:
     assessment, = (item for item in state.evidence if isinstance(item, Assessment))
     assert assessment.scope == task.verification.scope and assessment.root is state.program
     assert state.revision == 1 and task.objective.satisfied(state.rank)
-    print(f"Learned mul(input, input) at revision {state.revision} in {engine.budget.services} service.")
+    print(f"Learned mul(input, input) at revision {state.revision} in {engine.budget.services} services.")
     for observations in (task.fit, task.verification):
         predicted = engine.observe(state.program, observations.scope).values
         before = task.objective.loss(observations.inputs, observations.targets).mean()

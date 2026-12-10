@@ -1,0 +1,282 @@
+[
+  {
+    "version": "before",
+    "workload": "evaluate",
+    "trial": 0,
+    "cpu": 0.04581909299999998,
+    "candidates": 4096
+  },
+  {
+    "version": "after",
+    "workload": "evaluate",
+    "trial": 0,
+    "cpu": 0.030468421999999995,
+    "candidates": 4096
+  },
+  {
+    "version": "after",
+    "workload": "evaluate",
+    "trial": 1,
+    "cpu": 0.02741542500000005,
+    "candidates": 4096
+  },
+  {
+    "version": "before",
+    "workload": "evaluate",
+    "trial": 1,
+    "cpu": 0.03192360500000002,
+    "candidates": 4096
+  },
+  {
+    "version": "before",
+    "workload": "evaluate",
+    "trial": 2,
+    "cpu": 0.03203738600000006,
+    "candidates": 4096
+  },
+  {
+    "version": "after",
+    "workload": "evaluate",
+    "trial": 2,
+    "cpu": 0.02907455999999997,
+    "candidates": 4096
+  },
+  {
+    "version": "after",
+    "workload": "evaluate",
+    "trial": 3,
+    "cpu": 0.05461705299999997,
+    "candidates": 4096
+  },
+  {
+    "version": "before",
+    "workload": "evaluate",
+    "trial": 3,
+    "cpu": 0.06481470300000014,
+    "candidates": 4096
+  },
+  {
+    "version": "before",
+    "workload": "evaluate",
+    "trial": 4,
+    "cpu": 0.061868804000000166,
+    "candidates": 4096
+  },
+  {
+    "version": "after",
+    "workload": "evaluate",
+    "trial": 4,
+    "cpu": 0.05029727500000014,
+    "candidates": 4096
+  },
+  {
+    "version": "before",
+    "workload": "fit",
+    "trial": 0,
+    "cpu": 0.14516405600000004,
+    "candidates": 4096
+  },
+  {
+    "version": "after",
+    "workload": "fit",
+    "trial": 0,
+    "cpu": 0.13099251600000006,
+    "candidates": 4096
+  },
+  {
+    "version": "after",
+    "workload": "fit",
+    "trial": 1,
+    "cpu": 0.13436037400000034,
+    "candidates": 4096
+  },
+  {
+    "version": "before",
+    "workload": "fit",
+    "trial": 1,
+    "cpu": 0.14996774699999982,
+    "candidates": 4096
+  },
+  {
+    "version": "before",
+    "workload": "fit",
+    "trial": 2,
+    "cpu": 0.11275801299999966,
+    "candidates": 4096
+  },
+  {
+    "version": "after",
+    "workload": "fit",
+    "trial": 2,
+    "cpu": 0.1550687759999998,
+    "candidates": 4096
+  },
+  {
+    "version": "after",
+    "workload": "fit",
+    "trial": 3,
+    "cpu": 0.12118300800000004,
+    "candidates": 4096
+  },
+  {
+    "version": "before",
+    "workload": "fit",
+    "trial": 3,
+    "cpu": 0.13905803400000005,
+    "candidates": 4096
+  },
+  {
+    "version": "before",
+    "workload": "fit",
+    "trial": 4,
+    "cpu": 0.15507618700000014,
+    "candidates": 4096
+  },
+  {
+    "version": "after",
+    "workload": "fit",
+    "trial": 4,
+    "cpu": 0.14509995699999978,
+    "candidates": 4096
+  },
+  {
+    "version": "before",
+    "workload": "fit_build",
+    "trial": 0,
+    "cpu": 0.1933177059999993,
+    "candidates": 4096
+  },
+  {
+    "version": "after",
+    "workload": "fit_build",
+    "trial": 0,
+    "cpu": 0.14808166200000006,
+    "candidates": 4096
+  },
+  {
+    "version": "after",
+    "workload": "fit_build",
+    "trial": 1,
+    "cpu": 0.1564514490000004,
+    "candidates": 4096
+  },
+  {
+    "version": "before",
+    "workload": "fit_build",
+    "trial": 1,
+    "cpu": 0.1251726160000004,
+    "candidates": 4096
+  },
+  {
+    "version": "before",
+    "workload": "fit_build",
+    "trial": 2,
+    "cpu": 0.15633684900000056,
+    "candidates": 4096
+  },
+  {
+    "version": "after",
+    "workload": "fit_build",
+    "trial": 2,
+    "cpu": 0.14837131400000025,
+    "candidates": 4096
+  },
+  {
+    "version": "after",
+    "workload": "fit_build",
+    "trial": 3,
+    "cpu": 0.17192414099999986,
+    "candidates": 4096
+  },
+  {
+    "version": "before",
+    "workload": "fit_build",
+    "trial": 3,
+    "cpu": 0.1506944859999999,
+    "candidates": 4096
+  },
+  {
+    "version": "before",
+    "workload": "fit_build",
+    "trial": 4,
+    "cpu": 0.16835510299999967,
+    "candidates": 4096
+  },
+  {
+    "version": "after",
+    "workload": "fit_build",
+    "trial": 4,
+    "cpu": 0.16169979899999998,
+    "candidates": 4096
+  },
+  {
+    "version": "before",
+    "workload": "verify",
+    "trial": 0,
+    "cpu": 0.2074636440000006,
+    "candidates": 4096
+  },
+  {
+    "version": "after",
+    "workload": "verify",
+    "trial": 0,
+    "cpu": 0.21850403599999968,
+    "candidates": 4096
+  },
+  {
+    "version": "after",
+    "workload": "verify",
+    "trial": 1,
+    "cpu": 0.21114341900000078,
+    "candidates": 4096
+  },
+  {
+    "version": "before",
+    "workload": "verify",
+    "trial": 1,
+    "cpu": 0.19473233799999967,
+    "candidates": 4096
+  },
+  {
+    "version": "before",
+    "workload": "verify",
+    "trial": 2,
+    "cpu": 0.17568189800000056,
+    "candidates": 4096
+  },
+  {
+    "version": "after",
+    "workload": "verify",
+    "trial": 2,
+    "cpu": 0.22052211899999996,
+    "candidates": 4096
+  },
+  {
+    "version": "after",
+    "workload": "verify",
+    "trial": 3,
+    "cpu": 0.20512470699999952,
+    "candidates": 4096
+  },
+  {
+    "version": "before",
+    "workload": "verify",
+    "trial": 3,
+    "cpu": 0.25405798899999965,
+    "candidates": 4096
+  },
+  {
+    "version": "before",
+    "workload": "verify",
+    "trial": 4,
+    "cpu": 0.23133937300000085,
+    "candidates": 4096
+  },
+  {
+    "version": "after",
+    "workload": "verify",
+    "trial": 4,
+    "cpu": 0.23046787999999907,
+    "candidates": 4096
+  }
+]

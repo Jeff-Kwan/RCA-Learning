@@ -1,0 +1,82 @@
+[
+  {
+    "version": "original",
+    "trial": 0,
+    "cpu_seconds": 0.02959373000000004,
+    "logical_work": 4160,
+    "retained_pair_value_bytes": 196608,
+    "pairs": 4096
+  },
+  {
+    "version": "original",
+    "trial": 1,
+    "cpu_seconds": 0.026867134999999986,
+    "logical_work": 4160,
+    "retained_pair_value_bytes": 196608,
+    "pairs": 4096
+  },
+  {
+    "version": "original",
+    "trial": 2,
+    "cpu_seconds": 0.025948642999999993,
+    "logical_work": 4160,
+    "retained_pair_value_bytes": 196608,
+    "pairs": 4096
+  },
+  {
+    "version": "original",
+    "trial": 3,
+    "cpu_seconds": 0.026117663000000013,
+    "logical_work": 4160,
+    "retained_pair_value_bytes": 196608,
+    "pairs": 4096
+  },
+  {
+    "version": "original",
+    "trial": 4,
+    "cpu_seconds": 0.025749324000000018,
+    "logical_work": 4160,
+    "retained_pair_value_bytes": 196608,
+    "pairs": 4096
+  },
+  {
+    "version": "vectorized",
+    "trial": 0,
+    "cpu_seconds": 0.01590527199999997,
+    "logical_work": 4160,
+    "retained_pair_value_bytes": 6096,
+    "pairs": 4096
+  },
+  {
+    "version": "vectorized",
+    "trial": 1,
+    "cpu_seconds": 0.022438405999999966,
+    "logical_work": 4160,
+    "retained_pair_value_bytes": 6096,
+    "pairs": 4096
+  },
+  {
+    "version": "vectorized",
+    "trial": 2,
+    "cpu_seconds": 0.018079245999999993,
+    "logical_work": 4160,
+    "retained_pair_value_bytes": 6096,
+    "pairs": 4096
+  },
+  {
+    "version": "vectorized",
+    "trial": 3,
+    "cpu_seconds": 0.013303438,
+    "logical_work": 4160,
+    "retained_pair_value_bytes": 6096,
+    "pairs": 4096
+  },
+  {
+    "version": "vectorized",
+    "trial": 4,
+    "cpu_seconds": 0.013141757000000032,
+    "logical_work": 4160,
+    "retained_pair_value_bytes": 6096,
+    "pairs": 4096
+  }
+]

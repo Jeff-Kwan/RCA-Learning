@@ -25,6 +25,10 @@ class Language:
     revision: int = 0  # Catalog availability; semantic IDs are never rebound.
     retained: set[str] | None = None
     usage: dict[str, KnowledgeUse] = field(default_factory=dict)
+    _definitions: dict = field(default_factory=dict, init=False, repr=False, compare=False)
+    _types: dict = field(default_factory=dict, init=False, repr=False, compare=False)
+    _type_source: tuple | None = field(default=None, init=False, repr=False, compare=False)
+    _schemas: dict = field(default_factory=dict, init=False, repr=False, compare=False)
 
     @classmethod
     def assemble(cls, plugins: Iterable[PrimitivePlugin], *,
@@ -49,6 +53,7 @@ class Language:
                     raise ValueError(f"Undeclared type {identity!r} in {definition.name}")
         result = cls(tuple(definitions.values()), tuple(types.values()))
         if inherited is not None:
+            result._schemas = inherited._schemas.copy()
             for definition in inherited.acquired:
                 result.retain(definition)
             result.set_retained(item.name for item in inherited.definitions()
@@ -61,16 +66,19 @@ class Language:
         Definitions referenced by valid programs/schemas must remain resolvable,
         even if excluded from future construction.
         """
+        if identity in self._definitions:
+            return self._definitions[identity]
         for definition in chain(self.primitives, self.acquired):
             if definition.name == identity:
+                self._definitions[identity] = definition
                 return definition
         raise KeyError(identity)
 
     def type_definition(self, identity: TypeRef) -> TypeDefinition:
-        for kind in self.types:
-            if kind.identity == identity:
-                return kind
-        raise KeyError(identity)
+        if self._type_source is not self.types:
+            self._types = {kind.identity: kind for kind in self.types}
+            self._type_source = self.types
+        return self._types[identity]
 
     def definitions(self, output: TypeRef | None = None) -> Iterable[Definition]:
         """Expose the available language for typed hypothesis construction."""
@@ -96,6 +104,8 @@ class Language:
 
     def validate_schema(self, definition):
         from .computation import Computation
+        if id(definition) in self._schemas:
+            return
         if definition.schema is None or definition.execute is not None:
             raise ValueError("Acquired definitions execute their declared schema")
         computation = Computation(self, definition.output)
@@ -121,6 +131,7 @@ class Language:
         for index, formal in enumerate(definition.inputs):
             if (formal.type, formal.role) != (slots[index].type, slots[index].role):
                 raise ValueError("Schema slot differs from its signature")
+        self._schemas[id(definition)] = definition
 
     def set_retained(self, identities: Iterable[str]) -> None:
         """Apply RCA's retention decision to construction availability.

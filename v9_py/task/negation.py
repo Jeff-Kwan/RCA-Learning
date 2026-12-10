@@ -10,7 +10,7 @@ from ..src.workflow import RCA, Task
 from .costs import StructuralCosts
 
 
-def negation_task(budget: Budget = Budget(work=1)) -> Task:
+def negation_task(budget: Budget = Budget(work=2)) -> Task:
     fit = np.array([False, True, True, False])
     verification = np.array([True, False, False, True, False, True])
     return Task(
@@ -37,7 +37,7 @@ def main() -> None:
     assessment, = (item for item in state.evidence if isinstance(item, Assessment))
     assert assessment.scope == task.verification.scope and assessment.root is state.program
     assert state.revision == 1
-    print(f"Learned not(input) at revision {state.revision} in {engine.budget.services} service.")
+    print(f"Learned not(input) at revision {state.revision} in {engine.budget.services} services.")
     for observations in (task.fit, task.verification):
         predicted = engine.observe(state.program, observations.scope).values
         assert np.array_equal(predicted, observations.targets)

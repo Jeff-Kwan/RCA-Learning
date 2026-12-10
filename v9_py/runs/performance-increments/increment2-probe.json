@@ -1,0 +1,587 @@
+[
+  {
+    "case": "source_0",
+    "mode": "timed",
+    "trial": 0,
+    "cpu": 0.32045836600000005,
+    "wall": 0.3316472249571234,
+    "exact": false,
+    "scores": {
+      "fit": {
+        "exact": false,
+        "errors": 78,
+        "values": 80,
+        "loss": 6.05
+      },
+      "score": {
+        "exact": false,
+        "errors": 91,
+        "values": 96,
+        "loss": 5.885416666666667
+      },
+      "validation": {
+        "exact": false,
+        "errors": 108,
+        "values": 112,
+        "loss": 6.133928571428571
+      },
+      "heldout": {
+        "exact": false,
+        "errors": 507,
+        "values": 512,
+        "loss": 25.140625
+      }
+    },
+    "services": 10,
+    "revisions": 1,
+    "evidence": 777,
+    "frontier": 262,
+    "fingerprint": "dc6c5010a331b4c0812e877d5f2d886c0a47c9a46f81923c26998bfa95cf6422"
+  },
+  {
+    "case": "source_0",
+    "mode": "timed",
+    "trial": 1,
+    "cpu": 0.320259909,
+    "wall": 0.33293207501992583,
+    "exact": false,
+    "scores": {
+      "fit": {
+        "exact": false,
+        "errors": 78,
+        "values": 80,
+        "loss": 6.05
+      },
+      "score": {
+        "exact": false,
+        "errors": 91,
+        "values": 96,
+        "loss": 5.885416666666667
+      },
+      "validation": {
+        "exact": false,
+        "errors": 108,
+        "values": 112,
+        "loss": 6.133928571428571
+      },
+      "heldout": {
+        "exact": false,
+        "errors": 507,
+        "values": 512,
+        "loss": 25.140625
+      }
+    },
+    "services": 11,
+    "revisions": 1,
+    "evidence": 886,
+    "frontier": 314,
+    "fingerprint": "5e5aeebcf914386628dfe1384985805129014e926a4ada8a1a4f6cdddb3392cf"
+  },
+  {
+    "case": "source_0",
+    "mode": "timed",
+    "trial": 2,
+    "cpu": 0.3212291089999999,
+    "wall": 0.32898149505490437,
+    "exact": false,
+    "scores": {
+      "fit": {
+        "exact": false,
+        "errors": 78,
+        "values": 80,
+        "loss": 6.05
+      },
+      "score": {
+        "exact": false,
+        "errors": 91,
+        "values": 96,
+        "loss": 5.885416666666667
+      },
+      "validation": {
+        "exact": false,
+        "errors": 108,
+        "values": 112,
+        "loss": 6.133928571428571
+      },
+      "heldout": {
+        "exact": false,
+        "errors": 507,
+        "values": 512,
+        "loss": 25.140625
+      }
+    },
+    "services": 10,
+    "revisions": 1,
+    "evidence": 775,
+    "frontier": 262,
+    "fingerprint": "b4df099c0c90b7716e0cfd30a5818c9eb469d69fd729157f49cc8f9dff18ba68"
+  },
+  {
+    "case": "sequence",
+    "mode": "timed",
+    "trial": 0,
+    "cpu": 0.02515137200000006,
+    "wall": 0.026832829986233264,
+    "exact": true,
+    "scores": {
+      "fit": {
+        "exact": true,
+        "errors": 0,
+        "values": 1280,
+        "loss": 0.0
+      },
+      "score": {
+        "exact": true,
+        "errors": 0,
+        "values": 1536,
+        "loss": 0.0
+      },
+      "validation": {
+        "exact": true,
+        "errors": 0,
+        "values": 1792,
+        "loss": 0.0
+      },
+      "heldout": {
+        "exact": true,
+        "errors": 0,
+        "values": 8192,
+        "loss": 0.0
+      }
+    },
+    "services": 2,
+    "revisions": 2,
+    "evidence": 119,
+    "frontier": 68,
+    "fingerprint": "9a3db76f7909b07b12a840d5e642867def88ac6711c7982c00e2c993049ff9fb"
+  },
+  {
+    "case": "sequence",
+    "mode": "timed",
+    "trial": 1,
+    "cpu": 0.027137027000000202,
+    "wall": 0.0278512790100649,
+    "exact": true,
+    "scores": {
+      "fit": {
+        "exact": true,
+        "errors": 0,
+        "values": 1280,
+        "loss": 0.0
+      },
+      "score": {
+        "exact": true,
+        "errors": 0,
+        "values": 1536,
+        "loss": 0.0
+      },
+      "validation": {
+        "exact": true,
+        "errors": 0,
+        "values": 1792,
+        "loss": 0.0
+      },
+      "heldout": {
+        "exact": true,
+        "errors": 0,
+        "values": 8192,
+        "loss": 0.0
+      }
+    },
+    "services": 2,
+    "revisions": 2,
+    "evidence": 119,
+    "frontier": 68,
+    "fingerprint": "9a3db76f7909b07b12a840d5e642867def88ac6711c7982c00e2c993049ff9fb"
+  },
+  {
+    "case": "sequence",
+    "mode": "timed",
+    "trial": 2,
+    "cpu": 0.025501242000000035,
+    "wall": 0.025560040026903152,
+    "exact": true,
+    "scores": {
+      "fit": {
+        "exact": true,
+        "errors": 0,
+        "values": 1280,
+        "loss": 0.0
+      },
+      "score": {
+        "exact": true,
+        "errors": 0,
+        "values": 1536,
+        "loss": 0.0
+      },
+      "validation": {
+        "exact": true,
+        "errors": 0,
+        "values": 1792,
+        "loss": 0.0
+      },
+      "heldout": {
+        "exact": true,
+        "errors": 0,
+        "values": 8192,
+        "loss": 0.0
+      }
+    },
+    "services": 2,
+    "revisions": 2,
+    "evidence": 119,
+    "frontier": 68,
+    "fingerprint": "9a3db76f7909b07b12a840d5e642867def88ac6711c7982c00e2c993049ff9fb"
+  },
+  {
+    "case": "narrow_xor2",
+    "mode": "timed",
+    "trial": 0,
+    "cpu": 0.5207374119999999,
+    "wall": 0.5260400209808722,
+    "exact": false,
+    "scores": {
+      "fit": {
+        "exact": false,
+        "errors": 51,
+        "values": 80,
+        "loss": 0.6375
+      },
+      "score": {
+        "exact": false,
+        "errors": 47,
+        "values": 96,
+        "loss": 0.4895833333333333
+      },
+      "validation": {
+        "exact": false,
+        "errors": 54,
+        "values": 112,
+        "loss": 0.48214285714285715
+      },
+      "heldout": {
+        "exact": false,
+        "errors": 260,
+        "values": 512,
+        "loss": 0.5078125
+      }
+    },
+    "services": 26,
+    "revisions": 3,
+    "evidence": 1725,
+    "frontier": 846,
+    "fingerprint": "d8f758ce4f37092ccd20c4e04f45483f795f9da030c129af4ce750fee934842f"
+  },
+  {
+    "case": "narrow_xor2",
+    "mode": "timed",
+    "trial": 1,
+    "cpu": 0.521237011,
+    "wall": 0.5243992219911888,
+    "exact": false,
+    "scores": {
+      "fit": {
+        "exact": false,
+        "errors": 47,
+        "values": 80,
+        "loss": 0.5875
+      },
+      "score": {
+        "exact": false,
+        "errors": 47,
+        "values": 96,
+        "loss": 0.4895833333333333
+      },
+      "validation": {
+        "exact": false,
+        "errors": 55,
+        "values": 112,
+        "loss": 0.49107142857142855
+      },
+      "heldout": {
+        "exact": false,
+        "errors": 252,
+        "values": 512,
+        "loss": 0.4921875
+      }
+    },
+    "services": 25,
+    "revisions": 2,
+    "evidence": 1560,
+    "frontier": 799,
+    "fingerprint": "f7ab77def38f432c39c49064b58cb23a1a2d7a5bcbf5605933dfe6fd58c45a59"
+  },
+  {
+    "case": "narrow_xor2",
+    "mode": "timed",
+    "trial": 2,
+    "cpu": 0.521087461,
+    "wall": 0.5633593510137871,
+    "exact": false,
+    "scores": {
+      "fit": {
+        "exact": false,
+        "errors": 47,
+        "values": 80,
+        "loss": 0.5875
+      },
+      "score": {
+        "exact": false,
+        "errors": 47,
+        "values": 96,
+        "loss": 0.4895833333333333
+      },
+      "validation": {
+        "exact": false,
+        "errors": 55,
+        "values": 112,
+        "loss": 0.49107142857142855
+      },
+      "heldout": {
+        "exact": false,
+        "errors": 252,
+        "values": 512,
+        "loss": 0.4921875
+      }
+    },
+    "services": 23,
+    "revisions": 2,
+    "evidence": 1493,
+    "frontier": 737,
+    "fingerprint": "c3fd46b93493eab75afec231ec75cdb8934138a186472fe7243f60f5f67ca69c"
+  },
+  {
+    "case": "parity3",
+    "mode": "timed",
+    "trial": 0,
+    "cpu": 0.5202465460000001,
+    "wall": 0.6632814400363714,
+    "exact": false,
+    "scores": {
+      "fit": {
+        "exact": false,
+        "errors": 38,
+        "values": 80,
+        "loss": 0.475
+      },
+      "score": {
+        "exact": false,
+        "errors": 47,
+        "values": 96,
+        "loss": 0.4895833333333333
+      },
+      "validation": {
+        "exact": false,
+        "errors": 53,
+        "values": 112,
+        "loss": 0.4732142857142857
+      },
+      "heldout": {
+        "exact": false,
+        "errors": 270,
+        "values": 512,
+        "loss": 0.52734375
+      }
+    },
+    "services": 17,
+    "revisions": 0,
+    "evidence": 1520,
+    "frontier": 951,
+    "fingerprint": "52647dab0a28362a475af397562db1d16c65807250c68806f3d6feb2bac4307f"
+  },
+  {
+    "case": "parity3",
+    "mode": "timed",
+    "trial": 1,
+    "cpu": 0.5205002029999997,
+    "wall": 0.5265082020196132,
+    "exact": false,
+    "scores": {
+      "fit": {
+        "exact": false,
+        "errors": 38,
+        "values": 80,
+        "loss": 0.475
+      },
+      "score": {
+        "exact": false,
+        "errors": 47,
+        "values": 96,
+        "loss": 0.4895833333333333
+      },
+      "validation": {
+        "exact": false,
+        "errors": 53,
+        "values": 112,
+        "loss": 0.4732142857142857
+      },
+      "heldout": {
+        "exact": false,
+        "errors": 270,
+        "values": 512,
+        "loss": 0.52734375
+      }
+    },
+    "services": 16,
+    "revisions": 0,
+    "evidence": 1366,
+    "frontier": 854,
+    "fingerprint": "1ede528a4a46f50db525f92c5b0e90bf84bf62ef4a32312beccadb65c42465a8"
+  },
+  {
+    "case": "parity3",
+    "mode": "timed",
+    "trial": 2,
+    "cpu": 0.5201337810000002,
+    "wall": 0.5255577210336924,
+    "exact": false,
+    "scores": {
+      "fit": {
+        "exact": false,
+        "errors": 38,
+        "values": 80,
+        "loss": 0.475
+      },
+      "score": {
+        "exact": false,
+        "errors": 47,
+        "values": 96,
+        "loss": 0.4895833333333333
+      },
+      "validation": {
+        "exact": false,
+        "errors": 53,
+        "values": 112,
+        "loss": 0.4732142857142857
+      },
+      "heldout": {
+        "exact": false,
+        "errors": 270,
+        "values": 512,
+        "loss": 0.52734375
+      }
+    },
+    "services": 17,
+    "revisions": 0,
+    "evidence": 1521,
+    "frontier": 952,
+    "fingerprint": "8b3141fffc1acf921050369aa07534781578e1b913b712f2e467105886cf207c"
+  },
+  {
+    "case": "nested_arithmetic",
+    "mode": "timed",
+    "trial": 0,
+    "cpu": 0.5203765369999998,
+    "wall": 0.5335821119952016,
+    "exact": false,
+    "scores": {
+      "fit": {
+        "exact": false,
+        "errors": 77,
+        "values": 80,
+        "loss": 6.6875
+      },
+      "score": {
+        "exact": false,
+        "errors": 91,
+        "values": 96,
+        "loss": 6.46875
+      },
+      "validation": {
+        "exact": false,
+        "errors": 111,
+        "values": 112,
+        "loss": 6.392857142857143
+      },
+      "heldout": {
+        "exact": false,
+        "errors": 505,
+        "values": 512,
+        "loss": 24.58203125
+      }
+    },
+    "services": 14,
+    "revisions": 1,
+    "evidence": 1168,
+    "frontier": 463,
+    "fingerprint": "c1be222032a2eab329cdd5e2b35d2b838e1492f9317f5705d592655a3739dddd"
+  },
+  {
+    "case": "nested_arithmetic",
+    "mode": "timed",
+    "trial": 1,
+    "cpu": 0.5210486250000006,
+    "wall": 0.5350223910063505,
+    "exact": false,
+    "scores": {
+      "fit": {
+        "exact": false,
+        "errors": 77,
+        "values": 80,
+        "loss": 6.6875
+      },
+      "score": {
+        "exact": false,
+        "errors": 91,
+        "values": 96,
+        "loss": 6.46875
+      },
+      "validation": {
+        "exact": false,
+        "errors": 111,
+        "values": 112,
+        "loss": 6.392857142857143
+      },
+      "heldout": {
+        "exact": false,
+        "errors": 505,
+        "values": 512,
+        "loss": 24.58203125
+      }
+    },
+    "services": 14,
+    "revisions": 1,
+    "evidence": 1267,
+    "frontier": 512,
+    "fingerprint": "8c265f1ef0ad9e1a846cb54a7b158938c9845ac6c7d45b0309a0d54ebb9652cc"
+  },
+  {
+    "case": "nested_arithmetic",
+    "mode": "timed",
+    "trial": 2,
+    "cpu": 0.5201090509999995,
+    "wall": 0.520155752019491,
+    "exact": false,
+    "scores": {
+      "fit": {
+        "exact": false,
+        "errors": 77,
+        "values": 80,
+        "loss": 6.6875
+      },
+      "score": {
+        "exact": false,
+        "errors": 91,
+        "values": 96,
+        "loss": 6.46875
+      },
+      "validation": {
+        "exact": false,
+        "errors": 111,
+        "values": 112,
+        "loss": 6.392857142857143
+      },
+      "heldout": {
+        "exact": false,
+        "errors": 505,
+        "values": 512,
+        "loss": 24.58203125
+      }
+    },
+    "services": 16,
+    "revisions": 1,
+    "evidence": 1405,
+    "frontier": 586,
+    "fingerprint": "b367aa98a466db490b2110da03b467ed9c907f2bee5a5dc92b05d058dd62d69b"
+  }
+]

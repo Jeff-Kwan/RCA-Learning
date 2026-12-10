@@ -1,0 +1,58 @@
+         569199 function calls (537335 primitive calls) in 0.468 seconds
+
+   Ordered by: internal time
+   List reduced from 289 to 50 due to restriction <50>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+     6803    0.019    0.000    0.043    0.000 policies.py:34(investigations)
+    93564    0.016    0.000    0.016    0.000 {built-in method builtins.isinstance}
+     4064    0.014    0.000    0.024    0.000 dataclasses.py:1782(_replace)
+2429/1821    0.012    0.000    0.022    0.000 computation.py:76(_validate)
+ 2207/884    0.012    0.000    0.086    0.000 computation.py:291(_evaluate)
+  903/263    0.011    0.000    0.018    0.000 computation.py:223(build_column)
+      650    0.011    0.000    0.410    0.001 workflow.py:214(step)
+ 3163/897    0.010    0.000    0.015    0.000 computation.py:137(replace)
+      651    0.010    0.000    0.056    0.000 scheduler.py:59(refresh)
+        1    0.009    0.009    0.501    0.501 workflow.py:137(run)
+ 1612/649    0.009    0.000    0.124    0.000 workflow.py:427(complete)
+     2235    0.009    0.000    0.009    0.000 {method 'reduce' of 'numpy.ufunc' objects}
+11563/7825    0.009    0.000    0.010    0.000 computation.py:101(unresolved)
+2987/2217    0.008    0.000    0.036    0.000 computation.py:506(argument)
+9496/5952    0.008    0.000    0.036    0.000 computation.py:65(validate)
+     5677    0.007    0.000    0.009    0.000 workflow.py:182(work_identity)
+      923    0.007    0.000    0.118    0.000 workflow.py:649(observe)
+      181    0.007    0.000    0.009    0.000 computation.py:354(row_positions)
+     4064    0.006    0.000    0.033    0.000 dataclasses.py:1763(replace)
+      897    0.006    0.000    0.044    0.000 computation.py:119(bind)
+15515/11559    0.006    0.000    0.015    0.000 computation.py:27(structural_key)
+       82    0.006    0.000    0.014    0.000 computation.py:521(subset)
+       80    0.006    0.000    0.011    0.000 matching.py:23(raw_index)
+      438    0.006    0.000    0.017    0.000 exact_match.py:33(_loss)
+3036/1641    0.006    0.000    0.011    0.000 computation.py:37(_structural_key)
+       57    0.005    0.000    0.036    0.001 workflow.py:798(abstract)
+    18043    0.005    0.000    0.005    0.000 scheduler.py:32(available)
+     1385    0.005    0.000    0.040    0.000 workflow.py:194(attach_root)
+      851    0.005    0.000    0.011    0.000 workflow.py:33(__setitem__)
+7921/5519    0.005    0.000    0.008    0.000 {built-in method builtins.max}
+      650    0.005    0.000    0.007    0.000 workflow.py:108(verified_witnesses)
+    25654    0.005    0.000    0.005    0.000 {built-in method builtins.len}
+     8285    0.005    0.000    0.007    0.000 {method 'setdefault' of 'dict' objects}
+     1605    0.004    0.000    0.004    0.000 {built-in method time.process_time}
+      308    0.004    0.000    0.025    0.000 computation.py:206(generalize)
+      394    0.004    0.000    0.008    0.000 exact_match.py:111(rank)
+     2278    0.004    0.000    0.005    0.000 sequence.py:34(row_count)
+      438    0.004    0.000    0.004    0.000 exact_match.py:15(integer_loss)
+       47    0.004    0.000    0.047    0.001 workflow.py:835(verify_abstraction)
+     1054    0.004    0.000    0.136    0.000 workflow.py:939(verify)
+    11890    0.004    0.000    0.005    0.000 computation.py:523(<genexpr>)
+    15300    0.004    0.000    0.005    0.000 language.py:86(<genexpr>)
+    11056    0.004    0.000    0.004    0.000 {method 'get' of 'dict' objects}
+    14513    0.003    0.000    0.003    0.000 {built-in method builtins.getattr}
+      668    0.003    0.000    0.212    0.000 workflow.py:703(investigate)
+      851    0.003    0.000    0.093    0.000 computation.py:275(evaluate)
+      650    0.003    0.000    0.012    0.000 policies.py:92(select_investigation)
+      494    0.003    0.000    0.021    0.000 sequence.py:53(window)
+4888/1165    0.003    0.000    0.008    0.000 costs.py:11(description)
+     1946    0.003    0.000    0.004    0.000 {built-in method builtins.min}
+
+

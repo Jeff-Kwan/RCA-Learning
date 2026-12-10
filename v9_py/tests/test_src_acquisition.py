@@ -6,7 +6,7 @@ import numpy as np
 from v9_py.src.objectives.squared_error import SquaredError
 from v9_py.src.objectives.exact_boolean import ExactBoolean
 from v9_py.src.policies import LearningPolicies
-from v9_py.src.representation import Application, Context, Discovery, ProgramModification, Input, Value
+from v9_py.src.representation import Application, Context, Discovery, Hypothesis, ProgramModification, Input, Value
 from v9_py.src.primitives.real import REAL
 from v9_py.src.scheduler import Budget
 from v9_py.src.workflow import RCA
@@ -48,6 +48,21 @@ class AcquisitionTests(TestCase):
                               policies=LearningPolicies(observation_rows=8))
         engine.candidate = Application('mul', (Input(REAL), Input(REAL)), REAL)
         self.assertIs(engine.run().program, task.initial_program)
+
+    def test_a_staged_rejection_retains_the_original_discovery(self):
+        ingredient = Value(REAL, 17.)
+        replacement = Value(REAL, 100.)
+
+        class OneCandidate(RCA):
+            def investigate(self, investigation):
+                yield Discovery(hypotheses=(Hypothesis(ingredient),),
+                                modifications=(ProgramModification(Context(0), replacement),))
+
+        task = replace(squaring_task(), budget=Budget(work=3))
+        engine = OneCandidate(task, policies=LearningPolicies(observation_rows=8))
+        state = engine.run()
+        self.assertIs(state.program, task.initial_program)
+        self.assertIn(engine.computation.structural_key(ingredient), state.frontier.terms)
 
     def test_scoped_behavior_reuses_acquired_rows_in_requested_order(self):
         from unittest.mock import patch

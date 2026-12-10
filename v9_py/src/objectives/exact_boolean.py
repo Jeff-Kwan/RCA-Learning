@@ -32,6 +32,12 @@ class ExactBooleanRequirement:
     def loss(self, outputs: np.ndarray) -> np.ndarray:
         return _mismatches(outputs, self.target)
 
+    def satisfied(self, behavior):
+        return not np.any(self.loss(behavior.values))
+
+    def priority_rank(self, behavior):
+        return self.rank(self.loss(behavior.values), 0., 0.)
+
 
 class ExactBoolean:
     def comparison(self, size, incumbent, description, execution):

@@ -1,0 +1,11 @@
+Learned not(input) at revision 1 in 1 service.
+fit: 0/4 to 4/4 exact.
+verification: 0/6 to 6/6 exact.
+Expired CPU budget: returned the input incumbent at revision 0.
+Learned mul(input, input) at revision 1 in 1 service.
+fit: MSE 5.941257 to 0.000260 (64 rows).
+verification: MSE 6.785110 to 0.000415 (64 rows).
+Learned Application(definition='acquired:2', arguments=(Application(definition='mul', arguments=(Input(type='real'), Input(type='real')), type='real'),), type='real')
+fit: MSE 0
+verification: MSE 0
+1 admitted definitions; 49 services; 4 structural units.

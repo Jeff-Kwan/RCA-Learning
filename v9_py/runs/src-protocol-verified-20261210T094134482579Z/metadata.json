@@ -1,0 +1,51 @@
+{
+  "command": [
+    "/home/zeus/miniconda3/envs/cloudspace/bin/python",
+    "-B",
+    "-m",
+    "v9_py.tasks",
+    "--panel",
+    "all",
+    "--exact-suite",
+    "all",
+    "--output",
+    "v9_py/runs/src-protocol-verified-20261210T094134482579Z/all.jsonl"
+  ],
+  "python": "3.14.7 | packaged by Anaconda, Inc. | (main, Aug 14 2026, 10:21:40) [GCC 14.3.0]",
+  "started_utc": "2026-12-10T09:41:34.485115+00:00",
+  "thread_environment": {
+    "OPENBLAS_NUM_THREADS": null,
+    "OMP_NUM_THREADS": null,
+    "MKL_NUM_THREADS": null,
+    "NUMBA_NUM_THREADS": null,
+    "PYTHONHASHSEED": null
+  },
+  "source_sha256": {
+    "v9_py/src/computation.py": "0dab4ea9584b0e313a130c75dc9b8d067d3b39e2da856b19a73befdf543a91af",
+    "v9_py/src/frontier.py": "545b9eb19314df1bb0150114d3e01aba5336e7722b9e170770ce64a2940d1a48",
+    "v9_py/src/language.py": "5ccf21b24530e5bf087e94c8eda378dc431700d033f49d8e34cdee6e46d8f5bb",
+    "v9_py/src/objectives/exact_boolean.py": "1c9d8315615c9d7b9938cc87f6e8da026636e25b7d9a4ef10f4e5d0aea27d6b2",
+    "v9_py/src/objectives/exact_match.py": "0a985346e6b92d147d32fe86fe72c16e8a66e78b3f1778f9fcc3e64f3e2f0e27",
+    "v9_py/src/objectives/squared_error.py": "f01cbb8871fe34af86e52a3b494591a746b027662b6780b38f8cbc5458613d96",
+    "v9_py/src/plugins.py": "3853b7c1017fb2dfa0e75b88cebc4cfe160ad587847f35fdb812783ab78bbf6b",
+    "v9_py/src/policies.py": "f2498172a3f9b10fde0e077137c2b19ce9bba5e9bab7fe75fade41f3f96f6b90",
+    "v9_py/src/primitives/boolean.py": "8a51ec0372db530acfa8b41f4734a974522bcda989854fdcf8d1077bad81aeb7",
+    "v9_py/src/primitives/integer.py": "9c941f05bd7ef40971146cba8fedca20a46d1edf0c5732dd9f45d7716d29f7bb",
+    "v9_py/src/primitives/product.py": "7714581d6b2d62a116b53cf7174998dc6d3150b9e5485d8a1c748dbdded9dd50",
+    "v9_py/src/primitives/real.py": "1c56b91fa0992413e06180d896142005545e2aee13b137c967a520e6e4f91e1a",
+    "v9_py/src/primitives/sequence.py": "09570731deff4ce5dfd899795366191429a70c75d07e2ccb5b99764636dff52d",
+    "v9_py/src/representation.py": "f4bc244d05dfa24703a3bce81e437887f5a84a9e6f15d71a7d77642a0ebc1cab",
+    "v9_py/src/scheduler.py": "6c4585741bc61630b1f7a34fc906750894e1359cbc31a37b779ff0cd7a09a17c",
+    "v9_py/src/workflow.py": "b56557da9b0e598f1a40dddef4d65d54b86efabc8cd03d2a61e840ffd6a283c4",
+    "v9_py/task/costs.py": "773384dc6194a23032fa514e35aa9b81cb4677e93a7b26eabfd51d4a2484d5b9",
+    "v9_py/tasks/__init__.py": "f15da2319def87346e1a0b4839243fc7f82d9ec32b4b40ecff42ff07227bd878",
+    "v9_py/tasks/__main__.py": "322015eb638c07bd331e7359409d561f50dcd5a6736839b8993b97564171d239",
+    "v9_py/tasks/mnist.py": "904a684cf74c333e264094df8ca2c328d45d52d37669249133d18c0b120e1964",
+    "v9_py/tasks/protocol.py": "9072b5acfe981420921d273c7b2ccd9ec3e154d46bf127fbe46997e420e04bbf"
+  },
+  "exit_code": 1,
+  "command_wall_seconds": 204.48704128095414,
+  "command_cpu_seconds": 202.483952,
+  "peak_rss_kib": 60036,
+  "finished_utc": "2026-12-10T09:44:58.975306+00:00"
+}

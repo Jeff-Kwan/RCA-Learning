@@ -1,0 +1,51 @@
+{
+  "command": [
+    "/home/zeus/miniconda3/envs/cloudspace/bin/python",
+    "-B",
+    "-m",
+    "v9_py.tasks",
+    "--panel",
+    "all",
+    "--exact-suite",
+    "all",
+    "--output",
+    "v9_py/runs/full-synthetic-current-20261210T161908525205Z/results.jsonl"
+  ],
+  "thread_settings": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1"
+  },
+  "python": "3.14.7 | packaged by Anaconda, Inc. | (main, Aug 14 2026, 10:21:40) [GCC 14.3.0]",
+  "platform": "Linux-6.8.0-1071-gcp-x86_64-with-glibc2.39",
+  "git_head": "cd5d2b0be9b2c01feee421bcdfde82ccc5842d4f",
+  "source_sha256": {
+    "v9_py/src/computation.py": "455e0275a8ad3be0183c21aa699f824484c517c5afcc65d3bddbb9028ac1224d",
+    "v9_py/src/frontier.py": "4ee931e2a9adfb005285ae72252eb693240298205146e9f41274145f7ec1528f",
+    "v9_py/src/language.py": "5bd03c57bedcda608c16f4281125b12c4f417bc903287f10edccd3f2e987a017",
+    "v9_py/src/objectives/comparison.py": "8ba222deb2e67065884fb8541115ffcff7cc0f80253022a0477d419434f8a145",
+    "v9_py/src/objectives/exact_boolean.py": "4b860d31a2eadbf983c6ddc5a66020727960730fa1ac5b561ebdc8e26489f665",
+    "v9_py/src/objectives/exact_match.py": "ee7c2b2d24fa3b58658b7d923644e615097ea9e49bcaac1938e8891facd7351b",
+    "v9_py/src/objectives/squared_error.py": "1fc4fd192d82cb7eb838a492ee329d618d66a16a2eab146ad5fb5ac7940826fd",
+    "v9_py/src/plugins.py": "4efe6d4383b95064127ba2f13d47bf61b5b6baecb1136dc3a0b52777beaa864d",
+    "v9_py/src/policies.py": "4c73240c543022b4548f0b105bfcb4f43f7b643218433c67a0fce8df7614cf18",
+    "v9_py/src/primitives/boolean.py": "1693256e5b18327cca362c6515e0f8f95e950c1a9856be34ce579dfb40d39262",
+    "v9_py/src/primitives/integer.py": "dfbf5253f45f2bfd2bd92063020a80dd42fda543f07eb425fe53969a3e9bf448",
+    "v9_py/src/primitives/matching.py": "5d8cfbf25d3ba65fc239b9592ba314d1f291c5c00125beebeb9616ff04e9068a",
+    "v9_py/src/primitives/product.py": "e7fd47336c627e0cda209b2121045014407e0d714d4d4eab9dda50306fbdb317",
+    "v9_py/src/primitives/real.py": "20f12e5e3ee0701e8772d8079ebcdcf7e41a83da8920c3169c255418cb35cc6a",
+    "v9_py/src/primitives/sequence.py": "1f001330240d21d0faaf896a916685e4a6735e7dae08dc2aa43bde6049ecbf12",
+    "v9_py/src/representation.py": "61158e67cdb1fd14e3dd7673a356b69d61c5a11618b2e4035b9930f958b01553",
+    "v9_py/src/scheduler.py": "f3d6dd82cf4b32280cb9b4006976520a796d4b9e2c73c7d8b32db59a7f9cce0a",
+    "v9_py/src/telemetry.py": "2bbaa9eee6fbfe3ded0356fc83ede2a8656a69ab642750c39a636a7ba6b57ca9",
+    "v9_py/src/workflow.py": "d54f0a3c21716030c0e50b0e607db3cff7d6ac72eda5f1e74001807ea54a94f4",
+    "v9_py/task/costs.py": "e316b4185a34ca94e75b4e3b76e6565f90db02a63b62442a2b450ffe0e61d99f",
+    "v9_py/task/negation.py": "3427618d7170ec9a2c9ce6d977eda2086e4d22fd53c36bb79ad44cc4a198035b",
+    "v9_py/task/reuse.py": "19b4c67e4ae9cf29eaa20cf2c29ab0c0c73f6caf8c56de9be8a595ba0ca21355",
+    "v9_py/task/squaring.py": "54b643025dfd22347b96bba30a95a951647872b9a57c8b8c4f4855406e530c00",
+    "v9_py/tasks/__init__.py": "f15da2319def87346e1a0b4839243fc7f82d9ec32b4b40ecff42ff07227bd878",
+    "v9_py/tasks/__main__.py": "0022857c22259f27ffb05cd43b88d6030403ca98d44dac2a52b9572e3048f6c2",
+    "v9_py/tasks/mnist.py": "904a684cf74c333e264094df8ca2c328d45d52d37669249133d18c0b120e1964",
+    "v9_py/tasks/protocol.py": "9072b5acfe981420921d273c7b2ccd9ec3e154d46bf127fbe46997e420e04bbf"
+  }
+}

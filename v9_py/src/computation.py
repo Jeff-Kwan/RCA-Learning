@@ -19,6 +19,11 @@ class Computation:
     def __init__(self, language: Language, input_type: TypeRef):
         self.language = language
         self.input_type = input_type
+        # Run-local caches require immutable terms and stable semantic declarations.
+        self._keys, self._slots, self._valid, self._contexts = {}, {}, set(), {}
+        self._generalizations = {}
+        self._row_local = {}
+        self._sizes = {}  # Observation sources, like cached behaviors, are immutable within a run.
 
     def structural_key(self, term: Term) -> Hashable:
         """Identity from term shape, definition IDs, types, slots and literal keys.
@@ -26,6 +31,11 @@ class Computation:
         Preserve argument order and repeated-slot identity; no implicit algebraic
         canonicalization or observational equivalence.
         """
+        if term not in self._keys:
+            self._keys[term] = self._structural_key(term)
+        return self._keys[term]
+
+    def _structural_key(self, term):
         if isinstance(term, Input):
             return ("input", term.type)
         if isinstance(term, Value):
@@ -41,6 +51,11 @@ class Computation:
 
     def row_local(self, term: Term) -> bool:
         """Prove row-wise execution from declarations, including acquired bodies."""
+        if term not in self._row_local:
+            self._row_local[term] = self._is_row_local(term)
+        return self._row_local[term]
+
+    def _is_row_local(self, term):
         if not isinstance(term, Application):
             return True
         definition = self.language.definition(term.definition)
@@ -50,8 +65,14 @@ class Computation:
 
     def validate(self, term: Term, *, allow_slots: bool = False) -> TypeRef:
         """Check signatures, bindings and domain constraints; return the result type."""
-        self.unresolved(term)  # Check repeated-slot consistency across the entire term.
-        return self._validate(term, allow_slots=allow_slots)
+        identity = term, allow_slots
+        if identity not in self._valid:
+            slots = self.unresolved(term)  # Check repeated-slot consistency across the entire term.
+            self._validate(term, allow_slots=allow_slots)
+            self._valid.add(identity)
+            if not slots:
+                self._valid.add((term, not allow_slots))
+        return term.type
 
     def _validate(self, term: Term, *, allow_slots: bool) -> TypeRef:
         kind = self.language.type_definition(term.type)
@@ -66,7 +87,7 @@ class Computation:
             if term.type != definition.output or len(term.arguments) != len(definition.inputs):
                 raise ValueError(f"Invalid signature for {term.definition}")
             for argument, formal in zip(term.arguments, definition.inputs, strict=True):
-                if self._validate(argument, allow_slots=allow_slots) != formal.type:
+                if self.validate(argument, allow_slots=allow_slots) != formal.type:
                     raise ValueError(f"Invalid argument type for {term.definition}")
                 if isinstance(argument, Slot):
                     if argument.role != formal.role:
@@ -80,15 +101,21 @@ class Computation:
 
     def unresolved(self, term: Term) -> tuple[Slot, ...]:
         """List distinct unresolved arguments in their local binding scope."""
+        if term in self._slots:
+            return self._slots[term]
         slots = {}
-        for _, node in self.occurrences(term):
-            if isinstance(node, Slot):
-                if node.index < 0 or node.role not in ("operand", "parameter"):
-                    raise ValueError("Invalid slot")
-                prior = slots.setdefault(node.index, node)
-                if (prior.type, prior.role) != (node.type, node.role):
-                    raise ValueError("Conflicting repeated slot")
-        return tuple(slots.values())
+        if isinstance(term, Slot):
+            if term.index < 0 or term.role not in ("operand", "parameter"):
+                raise ValueError("Invalid slot")
+            slots[term.index] = term
+        elif isinstance(term, Application):
+            for argument in term.arguments:
+                for slot in self.unresolved(argument):
+                    prior = slots.setdefault(slot.index, slot)
+                    if (prior.type, prior.role) != (slot.type, slot.role):
+                        raise ValueError("Conflicting repeated slot")
+        self._slots[term] = tuple(slots.values())
+        return self._slots[term]
 
     def bind(self, term: Term, bindings: Mapping[int, Term]) -> Term:
         """Substitute typed slots consistently, allowing partial binding.
@@ -107,12 +134,19 @@ class Computation:
             if slot.role == "parameter" and not isinstance(value, (Value, Slot)):
                 raise ValueError("A parameter binding must be a literal or parameter slot")
 
+        replaced = {}
         def replace(node):
+            if node in replaced:
+                return replaced[node]
             if isinstance(node, Slot):
                 return bindings.get(node.index, node)
-            if isinstance(node, Application):
-                return Application(node.definition, tuple(map(replace, node.arguments)), node.type)
-            return node
+            result = node
+            if isinstance(node, Application) and any(slot.index in bindings for slot in self.unresolved(node)):
+                arguments = tuple(map(replace, node.arguments))
+                if any(a is not b for a, b in zip(arguments, node.arguments)):
+                    result = Application(node.definition, arguments, node.type)
+            replaced[node] = result
+            return result
 
         result = replace(term)  # Simultaneous substitution; never recurse into caller bindings.
         self.validate(result, allow_slots=True)
@@ -174,10 +208,20 @@ class Computation:
         """Typed structural anti-unification; equal variation columns share a slot."""
         if not terms:
             raise ValueError("Generalization requires witnesses")
+        if terms in self._generalizations:
+            return self._generalizations[terms]
         columns = {}
         bindings = [dict() for _ in terms]
+        built = {}
 
         def build(nodes, role="operand"):
+            identity = nodes, role
+            if identity in built:
+                return built[identity]
+            built[identity] = result = build_column(nodes, role)
+            return result
+
+        def build_column(nodes, role):
             first = nodes[0]
             if any(node.type != first.type for node in nodes):
                 raise ValueError("Cannot generalize different types")
@@ -191,7 +235,9 @@ class Computation:
             if isinstance(first, Value) and len(set(keys)) == 1:
                 return first
             key = role, keys
-            slot = columns.setdefault(key, Slot(len(columns), first.type, role))
+            slot = columns.get(key)
+            if slot is None:
+                slot = columns[key] = Slot(len(columns), first.type, role)
             for mapping, node in zip(bindings, nodes, strict=True):
                 mapping[slot.index] = node
             return slot
@@ -201,7 +247,8 @@ class Computation:
         schema = build(terms)
         witnesses = tuple(Witness(term, tuple(mapping.items()))
                           for term, mapping in zip(terms, bindings, strict=True))
-        return schema, witnesses
+        self._generalizations[terms] = schema, witnesses
+        return self._generalizations[terms]
 
     def child_at(self, term: Term, path: Path) -> Term:
         """Address a structural occurrence, independent of its data type."""
@@ -227,7 +274,7 @@ class Computation:
         return Application(root.definition, arguments, root.type)
 
     def evaluate(self, term: Term, observations: Observations,
-                 scope: ObservationScope | None = None) -> Behavior:
+                 scope: ObservationScope | None = None, *, cache=None) -> Behavior:
         """Coordinate input selection, literal handling, schema binding and execution.
 
         Resolve definition IDs through L. Supply on-demand argument access to
@@ -237,11 +284,24 @@ class Computation:
         if scope is None:
             scope = observations.scope
         observations = self.select_observations(observations, scope)
-        size = self.language.type_definition(self.input_type).row_count(observations.inputs)
-        return self._evaluate(term, observations, size)
+        size = self._observation_size(observations)
+        # The caller owns this cache for one immutable observation source. It is
+        # execution reuse only: cached children do not become discovered evidence.
+        return self._evaluate(term, observations, size, cache=cache)
+
+    def _observation_size(self, observations):
+        if observations not in self._sizes:
+            self._sizes[observations] = self.language.type_definition(self.input_type).row_count(observations.inputs)
+        return self._sizes[observations]
 
     def _evaluate(self, term: Term, observations: Observations, size: int,
-                  overrides=None, path=(), bindings=None) -> Behavior:
+                  overrides=None, path=(), bindings=None, cache=None) -> Behavior:
+        reusable = cache is not None and overrides is None and bindings is None
+        if reusable:
+            values_by_term = cache.setdefault(observations.scope, {})
+            key = self.structural_key(term)
+            if key in values_by_term:
+                return values_by_term[key]
         kind = self.language.type_definition(term.type)
         if overrides is not None and path in overrides:
             values = self.select_behavior(overrides[path], observations.scope).values
@@ -256,21 +316,25 @@ class Computation:
             values = kind.broadcast(term.value, size)
         elif isinstance(term, Application):
             definition = self.language.definition(term.definition)
-            invocation = _Invocation(term, observations, self, size, overrides, path, bindings)
+            invocation = _Invocation(term, observations, self, size, overrides, path, bindings, cache,
+                                     values_by_term if reusable else None)
             if definition.execute is None:
                 if definition.schema is None:
                     raise ValueError("Definition has neither execution nor schema")
                 arguments = {i: _Binding(invocation, i) for i in range(len(term.arguments))}
                 for relation in definition.relations:
                     arguments[relation.slot.index] = _RelatedBinding(relation, arguments.copy(), self)
-                values = self._evaluate(definition.schema, observations, size, bindings=arguments).values
+                values = self._evaluate(definition.schema, observations, size, bindings=arguments, cache=cache).values
             else:
                 values = definition.execute(invocation)
         else:
             raise ValueError("Cannot evaluate an unresolved slot")
         if kind.row_count(values) != size:
             raise ValueError("Output rows do not align with the observation scope")
-        return Behavior(term, observations.scope, values)
+        behavior = Behavior(term, observations.scope, values)
+        if reusable:
+            values_by_term[key] = behavior
+        return behavior
 
     def behavior_equal(self, left: Behavior, right: Behavior) -> bool:
         """Check aligned scope and type, then invoke domain observation equality."""
@@ -288,11 +352,16 @@ class Computation:
 
     def context_key(self, root: Term, path: Path) -> Hashable:
         """Only the surroundings of the hole determine its deferred requirement."""
-        hole = Slot(0, self.child_at(root, path).type, "operand")
-        return self.structural_key(self.substitute(root, path, hole))
+        identity = root, path
+        if identity not in self._contexts:
+            hole = Slot(0, self.child_at(root, path).type, "operand")
+            self._contexts[identity] = self.structural_key(self.substitute(root, path, hole))
+        return self._contexts[identity]
 
     @staticmethod
     def row_positions(original, scope, size, *, allow_empty=False):
+        if scope == original and original.rows is None and size >= 0:
+            return tuple(range(size))
         rows = original.rows if original.rows is not None else tuple(range(size))
         if len(rows) != size or len(set(rows)) != size:
             raise ValueError("Observation rows do not align")
@@ -318,8 +387,10 @@ class Computation:
 
     def select_observations(self, observations, scope, target_type=None, *, allow_empty=False):
         kind = self.language.type_definition(self.input_type)
-        positions = self.row_positions(observations.scope, scope, kind.row_count(observations.inputs),
-                                       allow_empty=allow_empty)
+        size = self._observation_size(observations)
+        if scope == observations.scope and scope.rows is None:
+            return observations
+        positions = self.row_positions(observations.scope, scope, size, allow_empty=allow_empty)
         if scope == observations.scope:
             return observations
         if kind.select_rows is None:
@@ -423,6 +494,21 @@ class ContextualRequirement:
     def loss(self, outputs):
         return self.evaluator(outputs)
 
+    def priority_rank(self, behavior):
+        if self.specialization is not None:
+            local = self.specialization.requirement
+            method = getattr(local, "priority_rank", None)
+            if method is not None and behavior.scope == local.scope:
+                return method(behavior)
+        if callable(getattr(self.parent, "priority_rank", None)):
+            return self.rank(self.loss(behavior.values), 0., 0.)
+
+    def evidence_key(self):
+        if self.specialization is not None:
+            key = getattr(self.specialization.requirement, "evidence_key", None)
+            if key is not None:
+                return key()
+
 
 @dataclass(frozen=True, slots=True)
 class _Invocation:
@@ -433,6 +519,8 @@ class _Invocation:
     overrides: object = None
     path: Path = ()
     bindings: object = None
+    cache: object = None
+    evaluated: object = None
 
     @property
     def scope(self) -> ObservationScope:
@@ -440,8 +528,10 @@ class _Invocation:
 
     def argument(self, index: int, scope: ObservationScope | None = None) -> Behavior | Value:
         scope = self.scope if scope is None else scope
-        observations = self.computation.select_observations(self.observations, scope, allow_empty=True)
-        size = self.computation.language.type_definition(self.computation.input_type).row_count(observations.inputs)
+        observations, size = self.observations, self.size
+        if scope != self.scope:
+            observations = self.computation.select_observations(observations, scope, allow_empty=True)
+            size = self.computation._observation_size(observations)
         term = self.computation._argument(self.application, index)
         path = self.path + (index,)
         if self.overrides is None or path not in self.overrides:
@@ -449,7 +539,11 @@ class _Invocation:
                 return term
             if isinstance(term, Slot) and self.bindings is not None:
                 return self.bindings[term.index].get(scope)
-        return self.computation._evaluate(term, observations, size, self.overrides, path, self.bindings)
+        if self.evaluated is not None and scope == self.scope:
+            cached = self.evaluated.get(self.computation.structural_key(term))
+            if cached is not None:
+                return cached
+        return self.computation._evaluate(term, observations, size, self.overrides, path, self.bindings, self.cache)
 
     def subset(self, positions: Sequence[int]) -> ObservationScope:
         try:

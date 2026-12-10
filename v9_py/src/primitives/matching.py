@@ -1,5 +1,8 @@
 """Plugin-owned raw signatures and inverse matching for array-valued operations."""
-from dataclasses import dataclass
+from bisect import bisect_right
+from dataclasses import dataclass, replace
+from itertools import chain, islice
+from math import isqrt
 import numpy as np
 from ..representation import Application, Behavior, Discovery, Hypothesis, Slot
 
@@ -21,9 +24,10 @@ class BehaviorIndex:
 
 
 def raw_index(request, kind, signature):
-    """Append raw evidence once, spending an event on every new indexed operand."""
+    """Extend a scoped signature index in charged, bounded batches."""
     factory = lambda: BehaviorIndex(signature)
     bank = request.index(("raw", kind, signature), factory) if request.index is not None else factory()
+    pending = 0
     for record in request.evidence:
         for behavior in record.evidence:
             if not request.available():
@@ -32,7 +36,12 @@ def raw_index(request, kind, signature):
                     and behavior.scope == request.requirement.scope):
                 key = request.computation.structural_key(behavior.structure)
                 if bank.add(key, behavior):
-                    yield Discovery()
+                    pending += 1
+                    if pending >= request.work_limit:
+                        yield Discovery(work=pending)
+                        pending = 0
+    if pending:
+        yield Discovery(work=pending)
     return bank
 
 
@@ -100,11 +109,14 @@ def inverse_matches(request, name, kind, operation, inverse):
         probes = () if target is None else inverse(target, left.values)
         demand = InverseRequirement(request.requirement, left.values, operation, kind,
                                     target=probes[0] if len(probes) == 1 else None)
-        ranked = []
+        ranked, scores = [], {}
         for right in operands:
             if not request.available():
                 return
-            ranked.append((float(np.sum(demand.loss(right.values))), right))
+            observed = signature(right.values)
+            if observed not in scores:
+                scores[observed] = float(np.sum(demand.loss(right.values)))
+            ranked.append((scores[observed], right))
             yield Discovery()
         for _, right in sorted(ranked, key=lambda item: item[0]):
             key = (request.computation.structural_key(left.structure),
@@ -116,6 +128,163 @@ def inverse_matches(request, name, kind, operation, inverse):
         slot = Slot(0, kind, "operand")
         yield Discovery(hypotheses=(Hypothesis(Application(name, (left.structure, slot), kind),
                                                context, ((slot.index, demand),)),))
+
+
+class PairCodes:
+    """An append-only triangular index over operand codes, independent of targets."""
+
+    def __init__(self, combine):
+        self.combine = combine
+        self.codes = []
+        self.values = []
+        self.postings = {}
+
+    @staticmethod
+    def operands(position):
+        last = (isqrt(8 * position + 1) - 1) // 2
+        return last, position - last * (last + 1) // 2
+
+    def extend(self, stop):
+        first = len(self.values)
+        for position in range(first, stop):
+            i, j = self.operands(position)
+            key = self.combine(self.codes[i], self.codes[j])
+            self.values.append(key)
+            self.postings.setdefault(key, []).append(position)
+        return max(0, stop - first)
+
+    def through(self, key, stop):
+        positions = self.postings.get(key)
+        if not positions or positions[0] > stop:
+            return ()
+        return islice(positions, bisect_right(positions, stop))
+
+    @property
+    def possible_pairs(self):
+        size = len(self.codes)
+        return size * (size + 1) // 2
+
+
+def additive_on_evidence(request, name, kind, operation, inverse, *, paired=False):
+    """Extend raw evidence once, then probe new operands and pairs for this target."""
+    local = request.pullback.requirement if request.pullback is not None else request.requirement
+    target = getattr(local, "target", None)
+    if target is None:
+        evidence = request.evidence if request.latest_evidence is None else request.latest_evidence()
+        yield from inverse_matches(replace(request, evidence=evidence), name, kind, operation, inverse)
+        return
+    context = request.hypothesis.context
+    paired = paired and any(definition.name == "int.add" for definition in request.definitions)
+    operands, bank = request.index(("additive-operands", kind), lambda: ([], {}))
+    state = request.index(("additive-delta", name, context.path, signature(target)),
+                          lambda: dict(cursor=0, pair=0, pending=iter(())))
+    width = request.work_limit
+    lane = (1 << 32) - 1
+    mask = lane | (lane << 64)
+
+    def new_pairs():
+        rng = np.random.default_rng(11807)
+        weights = rng.integers(0, 2**32, size=(2, target.size), dtype=np.uint32)
+        return PairCodes(lambda a, b: (a + b) & mask), weights
+
+    def code(values):
+        low, high = weights @ values.reshape(-1).view(np.uint32)
+        return int(low) | (int(high) << 64)
+
+    if paired:
+        pairs, weights = request.index(("additive-pairs", kind, target.shape, target.dtype.str), new_pairs)
+        target_code = code(target)
+
+    def offer(terms, work):
+        return Discovery(hypotheses=(Hypothesis(Application(name, terms, kind), context),), work=work)
+
+    def sum_at(position):
+        return Application("int.add", tuple(operands[i].structure for i in pairs.operands(position)), kind)
+
+    def pair_matches_at(position, lower, upper):
+        current = sum_at(position)
+        yield from ((current, sum_at(other)) for other in lower)
+        yield from ((sum_at(other), current) for other in upper)
+
+    fallback = iter(())
+    while request.available():
+        if (match := next(state["pending"], None)) is not None:
+            yield offer(match, 1)
+            continue
+        work = 0
+        if paired:
+            # Catch up to the shared operand journal, independently of target probes.
+            start = len(pairs.codes)
+            stop = min(start + width, len(operands))
+            pairs.codes.extend(code(operands[i].values) for i in range(start, stop))
+            work += stop - start
+        start = len(operands)
+        for item in request.bank_operands(kind, start, start + width):
+            if not request.available():
+                break
+            bank.setdefault(signature(item.values), []).append(len(operands))
+            operands.append(item)
+            if paired and len(pairs.codes) == len(operands) - 1:
+                pairs.codes.append(code(item.values))
+            work += 1
+        stop = min(len(operands), state["cursor"] + width)
+        match = None
+        for i in range(state["cursor"], stop):
+            if not request.available():
+                break
+            item = operands[i]
+            forward = inverse(target, item.values)[0]
+            reverse = np.add(target, item.values, dtype=np.int32) if operation is np.subtract else forward
+            before = bank.get(signature(forward), ())
+            after = bank.get(signature(reverse), ())
+            state["cursor"] = i + 1
+            work += 1
+            if (before and before[0] <= i) or (after and after[0] < i):
+                left = islice(before, bisect_right(before, i))
+                right = islice(after, bisect_right(after, i - 1))
+                state["pending"] = chain(((item.structure, operands[j].structure) for j in left),
+                                         ((operands[j].structure, item.structure) for j in right))
+                match = next(state["pending"])
+                break
+        if match is None and paired:
+            start = state["pair"]
+            stop = min(start + min(width**2, 4096), pairs.possible_pairs)
+            # Bound both extension and deadline checks, then query all compatible shared recipes.
+            for begin in range(start, stop, width):
+                if not request.available():
+                    break
+                end = min(begin + width, stop)
+                work += pairs.extend(end)
+                for position in range(begin, end):
+                    key = pairs.values[position]
+                    needed = ((key | (1 << 32)) - target_code) & mask
+                    lower = pairs.through(needed, position)
+                    upper = pairs.through((key + target_code) & mask, position - 1)
+                    state["pair"] = position + 1
+                    work += 1
+                    if lower or upper:
+                        state["pending"] = pair_matches_at(position, lower, upper)
+                        match = next(state["pending"])
+                        break
+                else:
+                    continue
+                break
+        if match is not None:
+            yield offer(match, max(1, work))
+        elif work:
+            yield Discovery(work=work)
+        else:
+            # Only advance the broad fallback when no incremental work is ready.
+            result = next(fallback, None)
+            if result is None:
+                if state.get("fallback") == state["cursor"]:
+                    return
+                state["fallback"] = state["cursor"]
+                live = request.latest_evidence() if request.latest_evidence is not None else request.evidence
+                fallback = inverse_matches(replace(request, evidence=live), name, kind, operation, inverse)
+                result = next(fallback, None)
+            if result is not None:
+                yield result
 
 
 def conditional(invocation, dtype):
@@ -146,29 +315,59 @@ def branch_pullback(requirement, operand, known):
     return Pullback(restrict(scope, positions), "minimizer")
 
 
-def pair_matches(request, name, kind, operation, inverse, *, fingerprint=signature, affine=False):
-    """Incremental pair recipes, joined as probes; only candidates become terms."""
+def pair_matches(request, name, kind, operation, inverse, *, fingerprint=signature, affine=False, encoding=None):
+    """Batch elementwise array pairs; materialize terms only for returned candidates.
+
+    An optional plugin encoding must preserve the supplied operation and inverse.
+    """
     bank = yield from raw_index(request, kind, signature)
-    pairs = bank.pairs.setdefault((name, fingerprint), {'size':0, 'recipes':[], 'index':{}, 'lookup':{}})
+    identity = (name, fingerprint) if encoding is None else (name, fingerprint, encoding)
+    pairs = bank.pairs.setdefault(identity, {'size':0, 'recipes':[], 'index':{}, 'lookup':{}})
     operands = tuple(bank.entries.values())
     old, size = pairs['size'], len(operands)
-    # Each appended recipe is permanent live-run progress, even at a service boundary.
-    for i in range(size):
-        for j in range(size):
-            if max(i,j) < old:
-                continue
-            key = (i,j)
-            if key in pairs['index']:
-                continue
+    encoded = pairs.setdefault('encoded', {})
+    if encoding is not None:
+        for operand in operands:
             if not request.available():
                 return
-            values = operation(operands[i].values, operands[j].values)
-            pairs['index'][key] = len(pairs['recipes'])
-            # Keep stable operands: another suspended investigation can extend this bank.
+            key = request.computation.structural_key(operand.structure)
+            if key not in encoded:
+                encoded[key] = encoding(operand.values)
+    sources = [operand.values if encoding is None else encoded[request.computation.structural_key(operand.structure)]
+               for operand in operands]
+    # Batch only mathematical pair evaluation; recipes retain every structural pair.
+    # Shared row values are scoped indexing evidence, never structural equivalence.
+    values_by_signature = pairs.setdefault('values', {})
+    width = max(1, min(request.work_limit, 65536 // max(1, sources[0].nbytes))) if operands else 1
+    coordinates = []
+    def register():
+        left = np.stack([sources[i] for i, _ in coordinates])
+        right = np.stack([sources[j] for _, j in coordinates])
+        for (i, j), values in zip(coordinates, operation(left, right)):
+            if (i, j) in pairs['index']:
+                continue
+            key = signature(values)
+            if key not in values_by_signature:
+                values_by_signature[key] = values.copy()
+            values = values_by_signature[key]
+            pairs['index'][i, j] = len(pairs['recipes'])
             recipe = (operands[i], operands[j], values)
             pairs['recipes'].append(recipe)
             pairs['lookup'].setdefault(fingerprint(values), []).append(recipe)
-            yield Discovery()
+    for i in range(size):
+        for j in range(size):
+            if max(i, j) < old or (i, j) in pairs['index']:
+                continue
+            if not request.available():
+                return
+            coordinates.append((i, j))
+            if len(coordinates) >= width:
+                register()
+                yield Discovery(work=len(coordinates))
+                coordinates.clear()
+    if coordinates and request.available():
+        register()
+        yield Discovery(work=len(coordinates))
     pairs['size'] = max(pairs['size'], size)
     target = getattr(request.requirement,'target',None)
     if target is None and request.pullback is not None:
@@ -178,11 +377,16 @@ def pair_matches(request, name, kind, operation, inverse, *, fingerprint=signatu
         left, right, _ = recipe
         return Application(name, (left.structure, right.structure), kind)
     if target is not None:
+        target = target if encoding is None else encoding(target)
         index = pairs['lookup']
+        queries = {}
         for left in pairs['recipes']:
             if not request.available():
                 return
-            matches = index.get(fingerprint(inverse(target,left[2])),())
+            identity = signature(left[2])
+            if identity not in queries:
+                queries[identity] = fingerprint(inverse(target, left[2]))
+            matches = index.get(queries[identity], ())
             for right in matches:
                 yield Discovery(hypotheses=(Hypothesis(Application(name,(term(left),term(right)),kind),context),))
             if not matches:

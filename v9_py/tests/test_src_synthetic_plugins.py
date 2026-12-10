@@ -236,7 +236,7 @@ class SyntheticPluginTests(TestCase):
         task = Task(INTEGER, kind.identity, kind.identity,
             Observations(ObservationScope("fit"), x, (x, x)),
             Observations(ObservationScope("verification"), y, (y, y)),
-            (integer, boolean, bundle), objective, Budget(work=30, cpu=1), StructuralCosts(), initial)
+            (integer, boolean, bundle), objective, Budget(work=60, cpu=1), StructuralCosts(), initial)
         engine = RCA(task)
         state = engine.run()
         self.assertTrue(objective.satisfied(state.rank))

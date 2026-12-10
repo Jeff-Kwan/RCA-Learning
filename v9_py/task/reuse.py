@@ -27,7 +27,7 @@ def reuse_task():
     return replace(task, language=(replace(real, definitions=real.definitions[:1]),),
                    fit=replace(task.fit, inputs=fit_x, targets=(fit_x * fit_x)**2),
                    verification=replace(task.verification, inputs=verify_x, targets=(verify_x * verify_x)**2),
-                   budget=Budget(work=120, cpu=5))
+                   budget=Budget(work=300, cpu=5))
 
 
 def main():

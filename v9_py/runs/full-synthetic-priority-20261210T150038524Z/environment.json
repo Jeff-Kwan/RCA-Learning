@@ -1,0 +1,45 @@
+{
+  "python": "3.14.7",
+  "numpy": "2.5.3",
+  "cpu_affinity": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "thread_settings": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1"
+  },
+  "python_hash_seed": null,
+  "sha256": {
+    "v9_py/src/computation.py": "5f15e8da47f62aa0eb9941f15ca3ae1beb9589a8ff72f2f86df1be2570632da9",
+    "v9_py/src/frontier.py": "4ee931e2a9adfb005285ae72252eb693240298205146e9f41274145f7ec1528f",
+    "v9_py/src/language.py": "5bd03c57bedcda608c16f4281125b12c4f417bc903287f10edccd3f2e987a017",
+    "v9_py/src/objectives/comparison.py": "8ba222deb2e67065884fb8541115ffcff7cc0f80253022a0477d419434f8a145",
+    "v9_py/src/objectives/exact_boolean.py": "4350b985e0dec8d7360d49bdcde546949dd66eee0637b3992f7f60743a20141f",
+    "v9_py/src/objectives/exact_match.py": "5f064c4a5001a7588f618dcc485fa7a0094e4d32b448b381ae1eea1a232ad878",
+    "v9_py/src/objectives/squared_error.py": "1fc4fd192d82cb7eb838a492ee329d618d66a16a2eab146ad5fb5ac7940826fd",
+    "v9_py/src/plugins.py": "003d2134d7e4c341ca9150a1f7cfa0b8c84895be0e0bdb5255559c5aa756fb5c",
+    "v9_py/src/policies.py": "2d8e22d8d2c99db3bf8396a7d7dbe11e6f5d1589f5684b2b958d51190ef022b6",
+    "v9_py/src/primitives/boolean.py": "fc00573ae7db8408a0f8b1b8ebaec781eb1d0b4f143fc4842569ab0ac07cd9b1",
+    "v9_py/src/primitives/integer.py": "78a43f165afebc8f09835bce608e84dfa13334ddd7b4a86148cd3046023e14ca",
+    "v9_py/src/primitives/matching.py": "2c8f0c665e7ef753ad79d2d6c8c0e5f76978cc38ea7aff9a92c85fe31984a032",
+    "v9_py/src/primitives/product.py": "d177870edf74853a4a2c7b12e94b6aa8720413acdf09d870e2152684ca5fac46",
+    "v9_py/src/primitives/real.py": "20f12e5e3ee0701e8772d8079ebcdcf7e41a83da8920c3169c255418cb35cc6a",
+    "v9_py/src/primitives/sequence.py": "87f4d11b4977083b28f2a62ab7f43a2fd783df42b55c223adba83f2ee6d664db",
+    "v9_py/src/representation.py": "e066c68bd5eb55022406ded92b33fe3257d92f665e271919be09f425e0ca95f8",
+    "v9_py/src/scheduler.py": "f3d6dd82cf4b32280cb9b4006976520a796d4b9e2c73c7d8b32db59a7f9cce0a",
+    "v9_py/src/telemetry.py": "d9b0c6c079e86af9493853efbf6babfc61557659a5dc25d3c68e54d335e31abd",
+    "v9_py/src/workflow.py": "2c62b4dfaddb1cf2acc0e4263eb36a1d3b2a0acd80fcddf5ba5460af48cd6189",
+    "v9_py/task/costs.py": "e316b4185a34ca94e75b4e3b76e6565f90db02a63b62442a2b450ffe0e61d99f",
+    "v9_py/task/negation.py": "3427618d7170ec9a2c9ce6d977eda2086e4d22fd53c36bb79ad44cc4a198035b",
+    "v9_py/task/reuse.py": "19b4c67e4ae9cf29eaa20cf2c29ab0c0c73f6caf8c56de9be8a595ba0ca21355",
+    "v9_py/task/squaring.py": "54b643025dfd22347b96bba30a95a951647872b9a57c8b8c4f4855406e530c00",
+    "v9_py/tasks/__init__.py": "f15da2319def87346e1a0b4839243fc7f82d9ec32b4b40ecff42ff07227bd878",
+    "v9_py/tasks/__main__.py": "0022857c22259f27ffb05cd43b88d6030403ca98d44dac2a52b9572e3048f6c2",
+    "v9_py/tasks/mnist.py": "904a684cf74c333e264094df8ca2c328d45d52d37669249133d18c0b120e1964",
+    "v9_py/tasks/protocol.py": "9072b5acfe981420921d273c7b2ccd9ec3e154d46bf127fbe46997e420e04bbf"
+  }
+}

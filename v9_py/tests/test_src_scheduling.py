@@ -54,7 +54,8 @@ class SchedulingTests(TestCase):
                 yield Discovery()
                 yield Discovery()
 
-        engine = EvidenceRCA(negation_task(Budget(work=6)))
+        task = replace(negation_task(Budget(work=6)), language=(replace(boolean, definitions=()),))
+        engine = EvidenceRCA(task)
         engine.run()
         self.assertEqual(engine.agenda.services, 6)
         self.assertTrue(all(item.services == 3 for item in engine.agenda.entries.values()))

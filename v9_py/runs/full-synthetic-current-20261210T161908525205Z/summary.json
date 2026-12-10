@@ -1,0 +1,46 @@
+{
+  "outputs": 477,
+  "exact": 477,
+  "batches": 453,
+  "learner_cpu_seconds": 19.612171505000013,
+  "learner_wall_seconds": 20.058659595204517,
+  "command_wall_seconds": 20.943204255017918,
+  "exit_code": 0,
+  "source_changed_during_run": false,
+  "exact_by_partition": {
+    "fit": 477,
+    "score": 477,
+    "validation": 477,
+    "heldout": 477
+  },
+  "batch_termination": {
+    "policy": 453
+  },
+  "suites": {
+    "standalone": {
+      "outputs": 57,
+      "exact": 57,
+      "budget_exits": 0
+    },
+    "streams": {
+      "outputs": 120,
+      "exact": 120,
+      "budget_exits": 0
+    },
+    "curricula": {
+      "outputs": 210,
+      "exact": 210,
+      "budget_exits": 0
+    },
+    "overlap": {
+      "outputs": 36,
+      "exact": 36,
+      "budget_exits": 0
+    },
+    "depth": {
+      "outputs": 54,
+      "exact": 54,
+      "budget_exits": 0
+    }
+  }
+}

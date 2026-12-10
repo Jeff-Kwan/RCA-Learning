@@ -1,0 +1,87 @@
+[
+  {
+    "path": "v9_py/src/computation.py",
+    "before": 449,
+    "after": 498
+  },
+  {
+    "path": "v9_py/src/frontier.py",
+    "before": 70,
+    "after": 70
+  },
+  {
+    "path": "v9_py/src/language.py",
+    "before": 117,
+    "after": 136
+  },
+  {
+    "path": "v9_py/src/objectives/comparison.py",
+    "before": 0,
+    "after": 29
+  },
+  {
+    "path": "v9_py/src/objectives/exact_boolean.py",
+    "before": 54,
+    "after": 59
+  },
+  {
+    "path": "v9_py/src/objectives/exact_match.py",
+    "before": 107,
+    "after": 112
+  },
+  {
+    "path": "v9_py/src/objectives/squared_error.py",
+    "before": 63,
+    "after": 80
+  },
+  {
+    "path": "v9_py/src/plugins.py",
+    "before": 173,
+    "after": 185
+  },
+  {
+    "path": "v9_py/src/policies.py",
+    "before": 97,
+    "after": 134
+  },
+  {
+    "path": "v9_py/src/primitives/boolean.py",
+    "before": 126,
+    "after": 130
+  },
+  {
+    "path": "v9_py/src/primitives/integer.py",
+    "before": 73,
+    "after": 73
+  },
+  {
+    "path": "v9_py/src/primitives/product.py",
+    "before": 57,
+    "after": 59
+  },
+  {
+    "path": "v9_py/src/primitives/real.py",
+    "before": 107,
+    "after": 208
+  },
+  {
+    "path": "v9_py/src/primitives/sequence.py",
+    "before": 113,
+    "after": 113
+  },
+  {
+    "path": "v9_py/src/representation.py",
+    "before": 192,
+    "after": 193
+  },
+  {
+    "path": "v9_py/src/scheduler.py",
+    "before": 82,
+    "after": 89
+  },
+  {
+    "path": "v9_py/src/workflow.py",
+    "before": 593,
+    "after": 821
+  }
+]

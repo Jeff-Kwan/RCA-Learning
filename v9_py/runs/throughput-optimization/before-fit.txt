@@ -1,0 +1,53 @@
+         2115821 function calls (1670374 primitive calls) in 1.360 seconds
+
+   Ordered by: internal time
+   List reduced from 183 to 45 due to restriction <45>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+45057/4097    0.145    0.000    0.674    0.000 computation.py:261(_evaluate)
+57344/8192    0.127    0.000    0.614    0.000 computation.py:464(argument)
+   663152    0.100    0.000    0.100    0.000 {built-in method builtins.isinstance}
+263848/66152    0.096    0.000    0.104    0.000 computation.py:181(occurrences)
+     4097    0.064    0.000    1.039    0.000 workflow.py:631(observe)
+    65696    0.064    0.000    0.064    0.000 language.py:58(definition)
+61441/4097    0.059    0.000    0.126    0.000 computation.py:50(row_local)
+8388/8194    0.045    0.000    0.075    0.000 computation.py:68(_validate)
+     4097    0.038    0.000    0.108    0.000 exact_match.py:33(_loss)
+    12516    0.037    0.000    0.153    0.000 computation.py:93(unresolved)
+    28678    0.035    0.000    0.044    0.000 sequence.py:34(row_count)
+    57344    0.034    0.000    0.050    0.000 computation.py:230(_argument)
+     8192    0.032    0.000    1.291    0.000 workflow.py:409(complete)
+86016/12288    0.029    0.000    0.113    0.000 computation.py:57(<genexpr>)
+    16384    0.029    0.000    0.233    0.000 sequence.py:50(read)
+     8192    0.028    0.000    0.497    0.000 integer.py:43(_binary)
+    69855    0.026    0.000    0.026    0.000 language.py:69(type_definition)
+     4342    0.025    0.000    0.035    0.000 representation.py:132(__post_init__)
+   127816    0.021    0.000    0.021    0.000 {built-in method builtins.len}
+24900/8196    0.021    0.000    0.242    0.000 computation.py:59(validate)
+     8195    0.020    0.000    0.022    0.000 computation.py:315(row_positions)
+        1    0.020    0.020    1.482    1.482 measure.py:45(trial)
+    28680    0.020    0.000    0.023    0.000 boolean.py:17(row_count)
+    16384    0.015    0.000    0.019    0.000 integer.py:20(row_count)
+     8253    0.014    0.000    0.014    0.000 {method 'reduce' of 'numpy.ufunc' objects}
+   114688    0.014    0.000    0.014    0.000 computation.py:460(scope)
+     4097    0.014    0.000    0.025    0.000 workflow.py:31(__setitem__)
+     4097    0.012    0.000    0.766    0.000 computation.py:247(evaluate)
+    16384    0.012    0.000    0.155    0.000 sequence.py:46(values)
+    16384    0.012    0.000    0.469    0.000 integer.py:38(_argument)
+     4096    0.011    0.000    0.632    0.000 boolean.py:42(_xor)
+4196/4099    0.011    0.000    0.020    0.000 computation.py:36(_structural_key)
+     4100    0.010    0.000    0.017    0.000 fromnumeric.py:86(_wrapreduction_any_all)
+     4097    0.010    0.000    0.015    0.000 exact_boolean.py:13(_mismatches)
+     4104    0.010    0.000    0.010    0.000 {built-in method numpy.asarray}
+    69637    0.009    0.000    0.009    0.000 <string>:8(__eq__)
+     4098    0.009    0.000    0.030    0.000 computation.py:342(select_observations)
+12452/4100    0.007    0.000    0.024    0.000 computation.py:26(structural_key)
+     8192    0.006    0.000    0.622    0.000 boolean.py:27(_argument)
+    16634    0.006    0.000    0.007    0.000 {built-in method builtins.hash}
+     8216    0.006    0.000    0.009    0.000 {method 'setdefault' of 'dict' objects}
+     4100    0.006    0.000    0.023    0.000 fromnumeric.py:2474(any)
+    12292    0.005    0.000    0.008    0.000 <string>:22(__hash__)
+    16387    0.005    0.000    0.005    0.000 scheduler.py:32(available)
+12528/12288    0.005    0.000    0.007    0.000 computation.py:44(<genexpr>)
+
+

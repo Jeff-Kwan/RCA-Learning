@@ -1,0 +1,39 @@
+         254160 function calls (245230 primitive calls) in 0.164 seconds
+
+   Ordered by: internal time
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+8352/8192    0.029    0.000    0.054    0.000 computation.py:514(argument)
+4177/4096    0.026    0.000    0.157    0.000 computation.py:297(_evaluate)
+    66819    0.013    0.000    0.013    0.000 {built-in method builtins.isinstance}
+     4096    0.012    0.000    0.073    0.000 boolean.py:42(_xor)
+4193/4096    0.011    0.000    0.021    0.000 computation.py:38(_structural_key)
+20865/12513    0.009    0.000    0.028    0.000 computation.py:28(structural_key)
+     4096    0.009    0.000    0.177    0.000 computation.py:276(evaluate)
+     8192    0.007    0.000    0.062    0.000 boolean.py:27(_argument)
+     8352    0.006    0.000    0.009    0.000 computation.py:259(_argument)
+     4096    0.005    0.000    0.008    0.000 computation.py:388(select_observations)
+12528/12288    0.005    0.000    0.008    0.000 computation.py:46(<genexpr>)
+     4177    0.005    0.000    0.005    0.000 <string>:2(__init__)
+     4160    0.004    0.000    0.005    0.000 boolean.py:17(row_count)
+    25040    0.004    0.000    0.004    0.000 computation.py:510(scope)
+    20784    0.003    0.000    0.003    0.000 <string>:8(__eq__)
+     4177    0.003    0.000    0.006    0.000 {method 'setdefault' of 'dict' objects}
+     8336    0.002    0.000    0.002    0.000 {method 'get' of 'dict' objects}
+     4096    0.002    0.000    0.002    0.000 computation.py:66(validate)
+     8289    0.002    0.000    0.002    0.000 language.py:77(type_definition)
+     4177    0.002    0.000    0.003    0.000 <string>:22(__hash__)
+     8192    0.002    0.000    0.002    0.000 computation.py:292(_observation_size)
+     8369    0.002    0.000    0.002    0.000 {built-in method builtins.len}
+     4177    0.001    0.000    0.001    0.000 {built-in method builtins.hash}
+     4176    0.001    0.000    0.001    0.000 language.py:63(definition)
+       64    0.000    0.000    0.002    0.000 integer.py:43(_binary)
+      128    0.000    0.000    0.001    0.000 integer.py:38(_argument)
+       16    0.000    0.000    0.000    0.000 sequence.py:50(read)
+        1    0.000    0.000    0.000    0.000 {method 'disable' of '_lsprof.Profiler' objects}
+       16    0.000    0.000    0.000    0.000 integer.py:20(row_count)
+        2    0.000    0.000    0.000    0.000 {built-in method time.process_time}
+       16    0.000    0.000    0.000    0.000 sequence.py:46(values)
+        1    0.000    0.000    0.000    0.000 sequence.py:34(row_count)
+
+

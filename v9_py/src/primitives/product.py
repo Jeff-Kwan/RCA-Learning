@@ -3,7 +3,7 @@
 from functools import cache
 
 from ..plugins import Argument, Definition, PrimitivePlugin, TypeDefinition
-from ..representation import Value
+from ..representation import Pullback, Value
 
 
 @cache
@@ -43,6 +43,12 @@ def product(*components: TypeDefinition):
         return tuple(kind.broadcast(arg.value, invocation.size) if isinstance(arg, Value) else arg.values
                      for kind, arg in zip(components, arguments, strict=True))
 
+    def pullback(requirement, operand, known):
+        component = getattr(requirement, "component", None)
+        local = None if component is None else component(operand, components[operand])
+        # The other component losses contribute a fixed term.
+        return None if local is None else Pullback(local, "minimizer")
+
     kind = TypeDefinition(identity, valid_value,
         lambda value: tuple(kind.value_key(part) for kind, part in fields(value)), row_count,
         select_rows=select_rows if all(kind.select_rows for kind in components) else None,
@@ -55,7 +61,7 @@ def product(*components: TypeDefinition):
     name = f"pack:{identity[1]!r}"
     return PrimitivePlugin(name, types=(kind, *components), definitions=(
         Definition(name, tuple(Argument(component.identity) for component in components), identity,
-                   execute=execute, row_local=True),
+                   execute=execute, row_local=True, pullback=pullback),
     ))
 
 

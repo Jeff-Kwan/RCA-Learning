@@ -1,7 +1,7 @@
 """Exact-match objectives with declared value-specific, row-aligned losses."""
 
 from collections.abc import Callable
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 
 import numpy as np
 
@@ -27,6 +27,7 @@ def product_loss(*component_losses):
         return np.stack([measure(output, target) for measure, output, target in
                          zip(component_losses, outputs, targets, strict=True)]).mean(axis=0)
 
+    loss.components = component_losses
     return loss
 
 
@@ -34,8 +35,11 @@ def _loss(kind, row_loss, outputs, targets):
     size = kind.row_count(targets)
     if kind.row_count(outputs) != size:
         raise ValueError("Outputs and targets must align")
-    loss = np.asarray(row_loss(outputs, targets), dtype=float)
-    if loss.shape != (size,) or not np.isfinite(loss).all() or np.any(loss < 0):
+    raw = np.asarray(row_loss(outputs, targets))
+    loss = raw.astype(float, copy=False)
+    # Boolean mismatch values are finite and nonnegative by representation.
+    if loss.shape != (size,) or (raw.dtype != np.bool_ and
+                                (not np.isfinite(loss).all() or np.any(loss < 0))):
         raise ValueError("Expected one finite nonnegative loss per observation")
     return loss
 
@@ -56,8 +60,22 @@ class ExactRequirement:
     def restricted(self, scope, positions):
         return replace(self, scope=scope, target=self.kind.select_rows(self.target, positions))
 
+    def component(self, index, kind):
+        losses = getattr(self.row_loss, "components", None)
+        if losses is not None:
+            return ExactRequirement(self.scope, self.target[index], kind, losses[index], self.description_weight)
+
+    def evidence_key(self):
+        return self.scope, self.kind.identity, id(self.target), id(self.row_loss), self.description_weight
+
     def loss(self, outputs):
         return _loss(self.kind, self.row_loss, outputs, self.target)
+
+    def satisfied(self, behavior):
+        return not np.any(self.loss(behavior.values))
+
+    def priority_rank(self, behavior):
+        return self.rank(self.loss(behavior.values), 0., 0.)
 
     def rank(self, loss, description_cost, execution_cost):
         """Local fitting preserves declared costs without verification-only weights."""
@@ -74,15 +92,20 @@ class ExactMatch:
     row_loss: Callable
     description_weight: float = 0.0001
     verification_weights: tuple[float, ...] | None = None
+    _weights: object = field(default=None, init=False, repr=False, compare=False)
+    _weight_sum: float = field(default=0., init=False, repr=False, compare=False)
 
     def __post_init__(self):
         if not np.isfinite(self.description_weight) or self.description_weight < 0:
             raise ValueError("Description weight must be finite and nonnegative")
         if self.verification_weights is not None:
-            weights = np.asarray(self.verification_weights, dtype=float)
+            weights = np.array(self.verification_weights, dtype=float, copy=True)
             if (weights.ndim != 1 or not np.isfinite(weights).all()
                     or np.any(weights < 0) or not weights.sum() > 0):
                 raise ValueError("Verification weights must have positive finite mass")
+            weights.setflags(write=False)
+            object.__setattr__(self, '_weights', weights)
+            object.__setattr__(self, '_weight_sum', weights.sum())
 
     def requirement(self, observations, output_type):
         if output_type != self.kind.identity:
@@ -106,7 +129,7 @@ class ExactMatch:
         else:
             if len(self.verification_weights) != len(loss):
                 raise ValueError("Verification weights must align with observations")
-            error = float(np.average(loss, weights=self.verification_weights))
+            error = float(np.multiply(loss, self._weights).sum() / self._weight_sum)
         return (int(np.any(loss != 0)),
                 error + self.description_weight * description_cost + execution_cost)
 

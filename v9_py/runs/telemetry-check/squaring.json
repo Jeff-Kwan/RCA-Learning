@@ -1,0 +1,159 @@
+{
+  "program": "Application(definition='mul', arguments=(Input(type='real'), Input(type='real')), type='real')",
+  "scores": {
+    "fit": {
+      "mean_loss": 0.00026043701684897027
+    },
+    "verification": {
+      "mean_loss": 0.0004146935860588212
+    }
+  },
+  "telemetry": {
+    "run": {
+      "cpu_seconds": 0.0008464409999999756,
+      "wall_seconds": 0.0008497399976477027,
+      "budgets": {
+        "wall": null,
+        "cpu": null,
+        "work": 1
+      },
+      "termination": "budget",
+      "exception": null,
+      "completed_services": 1
+    },
+    "progress": {
+      "initial": {
+        "cpu_seconds": 0.00023613000000000106,
+        "wall_seconds": 0.00023981003323569894,
+        "revision": 0,
+        "rank": [
+          6.78511030077374,
+          1.0
+        ],
+        "feasible": true,
+        "all_constraints_established": true,
+        "objective_satisfied": false
+      },
+      "final": {
+        "cpu_seconds": 0.0007143709999999914,
+        "wall_seconds": 0.0007181100081652403,
+        "revision": 1,
+        "rank": [
+          0.0004146935860588212,
+          3.0
+        ],
+        "feasible": true,
+        "all_constraints_established": true,
+        "objective_satisfied": true
+      },
+      "commits": 1,
+      "first_objective_satisfaction": {
+        "cpu_seconds": 0.0007143709999999914,
+        "wall_seconds": 0.0007181100081652403,
+        "revision": 1,
+        "rank": [
+          0.0004146935860588212,
+          3.0
+        ],
+        "feasible": true,
+        "all_constraints_established": true,
+        "objective_satisfied": true
+      },
+      "first_satisfactory_incumbent": {
+        "cpu_seconds": 0.0007143709999999914,
+        "wall_seconds": 0.0007181100081652403,
+        "revision": 1,
+        "rank": [
+          0.0004146935860588212,
+          3.0
+        ],
+        "feasible": true,
+        "all_constraints_established": true,
+        "objective_satisfied": true
+      },
+      "search_after_satisfaction": {
+        "cpu_seconds": 0.00013206999999998414,
+        "wall_seconds": 0.0001316299894824624
+      }
+    },
+    "investigations": {
+      "explore": {
+        "services": 1,
+        "expenditure": 1,
+        "cpu_seconds": 0.0005073919999999954,
+        "pending": 1,
+        "reported_gain": 6.784695607187681,
+        "services_with_gain": 1
+      }
+    },
+    "discovery": {
+      "returned_hypotheses": 1,
+      "completed_assessments": 1,
+      "full_program_assessments": 1,
+      "new_retained_structures": 1
+    },
+    "evidence": {
+      "fitting": {
+        "observe_calls": 2,
+        "rows_evaluated": 128,
+        "rows_reused": 0
+      },
+      "verification": {
+        "observe_calls": 2,
+        "rows_evaluated": 128,
+        "rows_reused": 0
+      },
+      "staged_rejections": 0,
+      "staged_invalid": 0
+    },
+    "language": {
+      "abstraction_proposals": 0,
+      "invalid_abstractions": 0,
+      "valid_abstraction_assessments": 0,
+      "utility_rejections": 0,
+      "other_policy_rejections": 0,
+      "admissions": 0,
+      "usage": {
+        "mul": {
+          "hypothesis_activations": 1,
+          "capability_cpu_seconds": 0.0,
+          "improving_program_revisions_with_gain": 1,
+          "final_program_occurrences": 1
+        }
+      }
+    },
+    "resources": {
+      "frontier_structures": 2,
+      "pending_dependencies": 0,
+      "behavior_cache_entries": 4,
+      "requirement_cache_entries": 1,
+      "index_instances": 0
+    },
+    "trace": [
+      {
+        "event": "commit",
+        "cpu_seconds": 0.0007143709999999914,
+        "wall_seconds": 0.0007181100081652403,
+        "revision": 1,
+        "rank": [
+          0.0004146935860588212,
+          3.0
+        ],
+        "feasible": true,
+        "all_constraints_established": true,
+        "objective_satisfied": true
+      },
+      {
+        "event": "service",
+        "purpose": "explore",
+        "service": 1,
+        "status": "pending",
+        "expenditure": 1,
+        "cpu_seconds": 0.0005073919999999954,
+        "gain": 6.784695607187681
+      }
+    ],
+    "trace_limit": 8,
+    "trace_records_dropped": 0
+  }
+}

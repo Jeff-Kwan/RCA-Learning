@@ -86,6 +86,21 @@ class RoutedExecutionTests(TestCase):
         with self.assertRaisesRegex(ValueError, "scope"):
             self.c.derive_requirement(self.root, (1,), replace(requirement, scope=ObservationScope("wrong")), self.obs)
 
+    def test_execution_cache_isolated_from_schema_bindings_routing_and_overrides(self):
+        cache = {}
+        original = self.c.evaluate(self.root, self.obs, cache=cache)
+        selected = self.c.evaluate(self.root, self.obs, ObservationScope('routes', (8, 11)), cache=cache)
+        np.testing.assert_allclose(selected.values, np.log([7., 2.]))
+        modified = self.c.substitute(self.root, (1,), Value(REAL, 10.))
+        np.testing.assert_allclose(self.c.evaluate(modified, self.obs, cache=cache).values,
+                                  [np.log(2.), 10., np.log(5.), 10.])
+        override = Behavior(self.root.arguments[1], self.obs.scope, np.array([101., 102., 103., 104.]))
+        replayed = self.c._evaluate(self.root, self.obs, 4, {(1,): override}, cache=cache)
+        np.testing.assert_allclose(replayed.values, [np.log(2.), 102., np.log(5.), 104.])
+        self.assertIs(self.c.evaluate(self.root, self.obs, cache=cache), original)
+        with self.assertRaises(ValueError):
+            self.c.evaluate(self.root, self.obs, ObservationScope('routes', (99,)), cache=cache)
+
     def test_contextual_completion_does_not_require_inactive_rows_to_execute(self):
         task = replace(squaring_task(), initial_program=self.root, language=(), inherited_language=self.language,
                        fit=self.obs, verification=replace(self.obs, scope=ObservationScope("verify", self.obs.scope.rows)),
@@ -94,7 +109,8 @@ class RoutedExecutionTests(TestCase):
         # Only initialization is needed to isolate a local completion without changing P.
         from v9_py.src.scheduler import RunBudget
         engine.budget = RunBudget(task.budget)
-        engine._behaviors, engine._requirements, engine._unavailable_behaviors = {}, {}, set()
+        from v9_py.src.workflow import BehaviorCache
+        engine._behaviors, engine._requirements, engine._unavailable_behaviors = BehaviorCache(), {}, set()
         engine._requirement_objective = task.objective
         engine.state = engine.initialize()
         context = Context(0, (1,))

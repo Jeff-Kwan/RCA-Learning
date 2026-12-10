@@ -12,6 +12,46 @@ from v9_py.task.squaring import squaring_task
 
 
 class DependencyTests(TestCase):
+    def test_published_behavior_reopens_its_own_exhausted_matcher(self):
+        from itertools import repeat
+        from v9_py.src.primitives.boolean import BOOLEAN, boolean
+        from v9_py.src.representation import Discovery, Value
+        from v9_py.task.negation import negation_task
+
+        source, late = Input(BOOLEAN), Value(BOOLEAN, False)
+        reactive_key = "evidence", ("directed", ()), "not"
+        consumed = []
+
+        def match(request):
+            cursor = request.index("late-cut", lambda: [0])
+            operands = request.bank_operands(BOOLEAN, cursor[0], cursor[0] + request.work_limit)
+            cursor[0] += len(operands)
+            for operand in operands:
+                consumed.append(type(operand.structure))
+                if operand.structure is late:
+                    yield Discovery(hypotheses=(Hypothesis(
+                        Application("not", (source,), BOOLEAN), request.hypothesis.context),))
+
+        class Controlled(RCA):
+            def investigate(self, investigation):
+                if investigation.evidence_method is not None:
+                    yield from super().investigate(investigation)
+                elif investigation.purpose == "explore":
+                    while not (reactive_key in self.agenda.entries and self.agenda.entries[reactive_key].resolved):
+                        yield Discovery()
+                    requirement = self.derive_requirement(Context(0), self.task.fit.scope)
+                    yield from self.complete(Hypothesis(late), requirement)
+                else:
+                    yield from repeat(Discovery())
+
+        plugin = replace(boolean, definitions=(replace(boolean.definitions[0], on_evidence=match, propose=None),))
+        engine = Controlled(replace(negation_task(Budget(work=30)), language=(plugin,)))
+        state = engine.run()
+        self.assertEqual(consumed, [Input, Value])
+        self.assertTrue(engine.task.objective.satisfied(state.rank))
+        self.assertEqual(state.contributions[-1][0], reactive_key)
+        self.assertFalse(engine.agenda.entries[("directed", ())].resolved)
+
     def test_later_operand_completes_repeated_slot_after_commit(self):
         x = Input(REAL)
         slot = Slot(7, REAL, 'operand')

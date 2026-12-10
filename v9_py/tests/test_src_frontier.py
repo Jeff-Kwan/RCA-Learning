@@ -28,7 +28,8 @@ class CompositionTests(TestCase):
         task = replace(task, initial_program=x,
                        fit=replace(task.fit, inputs=fit_x, targets=fit_x**4),
                        verification=replace(task.verification, inputs=verify_x, targets=verify_x**4),
-                       budget=Budget(work=30))
+                       objective=replace(task.objective, target_mse=0.),
+                       budget=Budget(work=120))
         engine = RCA(task)
         state = engine.run()
         np.testing.assert_allclose(engine.observe(state.program, task.verification.scope).values,

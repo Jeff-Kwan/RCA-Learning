@@ -66,14 +66,15 @@ class Agenda:
                 if item.investigation.revision != investigation.revision:
                     item.resolved = False
                 item.investigation = investigation
-            offered.append(key)
+            offered.append(item)
         self.offered = tuple(offered)
 
     def eligible(self) -> tuple[Opportunity, ...]:
-        return tuple(self.entries[key] for key in self.offered if not self.entries[key].resolved)
+        return tuple(item for item in self.offered if not item.resolved)
 
     def finish(self, item: Opportunity, *, revision: Hashable | None,
-               gain: float | None, status: str, expenditure: int = 1, cpu_seconds: float = 0.) -> None:
+               gain: float | None, status: str, expenditure: int = 1, cpu_seconds: float = 0.,
+               gain_source: Opportunity | None = None) -> None:
         """Record a service outcome without prescribing a feedback formula."""
         if status not in ("pending", "exhausted"):
             raise ValueError("Unknown service outcome")
@@ -81,7 +82,8 @@ class Agenda:
         item.expenditure += expenditure
         item.cpu_seconds += cpu_seconds
         if gain is not None:
-            item.benefit += max(0., gain)
+            source = item if gain_source is None else gain_source
+            source.benefit += max(0., gain)
         item.services += 1
         item.last_service = self.services
         self.services += 1

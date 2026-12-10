@@ -14,7 +14,7 @@ python -B -m v9_py.task.reuse
 python -B -m unittest discover -s v9_py/tests -v
 ```
 
-The negation and squaring tasks declare the input as incumbent, separate fit and verification partitions, the same structural costs, and a one-service budget. RCA records fit evidence and evaluates the full substitution on the verification partition. A candidate commits when its verification objective rank strictly improves, including when residual error remains. The negation task also exercises incumbent preservation with a zero CPU budget.
+The negation and squaring tasks declare the input as incumbent, separate fit and verification partitions, the same structural costs, and two services for discovery and verification. RCA records fit evidence and evaluates the full substitution on the verification partition. A candidate commits when its verification objective rank strictly improves, including when residual error remains. The negation task also exercises incumbent preservation with a zero CPU budget.
 
 The squaring task uses seed 59 with 64 rows per partition and additive Gaussian noise with standard deviation 0.02. Its objective uses verification MSE, structural costs to break ties, and a stopping target of 0.001 MSE. The same lifecycle evaluates the square with residual prediction error.
 
@@ -35,6 +35,7 @@ The reuse task continues development after objective satisfaction until an acqui
 | `frontier.py` | Lazy Cartesian construction and retained structural operands |
 | `scheduler.py`, `policies.py` | Opportunity availability/accounting and RCA allocation decisions |
 | `workflow.py` | Shared construction, completion, acquisition, verification, commitment and admission |
+| `telemetry.py` | Optional bounded run summaries, progress milestones and service traces |
 | `language.py` | Stable definitions, inherited catalogs and construction availability |
 | `primitives/`, `objectives/` | Value semantics, mathematical capabilities, losses and objective ranks |
 
@@ -45,6 +46,21 @@ The next increment adds pending operand demands, fixed/repeated/joint affine fit
 Nonlinear parameter solving, general coupled operand demands, stochastic confidence policies, relational saved-model loading, and rebuilt MNIST capabilities remain outside the exercised implementation. Cursors are live-run state only; every `run()` starts fresh. Observations and semantic declarations must remain immutable during a run. Capability iterators cooperate with time limits; RCA bounds candidate attempts and additional evidence acquisition per service.
 
 The [computational migration report](../docs/reports/rca-computational-migration.md) records the next increment: bounded capability batches, reusable plugin indexes, preparation, integer/sequence inversion, masked and conditional completion, pair joins, explicit acceptance constraints, and acquired retrieval. Its 105-test verification and small deterministic examples do not include synthetic protocols or MNIST benchmarks.
+
+Optional telemetry observes the same lifecycle:
+
+```python
+from v9_py.src.telemetry import Telemetry
+from v9_py.src.workflow import RCA
+
+telemetry = Telemetry(trace_limit=32)  # Default 0 stores aggregates and milestones only.
+state = RCA(task, telemetry=telemetry).run()
+report = telemetry.report()
+```
+
+The report separates objective satisfaction, feasibility and the actual termination branch. It includes first-satisfactory-incumbent timing, elapsed search afterward, agenda work, observed acquisition/reuse, abstraction outcomes and final language use. Rank-only satisfaction checks occur at initialization and commitment so milestones stay accurate without retaining every revision. No additional evaluation or fitting occurs. Telemetry overhead remains inside the learning budget. See the [telemetry report](../docs/reports/rca-telemetry.md) for field meanings, tests and limitations.
+
+The [computational optimization report](../docs/reports/rca-computational-optimizations.md) covers incremental witness indexing, run-local structural caches, direct behavior lookup, bounded vectorized/packed plugin kernels, and the interleaved XOR projection correction. `LearningPolicies(capability_work=64)` sets a mathematical batch allowance; the existing `service_width=1` still bounds candidate service. `Discovery.work` charges kernel work once, including unsuccessful probes. Construction order, scheduling priorities, acceptance and witness eligibility are unchanged. Observation values, literal payloads and semantic declarations must remain immutable during a run for these caches to be valid.
 
 The sections below document the historical learner and benchmark protocol preserved in `reference2`; they do not describe the rebuilt `src` entry point. This incremental work does not claim full synthetic-suite or MNIST performance parity.
 

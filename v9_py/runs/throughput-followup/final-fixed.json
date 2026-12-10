@@ -1,0 +1,302 @@
+[
+  {
+    "version": "before",
+    "workload": "source_0",
+    "trial": 0,
+    "cpu": 0.10348161099999997,
+    "services": 394,
+    "fingerprint": "400b2e457ed5fe90aa1f0077136d506bad60aeccca40a62e1640cf8af150977f",
+    "decisions": "208d5340584dc6fd51a909c8c62358c5f48013df554082625a8e78b5e18f23a0",
+    "expenditure": 1139
+  },
+  {
+    "version": "after",
+    "workload": "source_0",
+    "trial": 0,
+    "cpu": 0.10057375400000002,
+    "services": 394,
+    "fingerprint": "400b2e457ed5fe90aa1f0077136d506bad60aeccca40a62e1640cf8af150977f",
+    "decisions": "208d5340584dc6fd51a909c8c62358c5f48013df554082625a8e78b5e18f23a0",
+    "expenditure": 1139
+  },
+  {
+    "version": "after",
+    "workload": "source_0",
+    "trial": 1,
+    "cpu": 0.12634012000000006,
+    "services": 394,
+    "fingerprint": "400b2e457ed5fe90aa1f0077136d506bad60aeccca40a62e1640cf8af150977f",
+    "decisions": "208d5340584dc6fd51a909c8c62358c5f48013df554082625a8e78b5e18f23a0",
+    "expenditure": 1139
+  },
+  {
+    "version": "before",
+    "workload": "source_0",
+    "trial": 1,
+    "cpu": 0.12406323899999983,
+    "services": 394,
+    "fingerprint": "400b2e457ed5fe90aa1f0077136d506bad60aeccca40a62e1640cf8af150977f",
+    "decisions": "208d5340584dc6fd51a909c8c62358c5f48013df554082625a8e78b5e18f23a0",
+    "expenditure": 1139
+  },
+  {
+    "version": "before",
+    "workload": "source_0",
+    "trial": 2,
+    "cpu": 0.10532207199999988,
+    "services": 394,
+    "fingerprint": "400b2e457ed5fe90aa1f0077136d506bad60aeccca40a62e1640cf8af150977f",
+    "decisions": "208d5340584dc6fd51a909c8c62358c5f48013df554082625a8e78b5e18f23a0",
+    "expenditure": 1139
+  },
+  {
+    "version": "after",
+    "workload": "source_0",
+    "trial": 2,
+    "cpu": 0.1040079519999999,
+    "services": 394,
+    "fingerprint": "400b2e457ed5fe90aa1f0077136d506bad60aeccca40a62e1640cf8af150977f",
+    "decisions": "208d5340584dc6fd51a909c8c62358c5f48013df554082625a8e78b5e18f23a0",
+    "expenditure": 1139
+  },
+  {
+    "version": "before",
+    "workload": "sequence",
+    "trial": 0,
+    "cpu": 0.09959894299999994,
+    "services": 498,
+    "fingerprint": "fd3b69f4a09bde72a773d1bf6cf4e0e0cec0954a7b57a183a583fdb133603019",
+    "decisions": "c4a51ef2833ebe106522510a8c0e4710c8c5bc7ea3112f4df5c073d420198ef6",
+    "expenditure": 559
+  },
+  {
+    "version": "after",
+    "workload": "sequence",
+    "trial": 0,
+    "cpu": 0.0927624279999999,
+    "services": 498,
+    "fingerprint": "fd3b69f4a09bde72a773d1bf6cf4e0e0cec0954a7b57a183a583fdb133603019",
+    "decisions": "c4a51ef2833ebe106522510a8c0e4710c8c5bc7ea3112f4df5c073d420198ef6",
+    "expenditure": 559
+  },
+  {
+    "version": "after",
+    "workload": "sequence",
+    "trial": 1,
+    "cpu": 0.11695568699999992,
+    "services": 498,
+    "fingerprint": "fd3b69f4a09bde72a773d1bf6cf4e0e0cec0954a7b57a183a583fdb133603019",
+    "decisions": "c4a51ef2833ebe106522510a8c0e4710c8c5bc7ea3112f4df5c073d420198ef6",
+    "expenditure": 559
+  },
+  {
+    "version": "before",
+    "workload": "sequence",
+    "trial": 1,
+    "cpu": 0.11576629800000005,
+    "services": 498,
+    "fingerprint": "fd3b69f4a09bde72a773d1bf6cf4e0e0cec0954a7b57a183a583fdb133603019",
+    "decisions": "c4a51ef2833ebe106522510a8c0e4710c8c5bc7ea3112f4df5c073d420198ef6",
+    "expenditure": 559
+  },
+  {
+    "version": "before",
+    "workload": "sequence",
+    "trial": 2,
+    "cpu": 0.12005273500000024,
+    "services": 498,
+    "fingerprint": "fd3b69f4a09bde72a773d1bf6cf4e0e0cec0954a7b57a183a583fdb133603019",
+    "decisions": "c4a51ef2833ebe106522510a8c0e4710c8c5bc7ea3112f4df5c073d420198ef6",
+    "expenditure": 559
+  },
+  {
+    "version": "after",
+    "workload": "sequence",
+    "trial": 2,
+    "cpu": 0.11838972200000031,
+    "services": 498,
+    "fingerprint": "fd3b69f4a09bde72a773d1bf6cf4e0e0cec0954a7b57a183a583fdb133603019",
+    "decisions": "c4a51ef2833ebe106522510a8c0e4710c8c5bc7ea3112f4df5c073d420198ef6",
+    "expenditure": 559
+  },
+  {
+    "version": "before",
+    "workload": "narrow_xor2",
+    "trial": 0,
+    "cpu": 0.14461699500000025,
+    "services": 650,
+    "fingerprint": "9e86ac805d2ebfcefa7fc115d54e65060f8c0ccc87f4716f121e903cfa915dff",
+    "decisions": "9348f910a585d10c67ade2ccccd86507c3a826735eb69d9b9c9532f45ebfb5be",
+    "expenditure": 1285
+  },
+  {
+    "version": "after",
+    "workload": "narrow_xor2",
+    "trial": 0,
+    "cpu": 0.12244812000000005,
+    "services": 650,
+    "fingerprint": "9e86ac805d2ebfcefa7fc115d54e65060f8c0ccc87f4716f121e903cfa915dff",
+    "decisions": "9348f910a585d10c67ade2ccccd86507c3a826735eb69d9b9c9532f45ebfb5be",
+    "expenditure": 1285
+  },
+  {
+    "version": "after",
+    "workload": "narrow_xor2",
+    "trial": 1,
+    "cpu": 0.13768995100000003,
+    "services": 650,
+    "fingerprint": "9e86ac805d2ebfcefa7fc115d54e65060f8c0ccc87f4716f121e903cfa915dff",
+    "decisions": "9348f910a585d10c67ade2ccccd86507c3a826735eb69d9b9c9532f45ebfb5be",
+    "expenditure": 1285
+  },
+  {
+    "version": "before",
+    "workload": "narrow_xor2",
+    "trial": 1,
+    "cpu": 0.12801743099999996,
+    "services": 650,
+    "fingerprint": "9e86ac805d2ebfcefa7fc115d54e65060f8c0ccc87f4716f121e903cfa915dff",
+    "decisions": "9348f910a585d10c67ade2ccccd86507c3a826735eb69d9b9c9532f45ebfb5be",
+    "expenditure": 1285
+  },
+  {
+    "version": "before",
+    "workload": "narrow_xor2",
+    "trial": 2,
+    "cpu": 0.17338825400000024,
+    "services": 650,
+    "fingerprint": "9e86ac805d2ebfcefa7fc115d54e65060f8c0ccc87f4716f121e903cfa915dff",
+    "decisions": "9348f910a585d10c67ade2ccccd86507c3a826735eb69d9b9c9532f45ebfb5be",
+    "expenditure": 1285
+  },
+  {
+    "version": "after",
+    "workload": "narrow_xor2",
+    "trial": 2,
+    "cpu": 0.1307537759999997,
+    "services": 650,
+    "fingerprint": "9e86ac805d2ebfcefa7fc115d54e65060f8c0ccc87f4716f121e903cfa915dff",
+    "decisions": "9348f910a585d10c67ade2ccccd86507c3a826735eb69d9b9c9532f45ebfb5be",
+    "expenditure": 1285
+  },
+  {
+    "version": "before",
+    "workload": "parity3",
+    "trial": 0,
+    "cpu": 0.16871651400000065,
+    "services": 650,
+    "fingerprint": "70a58384d51a321cb5661fbeddb4a5f4693a7f4a04da239b90150048ebf97cb7",
+    "decisions": "e5ddb802989ff0879738b1a4a0a9a3b1f45d6d2aa153e845784ae2caca4fc615",
+    "expenditure": 1519
+  },
+  {
+    "version": "after",
+    "workload": "parity3",
+    "trial": 0,
+    "cpu": 0.183809632,
+    "services": 650,
+    "fingerprint": "70a58384d51a321cb5661fbeddb4a5f4693a7f4a04da239b90150048ebf97cb7",
+    "decisions": "e5ddb802989ff0879738b1a4a0a9a3b1f45d6d2aa153e845784ae2caca4fc615",
+    "expenditure": 1519
+  },
+  {
+    "version": "after",
+    "workload": "parity3",
+    "trial": 1,
+    "cpu": 0.16240526099999997,
+    "services": 650,
+    "fingerprint": "70a58384d51a321cb5661fbeddb4a5f4693a7f4a04da239b90150048ebf97cb7",
+    "decisions": "e5ddb802989ff0879738b1a4a0a9a3b1f45d6d2aa153e845784ae2caca4fc615",
+    "expenditure": 1519
+  },
+  {
+    "version": "before",
+    "workload": "parity3",
+    "trial": 1,
+    "cpu": 0.162578742,
+    "services": 650,
+    "fingerprint": "70a58384d51a321cb5661fbeddb4a5f4693a7f4a04da239b90150048ebf97cb7",
+    "decisions": "e5ddb802989ff0879738b1a4a0a9a3b1f45d6d2aa153e845784ae2caca4fc615",
+    "expenditure": 1519
+  },
+  {
+    "version": "before",
+    "workload": "parity3",
+    "trial": 2,
+    "cpu": 0.15389599500000006,
+    "services": 650,
+    "fingerprint": "70a58384d51a321cb5661fbeddb4a5f4693a7f4a04da239b90150048ebf97cb7",
+    "decisions": "e5ddb802989ff0879738b1a4a0a9a3b1f45d6d2aa153e845784ae2caca4fc615",
+    "expenditure": 1519
+  },
+  {
+    "version": "after",
+    "workload": "parity3",
+    "trial": 2,
+    "cpu": 0.1616426390000001,
+    "services": 650,
+    "fingerprint": "70a58384d51a321cb5661fbeddb4a5f4693a7f4a04da239b90150048ebf97cb7",
+    "decisions": "e5ddb802989ff0879738b1a4a0a9a3b1f45d6d2aa153e845784ae2caca4fc615",
+    "expenditure": 1519
+  },
+  {
+    "version": "before",
+    "workload": "nested_arithmetic",
+    "trial": 0,
+    "cpu": 0.20047999999999977,
+    "services": 650,
+    "fingerprint": "40f7ba8d803c51ea7749ac0d5478c7b7fb2aadcfec1263e94128ce0bb3901598",
+    "decisions": "4f8f5690fb7472a3d69f9f092041edbc1119102f0b1c668118e88face6ee07db",
+    "expenditure": 1223
+  },
+  {
+    "version": "after",
+    "workload": "nested_arithmetic",
+    "trial": 0,
+    "cpu": 0.18916009600000017,
+    "services": 650,
+    "fingerprint": "40f7ba8d803c51ea7749ac0d5478c7b7fb2aadcfec1263e94128ce0bb3901598",
+    "decisions": "4f8f5690fb7472a3d69f9f092041edbc1119102f0b1c668118e88face6ee07db",
+    "expenditure": 1223
+  },
+  {
+    "version": "after",
+    "workload": "nested_arithmetic",
+    "trial": 1,
+    "cpu": 0.18286217300000018,
+    "services": 650,
+    "fingerprint": "40f7ba8d803c51ea7749ac0d5478c7b7fb2aadcfec1263e94128ce0bb3901598",
+    "decisions": "4f8f5690fb7472a3d69f9f092041edbc1119102f0b1c668118e88face6ee07db",
+    "expenditure": 1223
+  },
+  {
+    "version": "before",
+    "workload": "nested_arithmetic",
+    "trial": 1,
+    "cpu": 0.20828546599999953,
+    "services": 650,
+    "fingerprint": "40f7ba8d803c51ea7749ac0d5478c7b7fb2aadcfec1263e94128ce0bb3901598",
+    "decisions": "4f8f5690fb7472a3d69f9f092041edbc1119102f0b1c668118e88face6ee07db",
+    "expenditure": 1223
+  },
+  {
+    "version": "before",
+    "workload": "nested_arithmetic",
+    "trial": 2,
+    "cpu": 0.16677877000000052,
+    "services": 650,
+    "fingerprint": "40f7ba8d803c51ea7749ac0d5478c7b7fb2aadcfec1263e94128ce0bb3901598",
+    "decisions": "4f8f5690fb7472a3d69f9f092041edbc1119102f0b1c668118e88face6ee07db",
+    "expenditure": 1223
+  },
+  {
+    "version": "after",
+    "workload": "nested_arithmetic",
+    "trial": 2,
+    "cpu": 0.18828009399999956,
+    "services": 650,
+    "fingerprint": "40f7ba8d803c51ea7749ac0d5478c7b7fb2aadcfec1263e94128ce0bb3901598",
+    "decisions": "4f8f5690fb7472a3d69f9f092041edbc1119102f0b1c668118e88face6ee07db",
+    "expenditure": 1223
+  }
+]

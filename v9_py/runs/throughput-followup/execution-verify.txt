@@ -1,0 +1,53 @@
+         475054 function calls (466141 primitive calls) in 0.461 seconds
+
+   Ordered by: internal time
+   List reduced from 58 to 45 due to restriction <45>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+     4096    0.042    0.000    0.085    0.000 exact_match.py:111(rank)
+     8192    0.034    0.000    0.480    0.000 workflow.py:952(verify)
+8352/8192    0.033    0.000    0.059    0.000 computation.py:514(argument)
+4177/4096    0.029    0.000    0.147    0.000 computation.py:297(_evaluate)
+     4096    0.028    0.000    0.246    0.000 workflow.py:662(observe)
+     8192    0.017    0.000    0.017    0.000 {method 'reduce' of 'numpy.ufunc' objects}
+    20544    0.017    0.000    0.020    0.000 boolean.py:17(row_count)
+     4096    0.016    0.000    0.032    0.000 workflow.py:33(__setitem__)
+    83027    0.016    0.000    0.016    0.000 {built-in method builtins.isinstance}
+     4096    0.015    0.000    0.083    0.000 boolean.py:42(_xor)
+12448/4096    0.014    0.000    0.028    0.000 costs.py:14(description)
+     4096    0.012    0.000    0.047    0.000 exact_match.py:33(_loss)
+     4096    0.011    0.000    0.017    0.000 exact_boolean.py:13(_mismatches)
+     4096    0.010    0.000    0.019    0.000 fromnumeric.py:86(_wrapreduction_any_all)
+     4096    0.010    0.000    0.171    0.000 computation.py:276(evaluate)
+     4096    0.010    0.000    0.175    0.000 workflow.py:978(_rank)
+     4096    0.010    0.000    0.010    0.000 {method 'astype' of 'numpy.ndarray' objects}
+    16465    0.009    0.000    0.015    0.000 {method 'setdefault' of 'dict' objects}
+    20561    0.009    0.000    0.013    0.000 <string>:22(__hash__)
+     4096    0.008    0.000    0.011    0.000 <string>:2(__init__)
+     8192    0.007    0.000    0.068    0.000 boolean.py:27(_argument)
+     8352    0.007    0.000    0.010    0.000 computation.py:259(_argument)
+12528/12288    0.007    0.000    0.011    0.000 costs.py:18(<genexpr>)
+    16528    0.006    0.000    0.009    0.000 {method 'get' of 'dict' objects}
+4176/4096    0.006    0.000    0.017    0.000 {built-in method builtins.sum}
+     4096    0.006    0.000    0.010    0.000 computation.py:388(select_observations)
+     4096    0.006    0.000    0.006    0.000 workflow.py:337(check_constraints)
+    16609    0.006    0.000    0.006    0.000 computation.py:28(structural_key)
+     4096    0.006    0.000    0.024    0.000 fromnumeric.py:2474(any)
+     8192    0.004    0.000    0.004    0.000 workflow.py:663(<genexpr>)
+    20561    0.004    0.000    0.004    0.000 {built-in method builtins.hash}
+    25040    0.004    0.000    0.004    0.000 computation.py:510(scope)
+     4096    0.003    0.000    0.051    0.000 exact_match.py:108(loss)
+     4096    0.003    0.000    0.016    0.000 {method 'sum' of 'numpy.ndarray' objects}
+    16561    0.003    0.000    0.003    0.000 {built-in method builtins.len}
+    20784    0.003    0.000    0.003    0.000 <string>:8(__eq__)
+     4096    0.003    0.000    0.003    0.000 computation.py:66(validate)
+     8192    0.003    0.000    0.003    0.000 scheduler.py:32(available)
+     8273    0.003    0.000    0.003    0.000 language.py:77(type_definition)
+     4096    0.002    0.000    0.003    0.000 representation.py:169(__post_init__)
+     4096    0.002    0.000    0.013    0.000 _methods.py:47(_sum)
+     8192    0.002    0.000    0.002    0.000 computation.py:292(_observation_size)
+     4096    0.002    0.000    0.004    0.000 {built-in method builtins.next}
+     4096    0.002    0.000    0.002    0.000 computation.py:265(substitute)
+     4096    0.001    0.000    0.001    0.000 {method 'items' of 'dict' objects}
+
+

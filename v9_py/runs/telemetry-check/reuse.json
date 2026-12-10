@@ -1,0 +1,254 @@
+{
+  "program": "Application(definition='acquired:2', arguments=(Application(definition='mul', arguments=(Input(type='real'), Input(type='real')), type='real'),), type='real')",
+  "scores": {
+    "fit": {
+      "mean_loss": 0.0
+    },
+    "verification": {
+      "mean_loss": 0.0
+    }
+  },
+  "telemetry": {
+    "run": {
+      "cpu_seconds": 0.032142435000000025,
+      "wall_seconds": 0.03214490902610123,
+      "budgets": {
+        "wall": null,
+        "cpu": null,
+        "work": 120
+      },
+      "termination": "policy",
+      "exception": null,
+      "completed_services": 49
+    },
+    "progress": {
+      "initial": {
+        "cpu_seconds": 0.00017535000000001855,
+        "wall_seconds": 0.00017864000983536243,
+        "revision": 0,
+        "rank": [
+          19.935887654622395,
+          1.0
+        ],
+        "feasible": true,
+        "all_constraints_established": true,
+        "objective_satisfied": false
+      },
+      "final": {
+        "cpu_seconds": 0.03205955500000002,
+        "wall_seconds": 0.03206272004172206,
+        "revision": 4,
+        "rank": [
+          0.0,
+          4.0
+        ],
+        "feasible": true,
+        "all_constraints_established": true,
+        "objective_satisfied": true
+      },
+      "commits": 4,
+      "first_objective_satisfaction": {
+        "cpu_seconds": 0.0027025450000000006,
+        "wall_seconds": 0.002705840044654906,
+        "revision": 3,
+        "rank": [
+          0.0,
+          7.0
+        ],
+        "feasible": true,
+        "all_constraints_established": true,
+        "objective_satisfied": true
+      },
+      "first_satisfactory_incumbent": {
+        "cpu_seconds": 0.0027025450000000006,
+        "wall_seconds": 0.002705840044654906,
+        "revision": 3,
+        "rank": [
+          0.0,
+          7.0
+        ],
+        "feasible": true,
+        "all_constraints_established": true,
+        "objective_satisfied": true
+      },
+      "search_after_satisfaction": {
+        "cpu_seconds": 0.029439890000000024,
+        "wall_seconds": 0.029439068981446326
+      }
+    },
+    "investigations": {
+      "explore": {
+        "services": 25,
+        "expenditure": 25,
+        "cpu_seconds": 0.014353267999999975,
+        "pending": 25,
+        "reported_gain": 19.935887654622395,
+        "services_with_gain": 4
+      },
+      "complete": {
+        "services": 15,
+        "expenditure": 15,
+        "cpu_seconds": 0.004053249999999786,
+        "pending": 14,
+        "exhausted": 1
+      },
+      "reconstruct": {
+        "services": 6,
+        "expenditure": 6,
+        "cpu_seconds": 0.001587375000000002,
+        "pending": 6
+      },
+      "abstract": {
+        "services": 2,
+        "expenditure": 2,
+        "cpu_seconds": 0.0017543839999999977,
+        "pending": 2
+      },
+      "retrieve": {
+        "services": 1,
+        "expenditure": 1,
+        "cpu_seconds": 0.0003776109999999999,
+        "pending": 1
+      }
+    },
+    "discovery": {
+      "returned_hypotheses": 46,
+      "completed_assessments": 42,
+      "full_program_assessments": 40,
+      "new_retained_structures": 26
+    },
+    "evidence": {
+      "fitting": {
+        "observe_calls": 57,
+        "rows_evaluated": 81,
+        "rows_reused": 90,
+        "cache_hits": 30
+      },
+      "verification": {
+        "observe_calls": 41,
+        "rows_evaluated": 96,
+        "rows_reused": 27,
+        "cache_hits": 9
+      },
+      "staged_rejections": 0,
+      "staged_invalid": 0
+    },
+    "language": {
+      "abstraction_proposals": 2,
+      "invalid_abstractions": 0,
+      "valid_abstraction_assessments": 2,
+      "utility_rejections": 1,
+      "other_policy_rejections": 0,
+      "admissions": 1,
+      "usage": {
+        "mul": {
+          "hypothesis_activations": 37,
+          "capability_cpu_seconds": 0.0,
+          "improving_program_revisions_with_gain": 4,
+          "final_program_occurrences": 1
+        },
+        "acquired:2": {
+          "hypothesis_activations": 2,
+          "capability_cpu_seconds": 0.0,
+          "improving_program_revisions_with_gain": 1,
+          "final_program_occurrences": 1
+        }
+      }
+    },
+    "resources": {
+      "frontier_structures": 27,
+      "pending_dependencies": 0,
+      "behavior_cache_entries": 59,
+      "requirement_cache_entries": 7,
+      "index_instances": 0
+    },
+    "trace": [
+      {
+        "event": "commit",
+        "cpu_seconds": 0.0005769710000000372,
+        "wall_seconds": 0.000580060004722327,
+        "revision": 1,
+        "rank": [
+          13.576675415039062,
+          3.0
+        ],
+        "feasible": true,
+        "all_constraints_established": true,
+        "objective_satisfied": false
+      },
+      {
+        "event": "service",
+        "purpose": "explore",
+        "service": 1,
+        "status": "pending",
+        "expenditure": 1,
+        "cpu_seconds": 0.0003888400000000014,
+        "gain": 6.359212239583332
+      },
+      {
+        "event": "service",
+        "purpose": "complete",
+        "service": 2,
+        "status": "pending",
+        "expenditure": 1,
+        "cpu_seconds": 0.00015448000000001239,
+        "gain": null
+      },
+      {
+        "event": "commit",
+        "cpu_seconds": 0.0013690319999999923,
+        "wall_seconds": 0.0013722300063818693,
+        "revision": 2,
+        "rank": [
+          5.4687245686848955,
+          5.0
+        ],
+        "feasible": true,
+        "all_constraints_established": true,
+        "objective_satisfied": false
+      },
+      {
+        "event": "service",
+        "purpose": "explore",
+        "service": 3,
+        "status": "pending",
+        "expenditure": 1,
+        "cpu_seconds": 0.0004994520000000113,
+        "gain": 8.107950846354168
+      },
+      {
+        "event": "service",
+        "purpose": "reconstruct",
+        "service": 4,
+        "status": "pending",
+        "expenditure": 1,
+        "cpu_seconds": 0.0005473109999999948,
+        "gain": null
+      },
+      {
+        "event": "commit",
+        "cpu_seconds": 0.0027025450000000006,
+        "wall_seconds": 0.002705840044654906,
+        "revision": 3,
+        "rank": [
+          0.0,
+          7.0
+        ],
+        "feasible": true,
+        "all_constraints_established": true,
+        "objective_satisfied": true
+      },
+      {
+        "event": "service",
+        "purpose": "explore",
+        "service": 5,
+        "status": "pending",
+        "expenditure": 1,
+        "cpu_seconds": 0.0005816819999999723,
+        "gain": 5.4687245686848955
+      }
+    ],
+    "trace_limit": 8,
+    "trace_records_dropped": 45
+  }
+}

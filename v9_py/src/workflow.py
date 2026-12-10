@@ -19,6 +19,71 @@ from .representation import (
     ProgramModification, Rank, Requirement, RequirementEvidence, Slot, Term, TypeRef, Witness,
 )
 from .scheduler import Agenda, Budget, Opportunity, RunBudget
+from .telemetry import Telemetry
+
+
+class BehaviorCache(dict):
+    """One behavior store with direct scope and structural lookup views."""
+    def __init__(self):
+        super().__init__()
+        self.by_scope, self.by_term = {}, {}
+        self.execution = {}  # Subexpression reuse, separate from acquired evidence.
+        self._records, self._snapshots, self.acquisition = {}, {}, {}
+        self.by_type, self.type_revision = {}, {}
+
+    def __setitem__(self, key, behavior):
+        term, scope, observations = key
+        kind = behavior.structure.type
+        typed = self.by_type.setdefault((scope, observations, kind), [])
+        previous = self.get(key)
+        if previous is None:
+            typed.append(behavior)
+            revision = observations, kind
+            self.type_revision[revision] = self.type_revision.get(revision, 0) + 1
+        elif previous is not behavior:
+            typed[typed.index(previous)] = behavior
+        super().__setitem__(key, behavior)
+        self.by_scope.setdefault((scope, observations), {})[term] = behavior
+        self.by_term.setdefault((term, observations), {})[scope] = behavior
+        records = self._records.get((scope, observations))
+        if records is not None:  # Only scopes requested by a capability need evidence wrappers.
+            records[term] = Discovery(evidence=(behavior,))
+        self._snapshots.pop((scope, observations), None)
+
+    def __delitem__(self, key):
+        term, scope, observations = key
+        behavior = self[key]
+        super().__delitem__(key)
+        kind = behavior.structure.type
+        self.by_type[scope, observations, kind].remove(behavior)
+        self.type_revision[observations, kind] += 1
+        del self.by_scope[scope, observations][term]
+        del self.by_term[term, observations][scope]
+        records = self._records.get((scope, observations))
+        if records is not None:
+            del records[term]
+        self._snapshots.pop((scope, observations), None)
+        self.acquisition.pop((scope, observations), None)
+
+    def records(self, scope, observations):
+        identity = scope, observations
+        if identity not in self._snapshots:
+            if identity not in self._records:
+                self._records[identity] = {term: Discovery(evidence=(behavior,))
+                                          for term, behavior in self.by_scope.get(identity, {}).items()}
+            self._snapshots[identity] = tuple(self._records[identity].values())
+        return self._snapshots[identity]
+
+    def clear(self):
+        super().clear()
+        self.by_scope.clear()
+        self.by_term.clear()
+        self.execution.clear()
+        self._records.clear()
+        self._snapshots.clear()
+        self.acquisition.clear()
+        self.by_type.clear()
+        self.type_revision.clear()
 
 
 @dataclass(frozen=True, slots=True)
@@ -44,6 +109,16 @@ class PendingCompletion:
     reconstruct: bool
     surroundings: object
     attempted: set = field(default_factory=set)
+    cursor: int = 0
+
+
+@dataclass(frozen=True, slots=True)
+class VerificationCandidate:
+    discovery: Discovery
+    rank: Rank | None
+    source: Opportunity
+    incumbent: Term
+    promising: bool
 
 
 @dataclass(slots=True)
@@ -59,14 +134,33 @@ class LearningState:
     feasible: bool = True
     established: frozenset = frozenset()
     frontier: Frontier | None = None
+    _witness_cursor: int = 0
+    _witnesses: dict = field(default_factory=dict)
+    _witness_snapshot: tuple = ()
+
+    def verified_witnesses(self):
+        """Index newly verified structural witnesses; history remains reporting evidence."""
+        previous = len(self._witnesses)
+        for index in range(self._witness_cursor, len(self.evidence)):
+            item = self.evidence[index]
+            if (isinstance(item, Assessment) and item.valid
+                    and isinstance(item.modification, ProgramModification)
+                    and isinstance(item.modification.replacement, Application)):
+                term = item.modification.replacement
+                self._witnesses.setdefault(self.frontier.computation.structural_key(term), Witness(term, ()))
+        self._witness_cursor = len(self.evidence)
+        if len(self._witnesses) != previous:
+            self._witness_snapshot = tuple(self._witnesses.values())
+        return self._witness_snapshot
 
 
 class RCA:
     """One learning lifecycle for all declared objectives and value types."""
 
     def __init__(self, task: Task, *, policies: LearningPolicies | None = None,
-                 agenda: Agenda | None = None):
+                 agenda: Agenda | None = None, telemetry: Telemetry | None = None):
         self.task = task
+        self.telemetry = telemetry
         self.policies = LearningPolicies() if policies is None else policies
         self.agenda = Agenda() if agenda is None else agenda
         self.budget: RunBudget
@@ -80,37 +174,160 @@ class RCA:
         self.agenda.services = 0
         self._streams = {}
         self._indexes = {}
-        self._behaviors = {}
+        self._behaviors = BehaviorCache()
         self._unavailable_behaviors = set()
         self._requirements = {}
         self._requirement_objective = self.task.objective
-        self.state = self.initialize()
-        while self.budget.available() and not self.policies.should_stop(self.state, self.task):
-            self.agenda.refresh(self.policies.investigations(self.state, self.task))
-            live = {self.work_identity(item) for item in self.agenda.eligible()}
-            self._streams = {key: stream for key, stream in self._streams.items() if key in live}
-            item = self.policies.select_investigation(self.state, self.task, self.agenda.eligible())
-            if item is None or not self.budget.available():
-                break
-            self.step(item)
-        return self.state
+        self._consumer_revision, self._consumers = None, {}
+        self._site_identity, self._consumer_sites, self._site_evidence = None, {}, {}
+        self._site_expectations = {}
+        self._verification_groups, self._verification_turns, self._verification_seen = {}, {}, set()
+        self._verification_epoch = None
+        self._verification_sources = None
+        self._verification_assessed = set()
+        self._verification_incumbents, self._verification_promising = {}, {}
+        self._verification_generation = 0
+        state, reason, error = None, "exception", None
+        if self.telemetry is not None:
+            self.telemetry.start(self.task, self.budget)
+        try:
+            self.state = state = self.initialize()
+            if self.telemetry is not None:
+                self.telemetry.initialized(state, self.task)
+            while True:
+                if not self.budget.available():
+                    reason = "budget"
+                    break
+                if self.policies.should_stop(self.state, self.task):
+                    reason = "policy"
+                    break
+                self.agenda.refresh(chain(self.verification_offers(), self.investigation_offers()))
+                ready = self.agenda.eligible()
+                if self._streams:
+                    offered = {item.key for item in self.agenda.offered}
+                    for key in self._streams.keys() - offered:
+                        del self._streams[key]
+                item = self.policies.select_investigation(self.state, self.task, ready)
+                if item is None:
+                    reason = "no_selection" if ready else "exhausted"
+                    break
+                if not self.budget.available():
+                    reason = "budget"
+                    break
+                self.step(item)
+            return self.state
+        except BaseException as caught:
+            error = caught
+            raise
+        finally:
+            if self.telemetry is not None:
+                self.telemetry.finish(self, state, reason, error)
 
     def work_identity(self, item):
         # Pool growth reopens exhausted work without resetting an unfinished pass.
         investigation = item.investigation
+        if investigation.evidence_method is not None:
+            context = investigation.subject
+            return self.task.fit, id(self.task.objective), context.path, self.evidence_dependency(context)
         if isinstance(investigation.subject, Hypothesis) or investigation.purpose in ("prepare", "retrieve"):
-            return item.key, None
+            return None
         if (investigation.purpose in ("explore", "complete") and isinstance(investigation.subject, Context)
                 and not investigation.subject.path):
             # Root construction depends on the task's fixed requirement, not its incumbent.
             # Stable definition semantics also keep pending bindings valid as L develops.
-            return item.key, None
-        return item.key, self.state.revision, self.state.language.revision
+            return None
+        return self.state.revision, self.state.language.revision
+
+    def investigation_offers(self):
+        """Give each bank consumer a revision independent of other completion methods."""
+        fit = self.task.fit
+        revisions = self._behaviors.type_revision
+        language = self.state.language
+        if self._consumer_revision != language.revision:
+            self._consumers = {}
+            for definition in language.definitions():
+                if definition.on_evidence is not None:
+                    inputs = tuple(dict.fromkeys(arg.type for arg in definition.inputs if arg.role == "operand"))
+                    self._consumers.setdefault(definition.output, []).append((definition.name, inputs))
+            self._consumer_revision = language.revision
+        site_identity = self.state.revision, language.revision, fit, id(self.task.objective)
+        if self._site_identity != site_identity:
+            self._site_identity = site_identity
+            self._consumer_sites.clear()
+            self._site_evidence.clear()
+            self._site_expectations.clear()
+        versions = {}
+        for key, investigation in self.policies.investigations(self.state, self.task):
+            yield key, investigation
+            context = investigation.subject
+            if investigation.purpose != "complete" or not isinstance(context, Context):
+                continue
+            site = key, context
+            if site not in self._consumer_sites:
+                output = self.computation.child_at(self.state.program, context.path).type
+                self._consumer_sites[site] = tuple((("evidence", key, name), name, inputs)
+                                                   for name, inputs in self._consumers.get(output, ()))
+            for consumer_key, name, inputs in self._consumer_sites[site]:
+                existing = self.agenda.entries.get(consumer_key)
+                if (existing is not None and existing.investigation.revision[0] == site_identity
+                        and existing.investigation.subject == context and not existing.resolved):
+                    # Active bank readers already see appends. Only exhausted work needs a new offer revision.
+                    yield consumer_key, existing.investigation
+                    continue
+                if inputs not in versions:
+                    counts = tuple((revisions.get((fit, kind), 0), len(self.state.frontier.buckets.get(kind, ())))
+                                   for kind in inputs)
+                    versions[inputs] = counts if all(published or retained for published, retained in counts) else None
+                counts = versions[inputs]
+                if counts is None:
+                    continue
+                revision = site_identity, context, counts
+                if existing is not None and existing.investigation.revision == revision:
+                    yield consumer_key, existing.investigation
+                else:
+                    yield consumer_key, replace(investigation, revision=revision, evidence_method=name,
+                                                expected=self._site_expectation(context))
+
+    def _site_expectation(self, context: Context) -> float | None:
+        """Report whether fitting evidence leaves the site open, satisfied, or unknown."""
+        if context in self._site_expectations:
+            return self._site_expectations[context]
+        if context.path:
+            parent = Context(context.revision, context.path[:-1])
+            if self._site_expectation(parent) == 0.:
+                self._site_expectations[context] = 0.
+                return 0.
+        fit = self.task.fit
+        try:
+            requirement = self.derive_requirement(context, fit.scope)
+        except (ValueError, FloatingPointError):
+            requirement = None
+        if isinstance(requirement, ContextualRequirement):
+            pullback = requirement.specialization
+            requirement = (pullback.requirement if pullback is not None
+                           and pullback.guarantee != "surrogate" else None)
+        satisfied = getattr(requirement, "satisfied", None)
+        expected = None
+        if satisfied is not None:
+            term = self.computation.child_at(self.state.program, context.path)
+            behavior = self._behaviors.get((self.computation.structural_key(term), requirement.scope, fit))
+            if behavior is not None:
+                result = satisfied(behavior)
+                if result is not None:
+                    expected = float(not result)
+        self._site_expectations[context] = expected
+        return expected
 
     def attach_root(self, discovery, *, contextual=False):
         """Attach independent root computations to the revision being verified now."""
+        records = chain(discovery.hypotheses, (change for change in discovery.modifications
+                                              if isinstance(change, ProgramModification)))
+        if all(record.context is None or record.context.revision == self.state.revision
+               or (not contextual and record.context.path) for record in records):
+            return discovery
         def current(context):
-            return Context(self.state.revision, context.path) if context is not None and (contextual or not context.path) else context
+            return (Context(self.state.revision, context.path) if context is not None
+                    and context.revision != self.state.revision and (contextual or not context.path) else context)
         return replace(discovery,
             hypotheses=tuple(replace(hypothesis, context=current(hypothesis.context))
                              for hypothesis in discovery.hypotheses),
@@ -122,37 +339,190 @@ class RCA:
         """Reattach surviving work before acquisition and again before commitment."""
         if isinstance(investigation.subject, Hypothesis):
             return self.attach_root(discovery, contextual=True)
+        if investigation.evidence_method is not None:
+            return self.attach_root(discovery, contextual=True)
         if (isinstance(investigation.subject, Context) and not investigation.subject.path
                 or investigation.purpose == "retrieve"):
             return self.attach_root(discovery)
         return discovery
 
+    def evidence_dependency(self, context):
+        if not context.path:
+            return None
+        if context not in self._site_evidence:
+            try:
+                key = self.derive_requirement(context, self.task.fit.scope).evidence_key()
+            except (ValueError, FloatingPointError):
+                key = None
+            self._site_evidence[context] = context if key is None else key
+        return self._site_evidence[context]
+
+    def verification_offers(self):
+        task = self.task
+        sources = task.fit, task.verification, id(task.objective), id(task.costs)
+        if sources != self._verification_sources:
+            self._verification_sources = sources
+            self._verification_groups.clear()
+            self._verification_turns.clear()
+            self._verification_promising.clear()
+        epoch = self.state.revision, sources
+        if epoch != self._verification_epoch:
+            self._verification_epoch = epoch
+            self._verification_seen.clear()
+            self._verification_assessed.clear()
+            self._verification_incumbents.clear()
+        if self._verification_groups:
+            expected = any(group[0].revision == self.state.revision for group in self._verification_promising)
+            yield "verify", Investigation("verify", Context(self.state.revision),
+                                          revision=(epoch, self._verification_generation), expected=float(expected))
+
+    def enqueue_verification(self, discovery, change, source):
+        context = change.context
+        if context.revision != self.state.revision or not self.budget.available():
+            return
+        identity = context.path, self.computation.structural_key(change.replacement)
+        if identity in self._verification_seen:
+            if self.telemetry is not None:
+                self.telemetry.verification_duplicate()
+            return
+        self._verification_seen.add(identity)
+        evidence = discovery.priority_evidence
+        started = process_time() if self.telemetry is not None else None
+        rank, requirement, scope = None, None, None
+        if self.applicable_priority(evidence, context):
+            requirement = evidence.requirement
+            scope = evidence.behavior.scope
+            rank = evidence.rank
+            method = getattr(requirement, "priority_rank", None)
+            if rank is None and callable(method):
+                try:
+                    rank = method(evidence.behavior)
+                except (ValueError, FloatingPointError):
+                    pass  # Insufficient fitting evidence leaves the proposal unranked.
+        # Requirements can contain arrays. The original discovery retains the object.
+        group = context, scope, id(requirement)
+        if rank is not None and group not in self._verification_incumbents:
+            incumbent = self.computation.child_at(self.state.program, context.path)
+            behavior = self._behaviors.get((self.computation.structural_key(incumbent), scope, self.task.fit))
+            prior = evidence.incumbent_rank
+            if prior is None and behavior is not None and callable(method):
+                try:
+                    prior = method(behavior)
+                except (ValueError, FloatingPointError):
+                    pass
+            self._verification_incumbents[group] = prior
+        prior = self._verification_incumbents.get(group)
+        promising = rank is not None and prior is not None and rank < prior
+        # Costs break fitting ties while all candidates remain available.
+        if rank is not None:
+            rank += (self.task.costs.description(change.replacement, self.computation),)
+        cpu = 0. if started is None else process_time() - started
+        candidate = VerificationCandidate(
+            Discovery(evidence=discovery.evidence, modifications=(change,),
+                      priority_evidence=evidence), rank, source, self.state.program, promising)
+        self._verification_groups.setdefault(group, []).append(candidate)
+        if promising:
+            self._verification_promising[group] = self._verification_promising.get(group, 0) + 1
+        self._verification_generation += 1
+        if self.telemetry is not None:
+            self.telemetry.verification_enqueued(rank is not None, False, cpu)
+
+    def applicable_priority(self, evidence, context):
+        if evidence is None or evidence.behavior is None:
+            return False
+        scope = evidence.behavior.scope
+        if scope != evidence.requirement.scope or scope.partition != self.task.fit.scope.partition:
+            return False
+        origin, observations = evidence.context_key
+        if observations is not self.task.fit:
+            return False
+        if context == origin:
+            return True
+        if context.path == origin.path and context.path:
+            key = getattr(evidence.requirement, "evidence_key", None)
+            return key is not None and key() == self.evidence_dependency(context)
+        # A predictive root target survives changes to the incumbent.
+        return (not context.path and not origin.path and
+                self._requirements.get(self.requirement_key(context, scope)) is evidence.requirement)
+
+    def verification_candidates(self):
+        while self._verification_groups and self.budget.available():
+            group = self.policies.verification_group(self._verification_groups,
+                self._verification_promising, self.state.revision, self.agenda.entries["verify"].services)
+            candidates = self._verification_groups.pop(group)
+            turn = self._verification_turns.get(group, 0)
+            origin = group[0]
+            context = Context(self.state.revision, origin.path)
+            comparable = origin == context or self.applicable_priority(candidates[0].discovery.priority_evidence, context)
+            candidate = candidates.pop(self.policies.select_verification(candidates, turn, comparable=comparable))
+            if candidate.promising:
+                remaining = self._verification_promising[group] - 1
+                if remaining:
+                    self._verification_promising[group] = remaining
+                else:
+                    del self._verification_promising[group]
+            self._verification_turns[group] = turn + 1
+            if candidates:
+                self._verification_groups[group] = candidates
+            discovery = candidate.discovery
+            change = discovery.modifications[0]
+            if origin != context:
+                if context.path:
+                    try:
+                        before = self.computation.child_at(candidate.incumbent, context.path)
+                        current = self.computation.child_at(self.state.program, context.path)
+                    except ValueError:
+                        self.verification_invalidated()
+                        continue
+                    if (not self.computation.structural_equal(before, current)
+                            and not self.applicable_priority(discovery.priority_evidence, context)):
+                        self.verification_invalidated()
+                        continue
+                discovery = replace(discovery, modifications=(replace(change, context=context),))
+                if self.telemetry is not None:
+                    self.telemetry.verification_rebased()
+            identity = context.path, self.computation.structural_key(change.replacement)
+            if identity in self._verification_assessed:
+                continue
+            self._verification_assessed.add(identity)
+            self._verification_source = candidate.source
+            yield discovery
+
+    def verification_invalidated(self):
+        if self.telemetry is not None:
+            self.telemetry.verification_invalidated()
+
     def step(self, item: Opportunity) -> None:
         """Investigate, verify applicable changes, and record one service."""
         assessments = []
+        origins = {}
         started_cpu = process_time()
-        events = 0
+        expenditure = 0
         self._service_remaining = self.policies.service_width
         self._acquisition_remaining = self.policies.service_width
         identity = self.work_identity(item)
-        if identity not in self._streams:
-            discoveries = (self.attach_investigation(result, item.investigation)
-                           for result in self.service_events(self.investigate(item.investigation)))
-            self._streams[identity] = (item.investigation.revision, iter(self.acquire(discoveries)))
-        revision, work = self._streams[identity]
+        verifying = item.investigation.purpose == "verify"
+        if verifying:
+            revision = item.investigation.revision
+            work = iter(self.acquire(self.verification_candidates()))
+        else:
+            stream = self._streams.get(item.key)
+            if stream is None or stream[0] != identity:
+                work = self.service_events(self.investigate(item.investigation))
+                stream = self._streams[item.key] = identity, item.investigation.revision, iter(work)
+            _, revision, work = stream
         status = "pending"
-        for _ in range(self.policies.service_width):
+        for _ in range(1 if verifying else self.policies.service_width):
             if not self.budget.available():
                 break
             discovery = next(work, None)
-            if not self.budget.available():
-                break
             if discovery is None:
                 status = "exhausted"
-                del self._streams[identity]
+                if not verifying:
+                    del self._streams[item.key]
                 break
             discovery = self.attach_investigation(discovery, item.investigation)
-            events += 1
+            expenditure += discovery.work
             self._service_remaining -= 1
             self.state.evidence.append(discovery)
             for evidence in discovery.evidence:
@@ -163,36 +533,45 @@ class RCA:
                     self.state.language.usage.setdefault(hypothesis.structure.definition, KnowledgeUse()).activations += 1
                 if not self.computation.unresolved(hypothesis.structure):
                     self.state.frontier.remember(hypothesis.structure)
-            verified = tuple(self.verify(discovery))
+            if not verifying and discovery.modifications and isinstance(discovery.modifications[0], ProgramModification):
+                self.state.frontier.remember(discovery.modifications[0].replacement)
+                self.enqueue_verification(discovery, discovery.modifications[0], item)
+                verified = ()
+            else:
+                verified = tuple(self.verify(discovery))
             self.state.evidence.extend(verified)
             assessments.extend(verified)
+            if verifying:
+                origins.update((assessment, self._verification_source) for assessment in verified)
             if not self.policies.continue_investigation(
                     item.investigation, self.state, self.task, tuple(assessments)):
                 break
-        gain = self.develop(tuple(assessments))
+        gain, committed = self.develop(tuple(assessments))
+        source = origins.get(committed)
         if gain is not None:
             for _, term in self.computation.occurrences(self.state.program):
                 if isinstance(term, Application):
                     self.state.language.usage.setdefault(term.definition, KnowledgeUse()).contributions.add(self.state.revision)
             sources = tuple(self.computation.structural_key(term)
                             for _, term in self.computation.occurrences(self.state.program))
-            self.state.contributions.append((item.key, self.state.revision, gain, sources))
-        self.agenda.finish(item, revision=revision, gain=gain, status=status,
-                           expenditure=max(1, events), cpu_seconds=process_time() - started_cpu)
+            self.state.contributions.append(((source or item).key, self.state.revision, gain, sources))
+        cpu_seconds = process_time() - started_cpu
+        self.agenda.finish(item, revision=revision, gain=gain, status=status, gain_source=source,
+                           expenditure=max(1, expenditure), cpu_seconds=cpu_seconds)
         self.budget.services += 1
+        if self.telemetry is not None:
+            self.telemetry.service(item, status, max(1, expenditure), cpu_seconds, self.state)
         self._acquisition_remaining = None
         self._service_remaining = None
 
     def service_events(self, discoveries):
         """A batched result cannot make whole-program verification unbounded."""
         for discovery in discoveries:
-            if not self.budget.available():
-                return
             if len(discovery.modifications) > 1:
-                for modification in discovery.modifications:
+                for index, modification in enumerate(discovery.modifications):
                     if not self.budget.available():
                         return
-                    yield replace(discovery, modifications=(modification,))
+                    yield replace(discovery, modifications=(modification,), work=discovery.work if index == 0 else 1)
             else:
                 yield discovery
             if discovery.status == "exhausted":
@@ -282,7 +661,7 @@ class RCA:
             target = context if term.type == requirement.output_type else None
             yield Hypothesis(term, target)
 
-    def request(self, requirement, hypothesis=None):
+    def request(self, requirement, hypothesis=None, *, bank=False):
         if not self.budget.available():
             return None
         if hypothesis is not None and hypothesis.structure.type != requirement.output_type:
@@ -291,22 +670,41 @@ class RCA:
         if specialization is not None and specialization.requirement.scope != requirement.scope:
             requirement = specialization.requirement
         investigation = Investigation("complete", hypothesis or requirement)
-        observations = self.computation.select_observations(self.task.fit, requirement.scope,
+        fit = self.task.fit
+        observations = self.computation.select_observations(fit, requirement.scope,
                                                             self.task.target_type)
+        evidence = self.applicable_evidence(investigation, requirement.scope, requirement=requirement,
+                                            publish_only=bank)
+        def available():
+            return self.task.fit is fit and self.budget.available()
+
+        def operands(kind, start, stop):
+            if self.task.fit is not fit:
+                return ()
+            identity = requirement.scope, fit, kind
+            cached = self._behaviors.by_type.get(identity, ())
+            if start >= len(cached):
+                self.applicable_evidence(investigation, requirement.scope, publish_only=True)
+                cached = self._behaviors.by_type.get(identity, ())
+            return cached[start:stop]
         return CapabilityRequest(requirement, observations,
                                  tuple(self.state.language.definitions()),
-                                 self.applicable_evidence(investigation, requirement.scope, requirement=requirement),
+                                 evidence,
                                  self.computation, getattr(self, "_service_remaining", None) or self.policies.service_width,
-                                 self.budget.available,
+                                 available,
                                  self.state.language.type_definition(self.task.input_type).row_count(
                                      observations.inputs), hypothesis, specialization,
-                                 lambda key, factory: self.index(requirement.scope, key, factory))
+                                 lambda key, factory: self.index(requirement.scope, key, factory, source=fit),
+                                 self.policies.capability_work,
+                                 latest_evidence=lambda: self._behaviors.records(requirement.scope, fit),
+                                 bank_operands=operands if bank else None)
 
-    def index(self, scope, key, factory):
+    def index(self, scope, key, factory, *, source=None):
         """Own disposable search evidence; its representation belongs to the capability."""
-        if scope.partition != self.task.fit.scope.partition:
+        source = self.task.fit if source is None else source
+        if scope.partition != source.scope.partition:
             raise ValueError("Matching indexes receive fitting observations only")
-        identity = scope, self.task.fit, key
+        identity = scope, source, key
         if identity not in self._indexes:
             self._indexes[identity] = factory()
         return self._indexes[identity]
@@ -428,6 +826,7 @@ class RCA:
             return
         evidence = (behavior,)
         permitted = True
+        comparison = None
         if reconstruct and compatible and hypothesis.context is not None:
             current = self.computation.child_at(self.state.program, hypothesis.context.path)
             observations = self.computation.select_observations(self.task.fit, requirement.scope, self.task.target_type)
@@ -445,10 +844,16 @@ class RCA:
             evidence += (comparison,)
             permitted = self.policies.warrants_reconstruction_verification(comparison)
         modifications = ()
+        priority = None
         if hypothesis.context is not None and permitted:
             modifications = (ProgramModification(hypothesis.context, structure, "compose"),)
+            if self.computation.structural_equal(behavior.structure, structure):
+                dependency = hypothesis.context, self.task.fit
+                priority = (RequirementEvidence(requirement, dependency, behavior)
+                            if comparison is None else replace(comparison, context_key=dependency))
         if self.budget.available():
-            yield Discovery(evidence=evidence, hypotheses=(hypothesis,), modifications=modifications)
+            yield Discovery(evidence=evidence, hypotheses=(hypothesis,), modifications=modifications,
+                            priority_evidence=priority)
 
     def capability_results(self, results, definition=None):
         iterator = iter(results)
@@ -458,16 +863,31 @@ class RCA:
             if definition is not None:
                 usage = self.state.language.usage.setdefault(definition, KnowledgeUse())
                 usage.cpu_seconds += process_time() - started
-            if discovery is None or not self.budget.available():
+            if discovery is None:
                 return
-            yield replace(discovery, status="pending")
             if discovery.status == "exhausted":
+                yield replace(discovery, status="pending")
                 return
+            yield discovery
 
     def completed(self, discovery, requirement, *, reconstruct=False, parent=None):
-        """Flatten capability batches; empty or nonprogressing work also consumes service."""
-        if not discovery.evidence and not discovery.modifications and not discovery.hypotheses:
-            yield Discovery()
+        """Keep batch expenditure with the first discovery, even at the deadline."""
+        results = self._complete_results(discovery, requirement, reconstruct=reconstruct, parent=parent)
+        first = next(results, None)
+        if first is not None:
+            yield replace(first, work=first.work + discovery.work - 1) if discovery.work > 1 else first
+            yield from results
+            return
+        hypotheses = []
+        for hypothesis in discovery.hypotheses:
+            try:
+                self.computation.validate(hypothesis.structure, allow_slots=True)
+            except ValueError:
+                continue
+            hypotheses.append(hypothesis)
+        yield Discovery(hypotheses=tuple(hypotheses), work=discovery.work)
+
+    def _complete_results(self, discovery, requirement, *, reconstruct, parent):
         for evidence in discovery.evidence:
             if not self.budget.available():
                 return
@@ -527,7 +947,10 @@ class RCA:
             return
         demand = dict(hypothesis.requirements).get(slot.index)
         def ingredients():
-            for term in tuple(self.state.frontier.buckets.get(slot.type, ())):
+            terms = self.state.frontier.buckets.get(slot.type, ())
+            while pending.cursor < len(terms) and self.budget.available():
+                term = terms[pending.cursor]
+                pending.cursor += 1
                 yield Discovery(hypotheses=(Hypothesis(term),))
             if demand is not None:
                 for definition in self.state.language.definitions(slot.type):
@@ -563,6 +986,15 @@ class RCA:
             raise ValueError("Unknown observation scope")
         key = self.computation.structural_key(structure), scope, observations
         if key not in self._behaviors:
+            cache = self._behaviors.execution.setdefault(observations, {})
+            cached_parts = self._behaviors.by_term.get((key[0], observations), {})
+            if not cached_parts:
+                behavior = self.computation.evaluate(structure, observations, scope, cache=cache)
+                self._behaviors[key] = behavior
+                if self.telemetry is not None:
+                    size = self.computation.language.type_definition(structure.type).row_count(behavior.values)
+                    self.telemetry.observed(scope, acquired=size)
+                return behavior
             kind = self.computation.language.type_definition(structure.type)
             size = self.computation.language.type_definition(self.task.input_type).row_count(observations.inputs)
             base_rows = observations.scope.rows or tuple(range(size))
@@ -573,9 +1005,7 @@ class RCA:
             remaining = set(wanted)
             if (kind.concatenate is not None and kind.select_rows is not None
                     and self.computation.row_local(structure)):
-                for (term_key, cached_scope, identity), cached in tuple(self._behaviors.items()):
-                    if term_key != key[0] or identity is not observations:
-                        continue
+                for cached_scope, cached in cached_parts.items():
                     rows = cached_scope.rows if cached_scope.rows is not None else base_rows
                     selected = [(i, row) for i, row in enumerate(rows) if row in remaining]
                     if selected:
@@ -585,17 +1015,22 @@ class RCA:
                     if not remaining:
                         break
             if not parts:
-                self._behaviors[key] = self.computation.evaluate(structure, observations, scope)
+                self._behaviors[key] = self.computation.evaluate(structure, observations, scope, cache=cache)
             else:
                 if remaining:
                     missing = tuple(row for row in wanted if row in remaining)
                     part = self.computation.evaluate(structure, observations,
-                                                    ObservationScope(scope.partition, missing))
+                                                    ObservationScope(scope.partition, missing), cache=cache)
                     parts.append(part.values)
                     gathered.extend(missing)
                 positions = {row: i for i, row in enumerate(gathered)}
                 values = kind.select_rows(kind.concatenate(parts), [positions[row] for row in wanted])
                 self._behaviors[key] = Behavior(structure, scope, values)
+            if self.telemetry is not None:
+                self.telemetry.observed(scope, acquired=len(remaining), reused=len(wanted) - len(remaining))
+        elif self.telemetry is not None:
+            size = self.computation.language.type_definition(structure.type).row_count(self._behaviors[key].values)
+            self.telemetry.observed(scope, reused=size, cache_hit=True)
         return self._behaviors[key]
 
     def investigate(self, investigation: Investigation) -> Iterable[Discovery]:
@@ -610,7 +1045,21 @@ class RCA:
                 request = self.request(requirement)
                 if request is not None:
                     for discovery in self.capability_results(definition.prepare(request), definition.name):
-                        yield from self.completed(discovery, requirement)
+                        if (discovery.evidence and not discovery.hypotheses and not discovery.modifications
+                                and all(isinstance(item, Behavior) for item in discovery.evidence)):
+                            # Prepared kernels return already evaluated fitting computations.
+                            for item in discovery.evidence:
+                                if item.scope != requirement.scope:
+                                    raise ValueError("Prepared behavior must align with the fitting scope")
+                                kind = self.state.language.type_definition(self.computation.validate(item.structure))
+                                if kind.row_count(item.values) != request.size:
+                                    raise ValueError("Prepared behavior must align with the fitting rows")
+                                key = self.computation.structural_key(item.structure), item.scope, self.task.fit
+                                if key not in self._behaviors:
+                                    self._behaviors[key] = item
+                            yield discovery
+                        else:
+                            yield from self.completed(discovery, requirement)
             else:
                 while self.budget.available():
                     term = self.state.frontier.next(self.budget.available, definitions=(definition,))
@@ -642,6 +1091,14 @@ class RCA:
                 return  # Reconstruction needs a declared local discrepancy ordering.
         else:
             requirement = self.derive_requirement(context, scope)
+        if investigation.evidence_method is not None:
+            definition = self.state.language.definition(investigation.evidence_method)
+            request = self.request(requirement, Hypothesis(
+                self.computation.child_at(self.state.program, context.path), context), bank=True)
+            if request is not None:
+                for discovery in self.capability_results(definition.on_evidence(request), definition.name):
+                    yield from self.completed(discovery, requirement)
+            return
         if investigation.purpose == "explore":
             pending = deque([None])  # None is the next typed construction; other entries are live completions.
             constructing = True
@@ -678,7 +1135,8 @@ class RCA:
                     for discovery in self.capability_results(method(request), definition.name):
                         yield from self.completed(discovery, requirement, reconstruct=reconstruct)
             methods = [iter(proposals(definition, method)) for definition in self.state.language.definitions(requirement.output_type)
-                       for method in (definition.propose, definition.join) if method is not None]
+                       for method in (definition.propose, definition.join)
+                       if method is not None and (reconstruct or definition.on_evidence is None)]
             if reconstruct:
                 methods.insert(0, iter(replacements()))
             pending = deque(methods)
@@ -707,7 +1165,8 @@ class RCA:
         for group in supports:
             if not self.budget.available():
                 return
-            if len({witness.structure.type for witness in group}) != 1:
+            # Different root operations anti-unify to a slot, never a definition.
+            if len({(witness.structure.type, witness.structure.definition) for witness in group}) != 1:
                 continue
             schema, support = self.computation.generalize(tuple(witness.structure for witness in group))
             key = self.computation.structural_key(schema)
@@ -748,6 +1207,8 @@ class RCA:
                 if (len(mapping) != len(witness.bindings)
                         or set(mapping) != set(range(len(modification.definition.inputs)))
                         or not computation.structural_equal(computation.instantiate(instance), witness.structure)):
+                    if self.telemetry is not None:
+                        self.telemetry.abstraction_invalid()
                     return None
                 key = computation.structural_key(witness.structure)
                 if key not in seen:
@@ -760,7 +1221,11 @@ class RCA:
             utility -= (charge(modification.definition, computation) if charge is not None else
                         self.task.costs.description(modification.definition.schema, computation))
         except (ValueError, KeyError):
+            if self.telemetry is not None:
+                self.telemetry.abstraction_invalid()
             return None
+        if not modification.witnesses and self.telemetry is not None:
+            self.telemetry.abstraction_invalid()
         if not modification.witnesses or not self.budget.available():
             return None
         return Assessment(modification=modification, evidence=modification.witnesses,
@@ -769,7 +1234,7 @@ class RCA:
     def acquire(self, discoveries):
         """Stage comparative evidence only under an objective's rejection contract.
 
-        Every block yields a service event. Partial evidence can reject, never
+        One candidate uses one service. Partial evidence can reject, never
         authorize commitment; survivors still use the ordinary full verification.
         """
         width = self.policies.observation_rows
@@ -799,27 +1264,35 @@ class RCA:
                     self.task.costs.description(root, self.computation),
                     self.task.costs.execution(root, observations, self.computation))
                 parts, rejected = [], False
+                blocks = 0
                 for start in range(0, size, width):
                     if not self.budget.available():
                         return
                     scope = ObservationScope(observations.scope.partition, rows[start:start + width])
+                    blocks += 1
                     try:
                         behavior = self.observe(root, scope)
                     except (ValueError, FloatingPointError):
                         rejected = True
+                        if self.telemetry is not None:
+                            self.telemetry.stage_rejected(invalid=True)
+                        yield Discovery(work=blocks)
                         break
                     selected = self.computation.select_observations(observations, scope, self.task.target_type)
                     comparison.add(tuple(range(start, min(start + width, size))),
                                    self.task.objective.loss(behavior.values, selected.targets))
                     parts.append(behavior.values)
-                    yield Discovery(evidence=(behavior,))
-                    if comparison.reject():
-                        rejected = True
+                    rejected = comparison.reject()
+                    if rejected:
+                        if self.telemetry is not None:
+                            self.telemetry.stage_rejected()
+                    if rejected:
+                        yield Discovery(evidence=(behavior,), work=blocks)
                         break
                 if not rejected and self.budget.available():
                     key = self.computation.structural_key(root), observations.scope, observations
                     self._behaviors[key] = Behavior(root, observations.scope, kind.concatenate(parts))
-                    yield replace(discovery, modifications=(modification,))
+                    yield replace(discovery, hypotheses=(), modifications=(modification,), work=blocks)
             if not discovery.modifications:
                 yield discovery
 
@@ -857,15 +1330,21 @@ class RCA:
         return task.objective.rank(loss, description, execution)
 
     def applicable_evidence(self, investigation: Investigation,
-                            scope: ObservationScope, *, requirement=None) -> tuple[Discovery | Assessment, ...]:
+                            scope: ObservationScope, *, requirement=None,
+                            publish_only=False) -> tuple[Discovery | Assessment, ...]:
         """Reuse current fitting evidence; bound additional acquisition per service."""
         if scope.partition != self.task.fit.scope.partition:
             raise ValueError("Capabilities receive fitting evidence only")
         allowance = getattr(self, "_acquisition_remaining", None)
         remaining = self.policies.service_width if allowance is None else allowance
-        for term in tuple(self.state.frontier.terms.values()):
+        identity = scope, self.task.fit
+        cursor = self._behaviors.acquisition.get(identity, 0)
+        terms = self.state.frontier.ordered
+        while cursor < len(terms):
             if not self.budget.available() or remaining == 0:
                 break
+            term = terms[cursor]
+            cursor += 1
             key = self.computation.structural_key(term), scope, self.task.fit
             if key not in self._behaviors and key not in self._unavailable_behaviors:
                 try:
@@ -873,10 +1352,12 @@ class RCA:
                 except (ValueError, FloatingPointError):
                     self._unavailable_behaviors.add(key)
                 remaining -= 1
+        self._behaviors.acquisition[identity] = cursor
         if allowance is not None:
             self._acquisition_remaining = remaining
-        records = [Discovery(evidence=(behavior,)) for (_, observed, identity), behavior in self._behaviors.items()
-                   if observed == scope and identity is self.task.fit]
+        if publish_only:
+            return ()
+        records = self._behaviors.records(scope, self.task.fit)
         subject = investigation.subject
         context = subject.context if isinstance(subject, Hypothesis) else subject
         if isinstance(context, Context) and context.revision == self.state.revision:
@@ -887,21 +1368,23 @@ class RCA:
                 # The active target may be reconstruction, not the cached predictive target.
                 dependency = key if requirement is self._requirements.get(key) else (key,
                     self.computation.structural_key(self.computation.child_at(self.state.program, context.path)))
-                records.append(Discovery(evidence=(RequirementEvidence(requirement, dependency),)))
-        return tuple(records)
+                records += (Discovery(evidence=(RequirementEvidence(requirement, dependency),)),)
+        return records
 
-    def develop(self, verified: tuple[Assessment, ...]) -> float | None:
+    def develop(self, verified: tuple[Assessment, ...]) -> tuple[float | None, Assessment | None]:
         """Choose a verified change and report the service outcome."""
         for assessment in verified:
             if isinstance(assessment.modification, LanguageModification):
                 if self.policies.admit_definition(self.state, assessment):
                     self.admit(assessment)
+                elif self.telemetry is not None:
+                    self.telemetry.abstraction_declined(assessment)
         candidate = self.policies.select_program_change(self.state, verified)
         if candidate is None or not self._improves(candidate):
-            return None
+            return None, None
         gain = self.task.objective.gain(candidate.incumbent_rank, candidate.rank)
         self.commit(candidate)
-        return gain
+        return gain, candidate
 
     def _improves(self, candidate: Assessment) -> bool:
         """Compare objective ranks for the same revision and scope."""
@@ -922,6 +1405,9 @@ class RCA:
         self.state.feasible = candidate.feasible
         self.state.established = candidate.established
         self.state.revision += 1
+        self._site_evidence.clear()
+        if self.telemetry is not None:
+            self.telemetry.committed(self.state, self.task)
         for _, term in self.computation.occurrences(self.state.program):
             self.state.frontier.remember(term)
 
@@ -930,4 +1416,6 @@ class RCA:
         if not self.policies.admit_definition(self.state, candidate):
             raise ValueError("Admission requires valid witnesses and positive declared utility")
         self.state.language.retain(candidate.modification.definition)
+        if self.telemetry is not None:
+            self.telemetry.admitted()
         self.state.language.set_retained(self.policies.retained_definitions(self.state))

@@ -20,6 +20,95 @@ class RootMethods(LearningPolicies):
 
 
 class PairCompletionTests(TestCase):
+    def test_xor_join_probes_early_and_consumes_late_evidence_without_reindexing(self):
+        from itertools import product
+        from v9_py.src.objectives.exact_boolean import ExactBooleanRequirement
+        from v9_py.src.plugins import CapabilityRequest
+        from v9_py.src.primitives.boolean import BOOLEAN, _packed, xor_pairs
+        from v9_py.src.representation import Behavior, Discovery, Observations, ObservationScope
+        engine = RCA(task_for(lambda x: x[:, 0], 0))
+        engine.run()
+        scope = engine.task.fit.scope
+        values = np.random.default_rng(12).integers(0, 2, (10, 79)).astype(bool)
+        values[4] = values[0]  # An observational alias with different syntax.
+        terms = [Application(f'bit{i}', (), BOOLEAN) for i in range(len(values))]
+        target = np.logical_xor.reduce(values[:4], axis=0)
+        records = [Discovery(evidence=(Behavior(term, scope, value),))
+                   for term, value in zip(terms, values)]
+        published = records[:3]
+        request = CapabilityRequest(ExactBooleanRequirement(scope, target), Observations(scope, None, target),
+            (), tuple(published), engine.computation, 1, lambda: True, len(target),
+            index=lambda key, factory: engine.index(scope, key, factory), work_limit=2,
+            latest_evidence=lambda: tuple(published))
+        iterator = xor_pairs(request)
+        first = next(iterator)
+        published.extend(records[3:])
+        bank = request.index(('raw', BOOLEAN, _packed), lambda: None)
+        work = first.work
+        found = []
+        combined = 0
+        for event in iterator:
+            work += event.work
+            if event.hypotheses:
+                combined += event.work > 1
+                if not found:
+                    self.assertLess(len(bank.pairs['xor'][1]), len(terms)**2)
+                root = event.hypotheses[0].structure
+                found.append(tuple(terms.index(term) for pair in root.arguments for term in pair.arguments))
+        expected = {indices for indices in product(range(len(terms)), repeat=4)
+                    if np.array_equal(np.logical_xor.reduce(values[list(indices)], axis=0), target)}
+        self.assertEqual(set(found), expected)
+        self.assertEqual(len(found), len(expected))
+        self.assertEqual(work, len(terms) + 2 * len(terms)**2 + len(expected) - combined)
+
+    def test_preparation_publishes_pairs_for_both_types(self):
+        from v9_py.src.primitives.boolean import BOOLEAN
+        engine = RCA(task_for(lambda x: x[:, 0] + 100, 0, width=3))
+        engine.run()
+        engine.budget.limits = Budget(work=100)
+        engine.state.rank = engine._rank(engine.observe(engine.state.program, engine.task.verification.scope))
+        offer = next(item for key, item in engine.policies.investigations(engine.state, engine.task)
+                     if key == ('prepare', 'seq3.read'))
+        records = list(engine.investigate(offer))
+        for name, kind, op in (('int.lt', BOOLEAN, np.less), ('int.add', INTEGER, np.add),
+                               ('int.minimum', INTEGER, np.minimum)):
+            pairs = [b for record in records for b in record.evidence
+                     if isinstance(b.structure, Application) and b.structure.definition == name]
+            self.assertEqual(len(pairs), 9)
+            for behavior in pairs:
+                i, j = (arg.arguments[1].value for arg in behavior.structure.arguments)
+                x = engine.task.fit.inputs
+                np.testing.assert_array_equal(behavior.values, op(x[:, i], x[:, j]))
+                self.assertEqual(behavior.structure.type, kind)
+                self.assertIs(engine.observe(behavior.structure, behavior.scope), behavior)
+
+    def test_conditional_matches_routes_and_whole_program_verification_checks_new_rows(self):
+        from v9_py.src.primitives.boolean import BOOLEAN
+        from v9_py.src.primitives.integer import select_matches
+        task = task_for(lambda x: np.maximum(x[:, 0], x[:, 1]), 0)
+        for mismatch in (False, True):
+            current = replace(task, verification=replace(task.verification,
+                targets=np.zeros_like(task.verification.targets) if mismatch else task.verification.targets))
+            engine = RCA(current)
+            engine.run()
+            engine.budget.limits = Budget(work=100)
+            engine.state.rank = engine._rank(engine.observe(engine.state.program, current.verification.scope))
+            context = Context(0)
+            local = engine.derive_requirement(context, current.fit.scope)
+            source = Input(current.input_type)
+            left, right = (Application('seq2.read', (source, Value(INTEGER, i)), INTEGER) for i in (0, 1))
+            gate = Application('int.lt', (left, right), BOOLEAN)
+            for operand in (left, right, gate):
+                engine.observe(operand, current.fit.scope)
+            request = engine.request(local, Hypothesis(engine.state.program, context))
+            matches = [event for event in select_matches(request) if event.hypotheses
+                       and event.hypotheses[0].structure.arguments == (gate, right, left)]
+            self.assertEqual(len(matches), 1)
+            discovery, = engine.completed(matches[0], local)
+            assessment, = engine.verify(discovery)
+            self.assertEqual(current.objective.satisfied(assessment.rank), not mismatch)
+            self.assertEqual(engine._improves(assessment), not mismatch)
+
     def test_pair_discovery_and_analytical_fitting_cooperate(self):
         x=Input(REAL)
         square=Application('mul',(x,x),REAL)

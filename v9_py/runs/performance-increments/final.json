@@ -1,0 +1,587 @@
+[
+  {
+    "case": "source_0",
+    "mode": "timed",
+    "trial": 0,
+    "cpu": 0.149613756,
+    "wall": 0.14989461802178994,
+    "exact": true,
+    "scores": {
+      "fit": {
+        "exact": true,
+        "errors": 0,
+        "values": 80,
+        "loss": 0.0
+      },
+      "score": {
+        "exact": true,
+        "errors": 0,
+        "values": 96,
+        "loss": 0.0
+      },
+      "validation": {
+        "exact": true,
+        "errors": 0,
+        "values": 112,
+        "loss": 0.0
+      },
+      "heldout": {
+        "exact": true,
+        "errors": 0,
+        "values": 512,
+        "loss": 0.0
+      }
+    },
+    "services": 394,
+    "revisions": 2,
+    "evidence": 600,
+    "frontier": 223,
+    "fingerprint": "400b2e457ed5fe90aa1f0077136d506bad60aeccca40a62e1640cf8af150977f"
+  },
+  {
+    "case": "source_0",
+    "mode": "timed",
+    "trial": 1,
+    "cpu": 0.16769413,
+    "wall": 0.16901508800219744,
+    "exact": true,
+    "scores": {
+      "fit": {
+        "exact": true,
+        "errors": 0,
+        "values": 80,
+        "loss": 0.0
+      },
+      "score": {
+        "exact": true,
+        "errors": 0,
+        "values": 96,
+        "loss": 0.0
+      },
+      "validation": {
+        "exact": true,
+        "errors": 0,
+        "values": 112,
+        "loss": 0.0
+      },
+      "heldout": {
+        "exact": true,
+        "errors": 0,
+        "values": 512,
+        "loss": 0.0
+      }
+    },
+    "services": 394,
+    "revisions": 2,
+    "evidence": 600,
+    "frontier": 223,
+    "fingerprint": "400b2e457ed5fe90aa1f0077136d506bad60aeccca40a62e1640cf8af150977f"
+  },
+  {
+    "case": "source_0",
+    "mode": "timed",
+    "trial": 2,
+    "cpu": 0.15766009200000008,
+    "wall": 0.15851059701526538,
+    "exact": true,
+    "scores": {
+      "fit": {
+        "exact": true,
+        "errors": 0,
+        "values": 80,
+        "loss": 0.0
+      },
+      "score": {
+        "exact": true,
+        "errors": 0,
+        "values": 96,
+        "loss": 0.0
+      },
+      "validation": {
+        "exact": true,
+        "errors": 0,
+        "values": 112,
+        "loss": 0.0
+      },
+      "heldout": {
+        "exact": true,
+        "errors": 0,
+        "values": 512,
+        "loss": 0.0
+      }
+    },
+    "services": 394,
+    "revisions": 2,
+    "evidence": 600,
+    "frontier": 223,
+    "fingerprint": "400b2e457ed5fe90aa1f0077136d506bad60aeccca40a62e1640cf8af150977f"
+  },
+  {
+    "case": "sequence",
+    "mode": "timed",
+    "trial": 0,
+    "cpu": 0.174824855,
+    "wall": 0.17486230697249994,
+    "exact": true,
+    "scores": {
+      "fit": {
+        "exact": true,
+        "errors": 0,
+        "values": 1280,
+        "loss": 0.0
+      },
+      "score": {
+        "exact": true,
+        "errors": 0,
+        "values": 1536,
+        "loss": 0.0
+      },
+      "validation": {
+        "exact": true,
+        "errors": 0,
+        "values": 1792,
+        "loss": 0.0
+      },
+      "heldout": {
+        "exact": true,
+        "errors": 0,
+        "values": 8192,
+        "loss": 0.0
+      }
+    },
+    "services": 498,
+    "revisions": 4,
+    "evidence": 653,
+    "frontier": 316,
+    "fingerprint": "fd3b69f4a09bde72a773d1bf6cf4e0e0cec0954a7b57a183a583fdb133603019"
+  },
+  {
+    "case": "sequence",
+    "mode": "timed",
+    "trial": 1,
+    "cpu": 0.1861854599999999,
+    "wall": 0.18621645699022338,
+    "exact": true,
+    "scores": {
+      "fit": {
+        "exact": true,
+        "errors": 0,
+        "values": 1280,
+        "loss": 0.0
+      },
+      "score": {
+        "exact": true,
+        "errors": 0,
+        "values": 1536,
+        "loss": 0.0
+      },
+      "validation": {
+        "exact": true,
+        "errors": 0,
+        "values": 1792,
+        "loss": 0.0
+      },
+      "heldout": {
+        "exact": true,
+        "errors": 0,
+        "values": 8192,
+        "loss": 0.0
+      }
+    },
+    "services": 498,
+    "revisions": 4,
+    "evidence": 653,
+    "frontier": 316,
+    "fingerprint": "fd3b69f4a09bde72a773d1bf6cf4e0e0cec0954a7b57a183a583fdb133603019"
+  },
+  {
+    "case": "sequence",
+    "mode": "timed",
+    "trial": 2,
+    "cpu": 0.162458561,
+    "wall": 0.16245824802899733,
+    "exact": true,
+    "scores": {
+      "fit": {
+        "exact": true,
+        "errors": 0,
+        "values": 1280,
+        "loss": 0.0
+      },
+      "score": {
+        "exact": true,
+        "errors": 0,
+        "values": 1536,
+        "loss": 0.0
+      },
+      "validation": {
+        "exact": true,
+        "errors": 0,
+        "values": 1792,
+        "loss": 0.0
+      },
+      "heldout": {
+        "exact": true,
+        "errors": 0,
+        "values": 8192,
+        "loss": 0.0
+      }
+    },
+    "services": 498,
+    "revisions": 4,
+    "evidence": 653,
+    "frontier": 316,
+    "fingerprint": "fd3b69f4a09bde72a773d1bf6cf4e0e0cec0954a7b57a183a583fdb133603019"
+  },
+  {
+    "case": "narrow_xor2",
+    "mode": "timed",
+    "trial": 0,
+    "cpu": 0.5206505830000001,
+    "wall": 0.5209720819839276,
+    "exact": false,
+    "scores": {
+      "fit": {
+        "exact": false,
+        "errors": 34,
+        "values": 80,
+        "loss": 0.425
+      },
+      "score": {
+        "exact": false,
+        "errors": 48,
+        "values": 96,
+        "loss": 0.5
+      },
+      "validation": {
+        "exact": false,
+        "errors": 55,
+        "values": 112,
+        "loss": 0.49107142857142855
+      },
+      "heldout": {
+        "exact": false,
+        "errors": 245,
+        "values": 512,
+        "loss": 0.478515625
+      }
+    },
+    "services": 1054,
+    "revisions": 1,
+    "evidence": 1442,
+    "frontier": 762,
+    "fingerprint": "aedc57c83d026c9ac8a8d2241be08e318b5905db414bbd75fcc03d18eabea780"
+  },
+  {
+    "case": "narrow_xor2",
+    "mode": "timed",
+    "trial": 1,
+    "cpu": 0.520578523,
+    "wall": 0.5206522519583814,
+    "exact": false,
+    "scores": {
+      "fit": {
+        "exact": false,
+        "errors": 34,
+        "values": 80,
+        "loss": 0.425
+      },
+      "score": {
+        "exact": false,
+        "errors": 48,
+        "values": 96,
+        "loss": 0.5
+      },
+      "validation": {
+        "exact": false,
+        "errors": 55,
+        "values": 112,
+        "loss": 0.49107142857142855
+      },
+      "heldout": {
+        "exact": false,
+        "errors": 245,
+        "values": 512,
+        "loss": 0.478515625
+      }
+    },
+    "services": 1054,
+    "revisions": 1,
+    "evidence": 1442,
+    "frontier": 762,
+    "fingerprint": "aedc57c83d026c9ac8a8d2241be08e318b5905db414bbd75fcc03d18eabea780"
+  },
+  {
+    "case": "narrow_xor2",
+    "mode": "timed",
+    "trial": 2,
+    "cpu": 0.5207006920000001,
+    "wall": 0.5211078029824421,
+    "exact": false,
+    "scores": {
+      "fit": {
+        "exact": false,
+        "errors": 34,
+        "values": 80,
+        "loss": 0.425
+      },
+      "score": {
+        "exact": false,
+        "errors": 48,
+        "values": 96,
+        "loss": 0.5
+      },
+      "validation": {
+        "exact": false,
+        "errors": 55,
+        "values": 112,
+        "loss": 0.49107142857142855
+      },
+      "heldout": {
+        "exact": false,
+        "errors": 245,
+        "values": 512,
+        "loss": 0.478515625
+      }
+    },
+    "services": 1020,
+    "revisions": 1,
+    "evidence": 1393,
+    "frontier": 737,
+    "fingerprint": "9f328e47958de6181d573001c52005af61027a0d1b56b31912e9a35cbe77f19e"
+  },
+  {
+    "case": "parity3",
+    "mode": "timed",
+    "trial": 0,
+    "cpu": 0.5200669480000002,
+    "wall": 0.5221559120109305,
+    "exact": false,
+    "scores": {
+      "fit": {
+        "exact": false,
+        "errors": 38,
+        "values": 80,
+        "loss": 0.475
+      },
+      "score": {
+        "exact": false,
+        "errors": 39,
+        "values": 96,
+        "loss": 0.40625
+      },
+      "validation": {
+        "exact": false,
+        "errors": 53,
+        "values": 112,
+        "loss": 0.4732142857142857
+      },
+      "heldout": {
+        "exact": false,
+        "errors": 266,
+        "values": 512,
+        "loss": 0.51953125
+      }
+    },
+    "services": 983,
+    "revisions": 3,
+    "evidence": 1271,
+    "frontier": 688,
+    "fingerprint": "05cad796cc28c7bc91dc57a559283c06dd7d7477b4eaf4b4ae23f49f19c62cd4"
+  },
+  {
+    "case": "parity3",
+    "mode": "timed",
+    "trial": 1,
+    "cpu": 0.5211154629999997,
+    "wall": 0.5212089919950813,
+    "exact": false,
+    "scores": {
+      "fit": {
+        "exact": false,
+        "errors": 35,
+        "values": 80,
+        "loss": 0.4375
+      },
+      "score": {
+        "exact": false,
+        "errors": 38,
+        "values": 96,
+        "loss": 0.3958333333333333
+      },
+      "validation": {
+        "exact": false,
+        "errors": 56,
+        "values": 112,
+        "loss": 0.5
+      },
+      "heldout": {
+        "exact": false,
+        "errors": 249,
+        "values": 512,
+        "loss": 0.486328125
+      }
+    },
+    "services": 964,
+    "revisions": 2,
+    "evidence": 1245,
+    "frontier": 672,
+    "fingerprint": "4472e8bd5e0f047e0ef6140328f7ada5d3de6036f8d619fa4bdfc181521b990c"
+  },
+  {
+    "case": "parity3",
+    "mode": "timed",
+    "trial": 2,
+    "cpu": 0.5218234780000004,
+    "wall": 0.5281427020090632,
+    "exact": false,
+    "scores": {
+      "fit": {
+        "exact": false,
+        "errors": 38,
+        "values": 80,
+        "loss": 0.475
+      },
+      "score": {
+        "exact": false,
+        "errors": 39,
+        "values": 96,
+        "loss": 0.40625
+      },
+      "validation": {
+        "exact": false,
+        "errors": 53,
+        "values": 112,
+        "loss": 0.4732142857142857
+      },
+      "heldout": {
+        "exact": false,
+        "errors": 266,
+        "values": 512,
+        "loss": 0.51953125
+      }
+    },
+    "services": 995,
+    "revisions": 3,
+    "evidence": 1285,
+    "frontier": 695,
+    "fingerprint": "25988b8d821c88c0156dc5ebfa743ed434e3e32e3155a597f2e354ce97d04070"
+  },
+  {
+    "case": "nested_arithmetic",
+    "mode": "timed",
+    "trial": 0,
+    "cpu": 0.520008217,
+    "wall": 0.5266524120233953,
+    "exact": false,
+    "scores": {
+      "fit": {
+        "exact": false,
+        "errors": 77,
+        "values": 80,
+        "loss": 6.6875
+      },
+      "score": {
+        "exact": false,
+        "errors": 91,
+        "values": 96,
+        "loss": 6.46875
+      },
+      "validation": {
+        "exact": false,
+        "errors": 111,
+        "values": 112,
+        "loss": 6.392857142857143
+      },
+      "heldout": {
+        "exact": false,
+        "errors": 505,
+        "values": 512,
+        "loss": 24.58203125
+      }
+    },
+    "services": 919,
+    "revisions": 3,
+    "evidence": 1539,
+    "frontier": 651,
+    "fingerprint": "6d6fa9aa5aeeb03be074d04dabed7025383e407b1228e97dbd35e502cc49de84"
+  },
+  {
+    "case": "nested_arithmetic",
+    "mode": "timed",
+    "trial": 1,
+    "cpu": 0.5213092540000002,
+    "wall": 0.5250220919842832,
+    "exact": false,
+    "scores": {
+      "fit": {
+        "exact": false,
+        "errors": 77,
+        "values": 80,
+        "loss": 6.6875
+      },
+      "score": {
+        "exact": false,
+        "errors": 91,
+        "values": 96,
+        "loss": 6.46875
+      },
+      "validation": {
+        "exact": false,
+        "errors": 111,
+        "values": 112,
+        "loss": 6.392857142857143
+      },
+      "heldout": {
+        "exact": false,
+        "errors": 505,
+        "values": 512,
+        "loss": 24.58203125
+      }
+    },
+    "services": 874,
+    "revisions": 3,
+    "evidence": 1457,
+    "frontier": 615,
+    "fingerprint": "c5fef5f32a49b290c51991ff9ae62b9f04567ccc40de79650d0976b80391d276"
+  },
+  {
+    "case": "nested_arithmetic",
+    "mode": "timed",
+    "trial": 2,
+    "cpu": 0.520262818,
+    "wall": 0.5253011919558048,
+    "exact": false,
+    "scores": {
+      "fit": {
+        "exact": false,
+        "errors": 77,
+        "values": 80,
+        "loss": 6.6875
+      },
+      "score": {
+        "exact": false,
+        "errors": 91,
+        "values": 96,
+        "loss": 6.46875
+      },
+      "validation": {
+        "exact": false,
+        "errors": 111,
+        "values": 112,
+        "loss": 6.392857142857143
+      },
+      "heldout": {
+        "exact": false,
+        "errors": 505,
+        "values": 512,
+        "loss": 24.58203125
+      }
+    },
+    "services": 952,
+    "revisions": 3,
+    "evidence": 1597,
+    "frontier": 676,
+    "fingerprint": "34a7cc4791ddf4c0a7b00bbdab79d6b8b7d3080247b788f321efde3c1aeab207"
+  }
+]

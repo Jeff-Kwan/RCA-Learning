@@ -30,6 +30,7 @@ class Frontier:
     def __init__(self, computation):
         self.computation = computation
         self.terms = {}
+        self.ordered = []  # Stable ordinal access for incremental evidence acquisition.
         self.buckets = {}
         self.recipes = {}
         self.cursor = 0
@@ -41,6 +42,7 @@ class Frontier:
         if key in self.terms:
             return False
         self.terms[key] = term
+        self.ordered.append(term)
         self.buckets.setdefault(term.type, []).append(term)
         self.revision += 1
         return True

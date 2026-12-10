@@ -9,12 +9,14 @@ from time import perf_counter, process_time
 import numpy as np
 
 from ..src.objectives.exact_match import ExactMatch, boolean_loss, integer_loss, product_loss
+from ..src.policies import LearningPolicies
 from ..src.primitives.boolean import BOOLEAN, boolean
 from ..src.primitives.integer import INTEGER, integer, integer_type
 from ..src.primitives.product import product
 from ..src.primitives.sequence import sequence
 from ..src.representation import Application, Input, Observations, ObservationScope, Slot, Value
 from ..src.scheduler import Budget
+from ..src.telemetry import Telemetry
 from ..src.workflow import RCA, Task
 from ..task.costs import StructuralCosts
 from . import protocol
@@ -77,12 +79,14 @@ def metrics(predictions, targets):
 
 def train_batch(batch, seconds, inherited=None):
     task = declare_task(batch, seconds, inherited)
-    engine = RCA(task)
+    telemetry = Telemetry()
+    engine = RCA(task, policies=LearningPolicies(observation_rows=64), telemetry=telemetry)
     cpu, wall = process_time(), perf_counter()
     state = engine.run()
     timing = {"cpu_seconds": process_time() - cpu, "wall_seconds": perf_counter() - wall}
     stop = ("satisfied" if state.rank is not None and task.objective.satisfied(state.rank) else
             "budget" if not engine.budget.available() else "exhausted")
+    report = telemetry.report()
     predictions = []
     for part, split in enumerate(SPLITS):
         observations = Observations(ObservationScope(split), batch[0][1][part], batch[0][2][part])
@@ -104,7 +108,7 @@ def train_batch(batch, seconds, inherited=None):
             "program": encode(state.program), "definitions": definitions,
             "units": task.costs.description(state.program, engine.computation),
             "services": engine.budget.services, "revisions": state.revision,
-            "stop": stop})
+            "stop": stop, "telemetry": report})
     return records, state.language
 
 
