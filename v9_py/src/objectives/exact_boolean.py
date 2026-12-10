@@ -1,0 +1,46 @@
+"""Boolean mismatch loss and whole-program ranking."""
+
+from dataclasses import dataclass
+
+import numpy as np
+
+from ..primitives.boolean import BOOLEAN, row_count
+from ..representation import ObservationScope, Observations, Rank, TypeRef
+
+
+def _mismatches(outputs: np.ndarray, targets: np.ndarray) -> np.ndarray:
+    if row_count(outputs) != row_count(targets):
+        raise ValueError("Boolean outputs and targets must align")
+    return np.not_equal(outputs, targets)
+
+
+@dataclass(frozen=True, slots=True)
+class ExactBooleanRequirement:
+    scope: ObservationScope
+    target: np.ndarray
+    output_type: TypeRef = BOOLEAN
+
+    def loss(self, outputs: np.ndarray) -> np.ndarray:
+        return _mismatches(outputs, self.target)
+
+
+class ExactBoolean:
+    def requirement(self, observations: Observations, output_type: TypeRef) -> ExactBooleanRequirement:
+        if output_type != BOOLEAN:
+            raise ValueError("The exact Boolean objective requires Boolean outputs")
+        return ExactBooleanRequirement(observations.scope, observations.targets)
+
+    def loss(self, outputs: np.ndarray, targets: np.ndarray) -> np.ndarray:
+        return _mismatches(outputs, targets)
+
+    def rank(self, loss: np.ndarray, description_cost: float, execution_cost: float) -> Rank:
+        error = np.count_nonzero(loss) / loss.size
+        # Reference2 prioritizes verified exactness and uses its structural units
+        # penalty for the objective score. The example declares zero execution charge.
+        return (int(error != 0), error + 0.0001 * description_cost + execution_cost)
+
+    def satisfied(self, rank: Rank) -> bool:
+        return rank[0] == 0
+
+    def gain(self, before: Rank, after: Rank) -> float:
+        return before[1] - after[1]

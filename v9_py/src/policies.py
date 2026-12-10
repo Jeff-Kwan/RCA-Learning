@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Hashable, Iterable
 from typing import TYPE_CHECKING
 
-from .representation import Assessment, Discovery, Investigation, ObservationScope
+from .representation import Assessment, Context, Investigation, ObservationScope
 
 if TYPE_CHECKING:
     from .workflow import LearningState, Task
@@ -13,35 +13,37 @@ if TYPE_CHECKING:
 
 
 class LearningPolicies:
-    """Declare domain-independent policy questions without choosing algorithms.
-
-    The agenda allocates work. These hooks define the other decisions RCA owns;
-    primitive capabilities cannot replace the learning lifecycle.
-    """
+    """RCA decisions for the initial typed construction pass."""
 
     def investigations(self, state: LearningState, task: Task) -> Iterable[tuple[Hashable, Investigation]]:
-        """Identify and prioritize useful opportunities from P, L and E."""
-        raise NotImplementedError
+        """Offer one finite construction pass over the input seed."""
+        context = Context(state.revision)
+        yield "ordinary", Investigation("explore", context, revision=context)
 
     def select_investigation(self, state: LearningState, task: Task,
                              opportunities: tuple[Opportunity, ...]) -> Opportunity | None:
-        """Allocate expenditure; no priority equation, reservation or fairness mechanism chosen."""
-        raise NotImplementedError
+        """The seed pass exposes only one eligible phase at a time."""
+        return next(iter(opportunities), None)
 
     def observation_scope(self, investigation: Investigation, state: LearningState,
                           available: tuple[ObservationScope, ...]) -> ObservationScope:
         """Choose evidence to acquire without confusing fitting and verification scopes."""
         raise NotImplementedError
 
-    def continue_investigation(self, investigation: Investigation, state: LearningState,
-                               discoveries: tuple[Discovery, ...]) -> bool:
+    def continue_investigation(self, investigation: Investigation, state: LearningState, task: Task,
+                               assessments: tuple[Assessment, ...]) -> bool:
         """Decide whether further expenditure is justified by current evidence."""
-        raise NotImplementedError
+        candidate = self.select_program_change(state, assessments)
+        return (candidate is None or candidate.rank is None or state.rank is None
+                or candidate.rank >= state.rank
+                or task.objective.satisfied(candidate.rank) is not True)
 
     def select_program_change(self, state: LearningState,
                               assessments: tuple[Assessment, ...]) -> Assessment | None:
         """Choose a verified R/C proposal; commitment is owned by the engine."""
-        raise NotImplementedError
+        comparable = (assessment for assessment in assessments
+                      if assessment.valid and assessment.rank is not None)
+        return min(comparable, key=lambda assessment: assessment.rank, default=None)
 
     def admit_definition(self, state: LearningState, assessment: Assessment) -> bool:
         """Judge abstraction utility after witness reconstruction is verified."""
@@ -53,4 +55,4 @@ class LearningPolicies:
 
     def should_stop(self, state: LearningState, task: Task) -> bool:
         """Use objective satisfaction and evidence to decide whether to stop."""
-        raise NotImplementedError
+        return state.rank is not None and task.objective.satisfied(state.rank) is True

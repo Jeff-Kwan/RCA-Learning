@@ -8,7 +8,7 @@ from typing import Protocol
 
 from .representation import (
     Application, Assessment, Behavior, Discovery, Hypothesis, Observations,
-    ObservationScope, Path, Pullback, Rank, Requirement, Slot, Term, TypeRef, Value,
+    ObservationScope, Path, Pullback, Rank, Requirement, Slot, SlotRole, Term, TypeRef, Value,
 )
 
 
@@ -23,6 +23,7 @@ class TypeDefinition:
     identity: TypeRef
     validate_value: Callable[[object], bool]
     value_key: Callable[[object], Hashable]
+    row_count: Callable[[object], int]
     select_rows: Callable[[object, Sequence[int]], object] | None = None
     broadcast: Callable[[object, int], object] | None = None
     behavior_equal: Callable[[object, object], bool] | None = None
@@ -49,6 +50,12 @@ class Invocation(Protocol):
 
 
 @dataclass(frozen=True, slots=True)
+class Argument:
+    type: TypeRef
+    role: SlotRole = "operand"
+
+
+@dataclass(frozen=True, slots=True)
 class Definition:
     """A typed primitive or acquired schema with optional mathematical capabilities.
 
@@ -59,7 +66,7 @@ class Definition:
     Formal slot roles and domains are part of the definition's contract.
     """
     name: str  # Stable semantic definition ID within L.
-    inputs: tuple[TypeRef, ...]
+    inputs: tuple[Argument, ...]
     output: TypeRef
     execute: Callable[[Invocation], object] | None = None
     schema: Term | None = None

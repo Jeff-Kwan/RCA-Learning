@@ -3,6 +3,29 @@
 
 The [frozen reference2 snapshot](reference2/README.md) and its [three-trial baseline](runs/reference2-baseline/README.md) define the current benchmark standard.
 
+## Rebuild example
+
+Run the minimal tasks in the new `src` learner from the directory containing `v9_py`.
+
+```sh
+python -B -m v9_py.task.negation
+python -B -m v9_py.task.squaring
+```
+
+Both tasks declare the input as incumbent, separate fit and verification partitions, the same structural costs, and a one-service budget. One investigation enumerates typed applications of the input. RCA records fit evidence and evaluates the full substitution on the verification partition. A candidate commits when its verification objective rank strictly improves, including when residual error remains. The negation task also exercises incumbent preservation with a zero CPU budget.
+
+The squaring task uses seed 59 with 64 rows per partition and additive Gaussian noise with standard deviation 0.02. Its objective uses verification MSE, structural costs to break ties, and a stopping target of 0.001 MSE. The same lifecycle evaluates the square with residual prediction error.
+
+| Decision | Reference2 behavior used by the example |
+| --- | --- |
+| Construction | Enumerate typed operand bindings and try negation on the available Boolean operand. [Typed arguments](reference2/frontier.py#L370) · [Boolean negation probe](reference2/learner.py#L269) · [Primitive semantics](reference2/representation.py#L115) |
+| Verification | Evaluate the complete program on separate observations. The Boolean objective ranks verified exactness first and uses the structural-unit charge from Reference2. The example has one verification partition and its declared execution charge is zero. [Whole-program scoring](reference2/learner.py#L172) |
+| Development and termination | Keep the best verified improvement and increment the program revision on commitment. Offer one investigation phase at a time, check the budget before spending work, and stop on verified success. [Assessment and commitment](reference2/workflow.py#L241) · [Service accounting](reference2/workflow.py#L283) · [Exact offers and stopping](reference2/learner.py#L513) |
+
+The rebuild currently exercises typed root construction. Recursive search, fitted parameter completion, and abstraction belong to later steps. The bundled benchmarks below use the existing learner.
+
+## Existing learner
+
 Run the bundled synthetic protocol from the directory containing `v9_py`.
 
 ```sh
