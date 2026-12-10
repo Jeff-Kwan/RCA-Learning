@@ -18,11 +18,14 @@ if TYPE_CHECKING:
 class LearningPolicies:
     """General allocation and commitment decisions, independent of domain semantics."""
 
-    def __init__(self, *, service_width: int = 1):
+    def __init__(self, *, service_width: int = 1, observation_rows: int | None = None):
         # One discovery per service is the smallest bounded scheduling unit.
         if service_width < 1:
             raise ValueError("Service width must be positive")
         self.service_width = service_width
+        if observation_rows is not None and observation_rows < 1:
+            raise ValueError("Observation batch must be positive")
+        self.observation_rows = observation_rows
 
     def investigations(self, state: LearningState, task: Task) -> Iterable[tuple[Hashable, Investigation]]:
         """Keep systematic composition available as the language and context develop."""
@@ -43,6 +46,34 @@ class LearningPolicies:
                 yield ("reconstruct", path), Investigation("reconstruct", context,
                     revision=(context, state.language.revision, state.frontier.revision))
 
+        for key, pending in state.pending.items():
+            hypothesis = pending.hypothesis
+            context = hypothesis.context
+            if context is not None:
+                try:
+                    surroundings = (computation.context_key(state.program, context.path),
+                        computation.structural_key(computation.child_at(state.program, context.path))
+                        if pending.reconstruct else None)
+                except ValueError:
+                    continue
+                if surroundings != pending.surroundings:
+                    continue
+            slots = computation.unresolved(hypothesis.structure)
+            types = tuple(dict.fromkeys(slot.type for slot in slots if slot.role == "operand"))
+            if types:
+                revision = (key, tuple(len(state.frontier.buckets.get(kind, ())) for kind in types))
+                yield ("pending", key), Investigation("complete", hypothesis, revision=revision)
+
+        for definition in state.language.definitions():
+            if definition.prepare is not None:
+                yield ("prepare", definition.name), Investigation("prepare", definition.name,
+                    revision=(id(definition), task.fit.scope))
+            if definition.schema is not None:
+                sizes = tuple(len(state.frontier.buckets.get(arg.type, ())) for arg in definition.inputs
+                              if arg.role == "operand")
+                yield ("retrieve", definition.name), Investigation("retrieve", definition.name,
+                    revision=(id(definition), sizes))
+
         witnesses = {}
         for item in state.evidence:
             if (isinstance(item, Assessment) and item.valid
@@ -56,8 +87,24 @@ class LearningPolicies:
 
     def select_investigation(self, state: LearningState, task: Task,
                              opportunities: tuple[Opportunity, ...]) -> Opportunity | None:
-        """Least recently served, with stable offer order for ties; no empirical weights."""
-        return min(opportunities, key=lambda item: item.last_service, default=None)
+        """Waiting plus normalized verified productivity; alternate exploration reserve.
+
+        Completed work events measure expenditure deterministically. CPU is recorded
+        separately. With no positive scalar gain this reduces to fair service.
+        """
+        service = max((item.last_service for item in opportunities), default=-1) + 1
+        ordinary = min((item for item in opportunities if item.investigation.purpose == "explore"),
+                       key=lambda item: item.last_service, default=None)
+        if ordinary is not None and service % 2 == 0:
+            return ordinary
+        unserved = next((item for item in opportunities if item.services == 0), None)
+        if unserved is not None:
+            return unserved
+        rates = [item.benefit / max(1, item.expenditure) for item in opportunities]
+        scale = max(rates, default=0.)
+        clock = max((item.last_service for item in opportunities), default=-1) + 1
+        return max(opportunities, key=lambda item: (clock - item.last_service) * (
+            1 + (item.benefit / max(1, item.expenditure) / scale if scale else 0)), default=None)
 
     def observation_scope(self, investigation: Investigation, state: LearningState,
                           available: tuple[ObservationScope, ...]) -> ObservationScope:
@@ -94,4 +141,5 @@ class LearningPolicies:
 
     def should_stop(self, state: LearningState, task: Task) -> bool:
         """Use objective satisfaction and evidence to decide whether to stop."""
-        return state.rank is not None and task.objective.satisfied(state.rank) is True
+        return (state.feasible and state.rank is not None and task.objective.satisfied(state.rank) is True
+                and all(constraint.key in state.established for constraint in task.constraints))

@@ -45,8 +45,8 @@ class Frontier:
         self.revision += 1
         return True
 
-    def next(self, available):
-        definitions = tuple(self.computation.language.definitions())
+    def next(self, available, *, definitions=None):
+        definitions = tuple(self.computation.language.definitions()) if definitions is None else definitions
         for _ in definitions:
             if not available():
                 return None

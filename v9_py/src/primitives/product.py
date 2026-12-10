@@ -48,10 +48,20 @@ def product(*components: TypeDefinition):
         select_rows=select_rows if all(kind.select_rows for kind in components) else None,
         broadcast=broadcast if all(kind.broadcast for kind in components) else None,
         behavior_equal=behavior_equal if all(kind.behavior_equal for kind in components) else None,
+        concatenate=(lambda batches: tuple(kind.concatenate([batch[i] for batch in batches])
+                      for i, kind in enumerate(components))) if all(kind.concatenate for kind in components) else None,
         behavior_key=(lambda values: tuple(kind.behavior_key(part) for kind, part in fields(values)))
                      if all(kind.behavior_key for kind in components) else None)
     name = f"pack:{identity[1]!r}"
     return PrimitivePlugin(name, types=(kind, *components), definitions=(
         Definition(name, tuple(Argument(component.identity) for component in components), identity,
-                   execute=execute),
+                   execute=execute, row_local=True),
     ))
+
+
+def independent_constraints(scope, components):
+    """Explicit opt-in: these component equalities may be protected independently."""
+    from ..representation import AcceptanceConstraint
+    return tuple(AcceptanceConstraint(("component", index), scope,
+        lambda outputs, targets, index=index, kind=kind: kind.behavior_equal(outputs[index], targets[index]),
+        mandatory=False) for index, kind in enumerate(components))

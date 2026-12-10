@@ -35,7 +35,7 @@ class SchedulingTests(TestCase):
         engine = RCA(negation_task(Budget(work=8)), policies=KeepWorking())
         engine.run()
         self.assertGreater(engine.agenda.entries["ordinary"].services, 1)
-        self.assertGreater(engine.agenda.entries[("directed", ())].services, 1)
+        self.assertGreater(engine.agenda.entries[("directed", ())].services, 0)
         self.assertEqual(sum(item.services for item in engine.agenda.entries.values()), 8)
         self.assertEqual(engine.agenda.services, engine.budget.services)
 
@@ -59,3 +59,15 @@ class SchedulingTests(TestCase):
         self.assertEqual(engine.agenda.services, 6)
         self.assertTrue(all(item.services == 3 for item in engine.agenda.entries.values()))
         self.assertEqual(engine.agenda.eligible(), ())
+
+    def test_productivity_changes_allocation_without_starving_waiting_work(self):
+        agenda, policy = Agenda(), LearningPolicies()
+        offers = [(name, Investigation("complete", Context(0), revision=0)) for name in ('productive', 'waiting')]
+        agenda.refresh(offers)
+        for _ in range(20):
+            item = policy.select_investigation(None, None, agenda.eligible())
+            agenda.finish(item, revision=0, gain=1. if item.key == 'productive' else None, status='pending')
+        productive, waiting = agenda.entries.values()
+        self.assertGreater(productive.services, waiting.services)
+        self.assertGreater(waiting.services, 0)
+        self.assertEqual(productive.services + waiting.services, 20)

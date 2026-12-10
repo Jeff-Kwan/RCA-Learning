@@ -1,13 +1,14 @@
 """Fixed-width int32 sequences; width and literal domains stay outside RCA."""
 
-from functools import cache
+from functools import cache, partial
 from operator import index
 
 import numpy as np
 
 from ..plugins import Argument, Definition, PrimitivePlugin, TypeDefinition
-from ..representation import Slot, Value
-from .integer import INTEGER, integer_type, valid_integer
+from ..representation import Application, Discovery, Hypothesis, Input, Slot, Value
+from .integer import INTEGER, integer_type, valid_integer, _probes
+from .matching import inverse_matches
 
 # Saved protocol proposal domains. Legality accepts all in-bounds windows and
 # all int32 shifts; these finite enumerations do not change operation semantics.
@@ -56,9 +57,9 @@ def _sequence(width):
     def shift(invocation):
         source = values(invocation, 0)
         offset = int(invocation.argument(1).value)
-        output = np.zeros_like(source)
         if offset == 0:
             return source
+        output = np.zeros_like(source)
         if 0 < offset < width:
             output[:, offset:] = source[:, :-offset]
         elif -width < offset < 0:
@@ -94,20 +95,36 @@ def _sequence(width):
         if position == 1:
             yield from (Value(INTEGER, offset) for offset in SHIFT_OFFSETS)
 
+    def prepare(request):
+        if request.computation.input_type != kind:
+            return
+        source = Input(kind)
+        for position in range(width):
+            if not request.available():
+                return
+            yield Discovery(hypotheses=(Hypothesis(Application(f"{prefix}.read",
+                (source, Value(INTEGER, position)), INTEGER)),))
+
     return PrimitivePlugin(
         prefix, types=(TypeDefinition(kind, valid_value, tuple, row_count,
             select_rows=lambda batch, rows: batch[np.asarray(rows, dtype=int)], broadcast=broadcast,
-            behavior_equal=np.array_equal, behavior_key=lambda batch: (batch.shape, batch.tobytes())),
+            behavior_equal=np.array_equal, concatenate=np.concatenate, behavior_key=lambda batch: (batch.shape, batch.tobytes())),
             integer_type),
         definitions=(
             Definition(f"{prefix}.read", (Argument(kind), Argument(INTEGER, "parameter")), INTEGER,
-                       execute=read, admissible=read_admissible, enumerate_arguments=positions),
+                       execute=read, row_local=True, admissible=read_admissible, enumerate_arguments=positions, prepare=prepare),
             Definition(f"{prefix}.sum_window", (Argument(kind), Argument(INTEGER, "parameter"),
-                       Argument(INTEGER, "parameter")), INTEGER, execute=window,
+                       Argument(INTEGER, "parameter")), INTEGER, execute=window, row_local=True,
                        admissible=window_admissible, enumerate_arguments=windows),
             Definition(f"{prefix}.shift", (Argument(kind), Argument(INTEGER, "parameter")), kind,
-                       execute=shift, enumerate_arguments=shifts),
+                       execute=shift, row_local=True, enumerate_arguments=shifts),
             Definition(f"{prefix}.sub", (Argument(kind), Argument(kind)), kind,
-                       execute=lambda call: np.subtract(values(call, 0), values(call, 1))),
+                       execute=lambda call: np.subtract(values(call, 0), values(call, 1)), row_local=True,
+                       propose=partial(inverse_matches, name=f"{prefix}.sub", kind=kind,
+                                       operation=np.subtract, inverse=partial(_probes, "sub"))),
+            Definition(f"{prefix}.add", (Argument(kind), Argument(kind)), kind,
+                       execute=lambda call: np.add(values(call, 0), values(call, 1)), row_local=True,
+                       propose=partial(inverse_matches, name=f"{prefix}.add", kind=kind,
+                                       operation=np.add, inverse=partial(_probes, "add"))),
         ),
     )

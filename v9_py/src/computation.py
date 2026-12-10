@@ -39,6 +39,15 @@ class Computation:
         """Compare structural identity, not merely agreement on observations."""
         return self.structural_key(left) == self.structural_key(right)
 
+    def row_local(self, term: Term) -> bool:
+        """Prove row-wise execution from declarations, including acquired bodies."""
+        if not isinstance(term, Application):
+            return True
+        definition = self.language.definition(term.definition)
+        local = (definition.row_local if definition.execute is not None else
+                 definition.schema is not None and self.row_local(definition.schema))
+        return local and all(self.row_local(argument) for argument in term.arguments)
+
     def validate(self, term: Term, *, allow_slots: bool = False) -> TypeRef:
         """Check signatures, bindings and domain constraints; return the result type."""
         self.unresolved(term)  # Check repeated-slot consistency across the entire term.
@@ -119,14 +128,40 @@ class Computation:
         definition = self.language.definition(application.definition)
         if definition.schema is None:
             raise ValueError("Only acquired schemas can be instantiated")
-        slots = self.unresolved(definition.schema)
-        for slot in slots:
-            if (slot.index >= len(definition.inputs)
-                    or (slot.type, slot.role) != (definition.inputs[slot.index].type,
-                                                 definition.inputs[slot.index].role)):
-                raise ValueError("Schema slot differs from its signature")
-        return self.bind(definition.schema, {slot.index: application.arguments[slot.index]
-                                             for slot in slots})
+        bindings = dict(enumerate(application.arguments))
+        next_index = max((slot.index for slot in self.unresolved(application)), default=-1) + 1
+        for relation in definition.relations:
+            values = tuple(bindings[index] for index in relation.sources)
+            if all(isinstance(value, Value) for value in values):
+                bound = relation.derive(values)
+                if not isinstance(bound, Value) or bound.type != relation.slot.type:
+                    raise ValueError("A parameter relation must return a correctly typed literal")
+                self.validate(bound)
+            else:
+                bound = Slot(next_index, relation.slot.type, "parameter")
+                next_index += 1
+            bindings[relation.slot.index] = bound
+        return self.bind(definition.schema, bindings)
+
+    def recover_bindings(self, template: Term, instance: Term) -> dict[int, Term]:
+        """Recover simultaneous formal bindings, checking repeated occurrences."""
+        bindings = {}
+        def match(pattern, concrete):
+            if isinstance(pattern, Slot):
+                previous = bindings.setdefault(pattern.index, concrete)
+                if not self.structural_equal(previous, concrete):
+                    raise ValueError("Repeated formal has inconsistent bindings")
+            elif isinstance(pattern, Application) and isinstance(concrete, Application):
+                if pattern.definition != concrete.definition or len(pattern.arguments) != len(concrete.arguments):
+                    raise ValueError("Instance does not reconstruct its schema")
+                for left, right in zip(pattern.arguments, concrete.arguments, strict=True):
+                    match(left, right)
+            elif not self.structural_equal(pattern, concrete):
+                raise ValueError("Instance differs from its fixed structure")
+        match(template, instance)
+        if not self.structural_equal(self.bind(template, bindings), instance):
+            raise ValueError("Bindings do not reconstruct the instance")
+        return bindings
 
     def occurrences(self, term: Term, path: Path = ()):
         """Walk explicit syntax only; nested definitions retain their formal scope."""
@@ -226,6 +261,8 @@ class Computation:
                 if definition.schema is None:
                     raise ValueError("Definition has neither execution nor schema")
                 arguments = {i: _Binding(invocation, i) for i in range(len(term.arguments))}
+                for relation in definition.relations:
+                    arguments[relation.slot.index] = _RelatedBinding(relation, arguments.copy(), self)
                 values = self._evaluate(definition.schema, observations, size, bindings=arguments).values
             else:
                 values = definition.execute(invocation)
@@ -335,25 +372,35 @@ class Computation:
         specialized = requirement
         guarantee = "loss"
         node = root
+        local_observations = observations
         for index in path:
             definition = self.language.definition(node.definition)
-            if definition.pullback is None:
-                specialized = None
-                break
-            invocation = _Invocation(node, observations, self, size)
+            local_size = self.language.type_definition(self.input_type).row_count(local_observations.inputs)
+            invocation = _Invocation(node, local_observations, self, local_size)
             try:
-                pulled = self.pullback(node, specialized, index, _KnownArguments(invocation, index))
+                if definition.schema is not None and definition.pullback is None:
+                    occurrences = [path for path, term in self.occurrences(definition.schema)
+                                   if isinstance(term, Slot) and term.index == index]
+                    # Repeated formals require a joint pullback; generic replay remains exact.
+                    pulled = (self.derive_requirement(self.instantiate(node), occurrences[0], specialized,
+                              local_observations).specialization if len(occurrences) == 1 else None)
+                else:
+                    pulled = self.pullback(node, specialized, index, _KnownArguments(invocation, index))
             except (ValueError, FloatingPointError):
                 # A sibling may be defined only on its active route. Replay stays authoritative.
                 pulled = None
             if pulled is None:
                 specialized = None
                 break
-            if (pulled.requirement.scope != observations.scope
-                    or pulled.requirement.output_type != node.arguments[index].type
+            try:
+                self.row_positions(local_observations.scope, pulled.requirement.scope, local_size)
+            except ValueError as error:
+                raise ValueError("Pullback returned an incompatible observation scope") from error
+            if (pulled.requirement.output_type != node.arguments[index].type
                     or pulled.guarantee not in ("loss", "minimizer", "surrogate")):
                 raise ValueError("Pullback returned an incompatible requirement or guarantee")
             specialized = pulled.requirement
+            local_observations = self.select_observations(local_observations, specialized.scope)
             # Restricting a minimizer-equivalent function through another operation
             # need not preserve its minimizer; only loss equality composes without qualification.
             guarantee = pulled.guarantee if guarantee == "loss" else "surrogate"
@@ -423,6 +470,23 @@ class _Binding:
 
     def get(self, scope):
         return self.invocation.argument(self.index, scope)
+
+
+@dataclass(frozen=True, slots=True)
+class _RelatedBinding:
+    relation: object
+    bindings: object
+    computation: Computation
+
+    def get(self, scope):
+        arguments = tuple(self.bindings[index].get(scope) for index in self.relation.sources)
+        if not all(isinstance(argument, Value) for argument in arguments):
+            raise ValueError("Parameter relationships require literal bindings")
+        value = self.relation.derive(arguments)
+        if not isinstance(value, Value) or value.type != self.relation.slot.type:
+            raise ValueError("Parameter relation returned an invalid literal")
+        self.computation.validate(value)
+        return value
 
 
 class _KnownArguments(Mapping):

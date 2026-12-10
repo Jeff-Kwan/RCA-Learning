@@ -28,6 +28,7 @@ class TypeDefinition:
     broadcast: Callable[[object, int], object] | None = None
     behavior_equal: Callable[[object, object], bool] | None = None
     behavior_key: Callable[[object], Hashable] | None = None
+    concatenate: Callable[[Sequence[object]], object] | None = None
 
 
 class Invocation(Protocol):
@@ -56,6 +57,15 @@ class Argument:
 
 
 @dataclass(frozen=True, slots=True)
+class ParameterRelation:
+    """A plugin-owned literal binding rule inside an acquired schema."""
+    slot: Slot
+    sources: tuple[int, ...]
+    derive: Callable[[tuple[Value, ...]], Value]
+    identity: Hashable  # Declared binding semantics, including fixed relation constants.
+
+
+@dataclass(frozen=True, slots=True)
 class Definition:
     """A typed primitive or acquired schema with optional mathematical capabilities.
 
@@ -70,12 +80,19 @@ class Definition:
     output: TypeRef
     execute: Callable[[Invocation], object] | None = None
     schema: Term | None = None
+    relations: tuple[ParameterRelation, ...] = ()
+    generalize: Callable | None = None
     # Legality is independent of which bindings a generator happens to visit.
     admissible: Callable[[tuple[Term, ...]], bool] | None = None
     enumerate_arguments: Callable[[int, Mapping[int, Term], TypeRef], Iterable[Term]] | None = None
     pullback: Callable[[Requirement, int, Mapping[int, Behavior | Value]], Pullback | None] | None = None
     complete: Callable[[CapabilityRequest], Iterable[Discovery]] | None = None
     propose: Callable[[CapabilityRequest], Iterable[Discovery]] | None = None
+    prepare: Callable[[CapabilityRequest], Iterable[Discovery]] | None = None
+    join: Callable[[CapabilityRequest], Iterable[Discovery]] | None = None
+    # Execution commutes with selecting/reordering observation rows. Schemas derive
+    # this property from their constituents; type-level concatenation is insufficient.
+    row_local: bool = False
 
 
 class ComputationalAccess(Protocol):
@@ -85,6 +102,7 @@ class ComputationalAccess(Protocol):
     """
     def structural_key(self, term: Term) -> Hashable: ...
     def structural_equal(self, left: Term, right: Term) -> bool: ...
+    def row_local(self, term: Term) -> bool: ...
     def validate(self, term: Term, *, allow_slots: bool = False) -> TypeRef: ...
     def unresolved(self, term: Term) -> tuple[Slot, ...]: ...
     def bind(self, term: Term, bindings: Mapping[int, Term]) -> Term: ...
@@ -119,6 +137,7 @@ class CapabilityRequest:
     size: int
     hypothesis: Hypothesis | None = None
     pullback: Pullback | None = None
+    index: Callable[[Hashable, Callable], object] | None = None
 
 
 @dataclass(frozen=True, slots=True)

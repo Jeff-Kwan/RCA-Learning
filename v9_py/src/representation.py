@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Hashable
+from collections.abc import Callable, Hashable
 from dataclasses import dataclass
 from typing import Literal, Protocol, TYPE_CHECKING, TypeAlias
 
@@ -64,6 +64,7 @@ class Hypothesis:
     """
     structure: Term
     context: Context | None = None
+    requirements: tuple[tuple[int, Requirement], ...] = ()  # Optional operand demands.
 
 
 @dataclass(frozen=True, slots=True)
@@ -162,6 +163,16 @@ class Discovery:
     evidence: tuple[Evidence, ...] = ()
     hypotheses: tuple[Hypothesis, ...] = ()
     modifications: tuple[Modification, ...] = ()
+    status: Literal["pending", "exhausted"] = "pending"
+
+
+@dataclass(frozen=True, slots=True)
+class AcceptanceConstraint:
+    """A mandatory condition or an explicitly independent protectable obligation."""
+    key: Hashable
+    scope: ObservationScope
+    satisfied: Callable[[object, object], bool]
+    mandatory: bool = True
 
 
 @dataclass(frozen=True, slots=True, eq=False, kw_only=True)
@@ -181,12 +192,14 @@ class Assessment:
     rank: Rank | None = None
     scope: ObservationScope | None = None
     utility: float | None = None  # Net description saving after the definition charge.
+    feasible: bool = True
+    established: frozenset = frozenset()
 
 
 @dataclass(frozen=True, slots=True, eq=False)
 class Investigation:
     """A description of bounded work, not a callback owning the learning loop."""
-    purpose: Literal["explore", "complete", "observe", "reconstruct", "abstract"]
-    subject: Context | Hypothesis | Requirement | Term | Behavior | tuple[Witness, ...]
+    purpose: Literal["explore", "complete", "observe", "reconstruct", "abstract", "prepare", "retrieve"]
+    subject: str | Context | Hypothesis | Requirement | Term | Behavior | tuple[Witness, ...]
     revision: Hashable | None = None
     expected: float | None = None

@@ -90,9 +90,10 @@ class SeedConstructionTests(TestCase):
         attempted = [(hypothesis.context.revision, hypothesis.structure.definition)
                      for item in state.evidence if isinstance(item, Discovery)
                      for hypothesis in item.hypotheses]
-        self.assertEqual([revision for revision, _ in attempted], [0, 1, 1])
+        # One service now pays for reusable indexing rather than another candidate.
+        self.assertEqual([revision for revision, _ in attempted], [0, 1])
         self.assertEqual([item.modification.context.revision for item in state.evidence
-                          if isinstance(item, Assessment)], [0, 1, 1])
+                          if isinstance(item, Assessment)], [0, 1])
         self.assertEqual(state.revision, 1)
         self.assertEqual(engine.budget.services, 3)
         self.assertTrue(engine.agenda.eligible())

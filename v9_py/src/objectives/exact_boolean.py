@@ -1,8 +1,10 @@
 """Boolean mismatch loss and whole-program ranking."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
+
+from .comparison import LossComparison
 
 from ..primitives.boolean import BOOLEAN, row_count
 from ..representation import ObservationScope, Observations, Rank, TypeRef
@@ -16,6 +18,7 @@ def _mismatches(outputs: np.ndarray, targets: np.ndarray) -> np.ndarray:
 
 @dataclass(frozen=True, slots=True)
 class ExactBooleanRequirement:
+    row_local = True  # Declared independent per-observation loss.
     scope: ObservationScope
     target: np.ndarray
     output_type: TypeRef = BOOLEAN
@@ -23,11 +26,17 @@ class ExactBooleanRequirement:
     def rank(self, loss, description_cost, execution_cost):
         return ExactBoolean().rank(loss, description_cost, execution_cost)
 
+    def restricted(self, scope, positions):
+        return replace(self, scope=scope, target=self.target[np.asarray(positions, dtype=int)])
+
     def loss(self, outputs: np.ndarray) -> np.ndarray:
         return _mismatches(outputs, self.target)
 
 
 class ExactBoolean:
+    def comparison(self, size, incumbent, description, execution):
+        return LossComparison(self, size, incumbent, description, execution)
+
     def discrepancy(self, behavior):
         if behavior.structure.type != BOOLEAN:
             return None

@@ -1,9 +1,11 @@
 """Exact-match objectives with declared value-specific, row-aligned losses."""
 
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
+
+from .comparison import LossComparison
 
 from ..plugins import TypeDefinition
 from ..representation import ObservationScope
@@ -12,7 +14,8 @@ from .exact_boolean import _mismatches as boolean_loss
 
 def integer_loss(outputs, targets):
     """Int32 predictive error is measured in int64 before averaging sequence elements."""
-    error = np.abs(outputs.astype(np.int64) - targets.astype(np.int64))
+    error = np.subtract(outputs, targets, dtype=np.int64)
+    np.abs(error, out=error)
     return error if error.ndim == 1 else error.mean(axis=1)
 
 
@@ -39,6 +42,7 @@ def _loss(kind, row_loss, outputs, targets):
 
 @dataclass(frozen=True, slots=True)
 class ExactRequirement:
+    row_local = True  # Declared independent per-observation loss.
     scope: ObservationScope
     target: object
     kind: TypeDefinition
@@ -48,6 +52,9 @@ class ExactRequirement:
     @property
     def output_type(self):
         return self.kind.identity
+
+    def restricted(self, scope, positions):
+        return replace(self, scope=scope, target=self.kind.select_rows(self.target, positions))
 
     def loss(self, outputs):
         return _loss(self.kind, self.row_loss, outputs, self.target)
@@ -60,6 +67,9 @@ class ExactRequirement:
 
 @dataclass(frozen=True, slots=True)
 class ExactMatch:
+    def comparison(self, size, incumbent, description, execution):
+        return LossComparison(self, size, incumbent, description, execution)
+
     kind: TypeDefinition
     row_loss: Callable
     description_weight: float = 0.0001

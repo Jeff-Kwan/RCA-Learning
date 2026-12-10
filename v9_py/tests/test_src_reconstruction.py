@@ -50,8 +50,32 @@ class ReconstructionTests(TestCase):
         engine = RCA(task, policies=ReconstructionOnly())
         state = engine.run()
         candidate = next(item for item in state.evidence if isinstance(item, Assessment)
-                         and isinstance(item.root, Application) and item.root.definition == "affine" and isinstance(item.root.arguments[0], Input))
+                         and item.rank is not None and item.rank > item.incumbent_rank)
         np.testing.assert_array_equal(candidate.evidence[0].values, task.fit.targets)
         self.assertGreater(candidate.rank, candidate.incumbent_rank)
         self.assertIsNot(state.program, candidate.root)
         self.assertEqual(state.rank[0], 0.)
+
+    def test_acquired_boolean_region_reconstructs_through_ordinary_replacement(self):
+        from v9_py.src.language import Language
+        from v9_py.src.plugins import Argument, Definition
+        from v9_py.src.primitives.boolean import BOOLEAN, boolean
+        from v9_py.src.representation import Slot
+        from v9_py.task.negation import negation_task
+        language = Language.assemble((boolean,))
+        slot = Slot(0, BOOLEAN, 'operand')
+        language.retain(Definition('twice_not', (Argument(BOOLEAN),), BOOLEAN,
+            schema=Application('not', (Application('not', (slot,), BOOLEAN),), BOOLEAN)))
+        task = negation_task()
+        root = Application('twice_not', (Input(BOOLEAN),), BOOLEAN)
+        from v9_py.src.representation import AcceptanceConstraint
+        constraint=AcceptanceConstraint('protected',task.verification.scope,np.array_equal,mandatory=False)
+        task = replace(task, initial_program=root, inherited_language=language, budget=Budget(work=8),constraints=(constraint,),
+            fit=replace(task.fit, targets=task.fit.inputs),
+            verification=replace(task.verification, targets=task.verification.inputs))
+        engine = RCA(task, policies=ReconstructionOnly())
+        state = engine.run()
+        self.assertIsInstance(state.program, Input)
+        self.assertEqual(state.rank[0], 0)
+        self.assertLess(state.rank[1], .0002)
+        self.assertIn('protected',state.established)

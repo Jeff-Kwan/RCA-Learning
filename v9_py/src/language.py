@@ -11,12 +11,20 @@ from .representation import Input, TypeRef
 
 
 @dataclass(slots=True)
+class KnowledgeUse:
+    activations: int = 0
+    cpu_seconds: float = 0.
+    contributions: set[int] = field(default_factory=set)  # References, not repeated scalar gain.
+
+
+@dataclass(slots=True)
 class Language:
     primitives: tuple[Definition, ...]
     types: tuple[TypeDefinition, ...] = ()
     acquired: list[Definition] = field(default_factory=list)
     revision: int = 0  # Catalog availability; semantic IDs are never rebound.
     retained: set[str] | None = None
+    usage: dict[str, KnowledgeUse] = field(default_factory=dict)
 
     @classmethod
     def assemble(cls, plugins: Iterable[PrimitivePlugin], *,
@@ -96,7 +104,19 @@ class Language:
         if any(isinstance(term, Input) for _, term in computation.occurrences(definition.schema)):
             raise ValueError("Schemas must use formal operands, not task inputs")
         slots = {slot.index: slot for slot in computation.unresolved(definition.schema)}
-        if set(slots) != set(range(len(definition.inputs))):
+        derived = {relation.slot.index: relation.slot for relation in definition.relations}
+        if (len(derived) != len(definition.relations)
+                or any(index < len(definition.inputs) for index in derived)):
+            raise ValueError("Derived parameters must have separate unique indices")
+        known = {i for i, arg in enumerate(definition.inputs) if arg.role == "parameter"}
+        for relation in definition.relations:
+            if (relation.slot.role != "parameter" or set(relation.sources) - known
+                    or relation.slot.index not in slots
+                    or slots[relation.slot.index].role != "parameter"
+                    or slots[relation.slot.index].type != relation.slot.type):
+                raise ValueError("Parameter relation has invalid dependencies")
+            known.add(relation.slot.index)
+        if set(slots) != set(range(len(definition.inputs))) | set(derived):
             raise ValueError("Schema must bind every declared formal exactly by index")
         for index, formal in enumerate(definition.inputs):
             if (formal.type, formal.role) != (slots[index].type, slots[index].role):

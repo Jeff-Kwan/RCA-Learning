@@ -80,3 +80,47 @@ class AbstractionTests(TestCase):
         self.assertFalse(engine.policies.admit_definition(engine.state, assessment))
         with self.assertRaises(ValueError):
             engine.admit(assessment)
+
+    def test_plugin_offset_relation_reconstructs_and_transfers(self):
+        from v9_py.src.primitives.real import real
+        task = replace(squaring_task(), budget=Budget(work=20))
+        engine = RCA(task)
+        engine.run()
+        terms = tuple(Application('affine', (Input(REAL), Value(REAL, value), Value(REAL, value + 3)), REAL)
+                      for value in (2., 3., 4., 5., 6., 7.))
+        schema, witnesses = engine.computation.generalize(terms)
+        slots = sorted(engine.computation.unresolved(schema), key=lambda slot: slot.index)
+        definition = Definition('offset', tuple(Argument(slot.type, slot.role) for slot in slots), REAL, schema=schema)
+        modification, = real.definitions[1].generalize(definition, witnesses, engine.computation)
+        assessment = engine.verify_abstraction(modification)
+        self.assertTrue(assessment.valid)
+        self.assertGreater(assessment.utility, 0)
+        engine.admit(assessment)
+        application = Application(modification.definition.name, (Input(REAL), Value(REAL, 8.)), REAL)
+        np.testing.assert_allclose(engine.observe(application, task.verification.scope).values,
+                                   8*task.verification.inputs + 11)
+        inherited = Language.assemble((), inherited=engine.state.language)
+        inherited.set_retained(())
+        np.testing.assert_allclose(Computation(inherited, REAL).evaluate(application, task.verification).values,
+                                   8*task.verification.inputs + 11)
+        wrong = replace(modification, witnesses=(Witness(terms[0], ((0, Input(REAL)), (1, Value(REAL, 99.)))),))
+        self.assertIsNone(engine.verify_abstraction(wrong))
+
+    def test_explicit_retrieval_transfers_and_credits_each_improvement_once(self):
+        from v9_py.src.policies import LearningPolicies
+        source=RCA(reuse_task(),policies=DevelopUntilReuse())
+        learned=source.run()
+        task=reuse_task()
+        task=replace(task,inherited_language=learned.language,budget=Budget(work=40),
+                     fit=replace(task.fit,targets=task.fit.inputs**8),
+                     verification=replace(task.verification,targets=task.verification.inputs**8))
+        class RetrievalOnly(LearningPolicies):
+            def investigations(self,state,task):
+                return ((key,work) for key,work in super().investigations(state,task) if work.purpose=='retrieve')
+        engine=RCA(task,policies=RetrievalOnly())
+        state=engine.run()
+        self.assertEqual(state.rank[0],0.)
+        self.assertEqual(len(state.contributions),state.revision)
+        self.assertTrue(any(key[0]=='retrieve' and item.services for key,item in engine.agenda.entries.items()))
+        self.assertTrue(any(use.contributions for name,use in state.language.usage.items()
+                            if name in {definition.name for definition in learned.language.acquired}))

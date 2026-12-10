@@ -90,7 +90,9 @@ def train_batch(batch, seconds, inherited=None):
         predictions.append((values,) if len(batch) == 1 else values)
     definitions = [{"name": definition.name, "output": definition.output,
                     "inputs": [{"type": arg.type, "role": arg.role} for arg in definition.inputs],
-                    "schema": encode(definition.schema)} for definition in state.language.acquired]
+                    "schema": encode(definition.schema),
+                    "relations": [{"slot": encode(relation.slot), "sources": relation.sources,
+                                   "identity": relation.identity} for relation in definition.relations]} for definition in state.language.acquired]
     records = []
     for output, (name, _, targets, kind, index) in enumerate(batch):
         scores = {split: metrics(predictions[part][output], targets[part]) for part, split in enumerate(SPLITS)}

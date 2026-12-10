@@ -44,6 +44,9 @@ class Opportunity:
     gain: float | None = None
     services: int = 0
     last_service: int = -1
+    expenditure: int = 0
+    cpu_seconds: float = 0.
+    benefit: float = 0.
 
 
 class Agenda:
@@ -70,11 +73,15 @@ class Agenda:
         return tuple(self.entries[key] for key in self.offered if not self.entries[key].resolved)
 
     def finish(self, item: Opportunity, *, revision: Hashable | None,
-               gain: float | None, status: str) -> None:
+               gain: float | None, status: str, expenditure: int = 1, cpu_seconds: float = 0.) -> None:
         """Record a service outcome without prescribing a feedback formula."""
         if status not in ("pending", "exhausted"):
             raise ValueError("Unknown service outcome")
         item.gain = gain
+        item.expenditure += expenditure
+        item.cpu_seconds += cpu_seconds
+        if gain is not None:
+            item.benefit += max(0., gain)
         item.services += 1
         item.last_service = self.services
         self.services += 1
