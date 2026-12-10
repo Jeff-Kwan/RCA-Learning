@@ -5,6 +5,9 @@ from ..src.representation import Application, Observations, Term
 
 
 class StructuralCosts:
+    def definition_description(self, definition, computation):
+        return self.description(definition.schema, computation)
+
     def description(self, term: Term, computation: ComputationalAccess) -> float:
         if isinstance(term, Application):
             return 1 + sum(self.description(arg, computation) for arg in term.arguments)

@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 from itertools import chain
 
 from .plugins import Definition, PrimitivePlugin, TypeDefinition
-from .representation import TypeRef
+from .representation import Input, TypeRef
 
 
 @dataclass(slots=True)
@@ -15,20 +15,19 @@ class Language:
     primitives: tuple[Definition, ...]
     types: tuple[TypeDefinition, ...] = ()
     acquired: list[Definition] = field(default_factory=list)
-    revision: int = 0  # Catalog/availability change identity, not blanket evidence invalidation.
+    revision: int = 0  # Catalog availability; semantic IDs are never rebound.
+    retained: set[str] | None = None
 
     @classmethod
     def assemble(cls, plugins: Iterable[PrimitivePlugin], *,
                  inherited: "Language | None" = None) -> "Language":
         """Combine compatible declarations with optional inherited knowledge.
 
-        Reject conflicting semantic IDs. No copying, storage, dependency graph,
-        or persistence strategy is chosen by this contract.
+        Reject conflicting semantic IDs and copy the catalog and availability.
+        Immutable declarations may be shared; run-local retention is independent.
         """
-        if inherited is not None:
-            raise NotImplementedError("Inheriting a language is not part of the first construction pass")
-        types: dict[TypeRef, TypeDefinition] = {}
-        definitions: dict[str, Definition] = {}
+        types = {} if inherited is None else {kind.identity: kind for kind in inherited.types}
+        definitions = {} if inherited is None else {item.name: item for item in inherited.primitives}
         for plugin in plugins:
             for kind in plugin.types:
                 if types.setdefault(kind.identity, kind) != kind:
@@ -40,7 +39,13 @@ class Language:
             for identity in (*(argument.type for argument in definition.inputs), definition.output):
                 if identity not in types:
                     raise ValueError(f"Undeclared type {identity!r} in {definition.name}")
-        return cls(tuple(definitions.values()), tuple(types.values()))
+        result = cls(tuple(definitions.values()), tuple(types.values()))
+        if inherited is not None:
+            for definition in inherited.acquired:
+                result.retain(definition)
+            result.set_retained(item.name for item in inherited.definitions()
+                                if item in inherited.acquired)
+        return result
 
     def definition(self, identity: str) -> Definition:
         """Resolve a stable definition ID, regardless of its origin.
@@ -61,12 +66,41 @@ class Language:
 
     def definitions(self, output: TypeRef | None = None) -> Iterable[Definition]:
         """Expose the available language for typed hypothesis construction."""
-        return (definition for definition in chain(self.primitives, self.acquired)
+        acquired = (item for item in self.acquired if self.retained is None or item.name in self.retained)
+        return (definition for definition in chain(self.primitives, acquired)
                 if output is None or definition.output == output)
 
     def retain(self, definition: Definition) -> None:
         """Store an admitted abstraction; admission policy belongs to RCA."""
-        raise NotImplementedError
+        try:
+            existing = self.definition(definition.name)
+        except KeyError:
+            existing = None
+        if existing is not None:
+            if existing != definition:
+                raise ValueError("Cannot rebind a semantic definition ID")
+            return
+        self.validate_schema(definition)
+        self.acquired.append(definition)
+        if self.retained is not None:
+            self.retained.add(definition.name)
+        self.revision += 1
+
+    def validate_schema(self, definition):
+        from .computation import Computation
+        if definition.schema is None or definition.execute is not None:
+            raise ValueError("Acquired definitions execute their declared schema")
+        computation = Computation(self, definition.output)
+        if computation.validate(definition.schema, allow_slots=True) != definition.output:
+            raise ValueError("Schema result type differs from its signature")
+        if any(isinstance(term, Input) for _, term in computation.occurrences(definition.schema)):
+            raise ValueError("Schemas must use formal operands, not task inputs")
+        slots = {slot.index: slot for slot in computation.unresolved(definition.schema)}
+        if set(slots) != set(range(len(definition.inputs))):
+            raise ValueError("Schema must bind every declared formal exactly by index")
+        for index, formal in enumerate(definition.inputs):
+            if (formal.type, formal.role) != (slots[index].type, slots[index].role):
+                raise ValueError("Schema slot differs from its signature")
 
     def set_retained(self, identities: Iterable[str]) -> None:
         """Apply RCA's retention decision to construction availability.
@@ -74,4 +108,10 @@ class Language:
         Preserve the meaning of existing dependent computations. No archive,
         eviction algorithm, capacity or admission policy is specified.
         """
-        raise NotImplementedError
+        identities = set(identities)
+        if identities - {item.name for item in self.acquired}:
+            raise ValueError("Retention names an unknown acquired definition")
+        current = {item.name for item in self.acquired} if self.retained is None else self.retained
+        if identities != current:
+            self.revision += 1
+        self.retained = identities

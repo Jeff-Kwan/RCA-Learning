@@ -20,11 +20,19 @@ class ExactBooleanRequirement:
     target: np.ndarray
     output_type: TypeRef = BOOLEAN
 
+    def rank(self, loss, description_cost, execution_cost):
+        return ExactBoolean().rank(loss, description_cost, execution_cost)
+
     def loss(self, outputs: np.ndarray) -> np.ndarray:
         return _mismatches(outputs, self.target)
 
 
 class ExactBoolean:
+    def discrepancy(self, behavior):
+        if behavior.structure.type != BOOLEAN:
+            return None
+        return ExactBooleanRequirement(behavior.scope, behavior.values)
+
     def requirement(self, observations: Observations, output_type: TypeRef) -> ExactBooleanRequirement:
         if output_type != BOOLEAN:
             raise ValueError("The exact Boolean objective requires Boolean outputs")

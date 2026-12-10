@@ -86,6 +86,10 @@ class Requirement(Protocol):
     scope: ObservationScope
     output_type: TypeRef
 
+    def rank(self, loss: object, description_cost: float, execution_cost: float) -> Rank:
+        """Order local discrepancy and costs for reconstruction assessment."""
+        ...
+
     def loss(self, outputs: object) -> object:
         """Loss or violations aligned to the scope, in the objective's representation."""
         ...
@@ -116,7 +120,16 @@ class Witness:
     bindings: tuple[tuple[int, Term], ...]
 
 
-Evidence: TypeAlias = Behavior | Requirement | Witness
+@dataclass(frozen=True, slots=True)
+class RequirementEvidence:
+    requirement: Requirement
+    context_key: Hashable
+    behavior: Behavior | None = None
+    rank: Rank | None = None
+    incumbent_rank: Rank | None = None
+
+
+Evidence: TypeAlias = Behavior | RequirementEvidence | Witness
 
 
 @dataclass(frozen=True, slots=True, eq=False)
@@ -167,6 +180,7 @@ class Assessment:
     incumbent_rank: Rank | None = None
     rank: Rank | None = None
     scope: ObservationScope | None = None
+    utility: float | None = None  # Net description saving after the definition charge.
 
 
 @dataclass(frozen=True, slots=True, eq=False)

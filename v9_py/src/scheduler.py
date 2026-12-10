@@ -42,32 +42,41 @@ class Opportunity:
     investigation: Investigation
     resolved: bool = False
     gain: float | None = None
+    services: int = 0
+    last_service: int = -1
 
 
 class Agenda:
     """Maintain investigation identities and their availability, not priority policy."""
     def __init__(self):
         self.entries: dict[Hashable, Opportunity] = {}
+        self.services = 0
+        self.offered = ()
 
     def refresh(self, offers: Iterable[tuple[Hashable, Investigation]]) -> None:
-        refreshed = {}
+        offered = []
         for key, investigation in offers:
             item = self.entries.get(key)
             if item is None:
-                item = Opportunity(key, investigation)
+                item = self.entries[key] = Opportunity(key, investigation)
             else:
                 if item.investigation.revision != investigation.revision:
                     item.resolved = False
                 item.investigation = investigation
-            refreshed[key] = item
-        self.entries = refreshed
+            offered.append(key)
+        self.offered = tuple(offered)
 
     def eligible(self) -> tuple[Opportunity, ...]:
-        return tuple(item for item in self.entries.values() if not item.resolved)
+        return tuple(self.entries[key] for key in self.offered if not self.entries[key].resolved)
 
     def finish(self, item: Opportunity, *, revision: Hashable | None,
                gain: float | None, status: str) -> None:
         """Record a service outcome without prescribing a feedback formula."""
+        if status not in ("pending", "exhausted"):
+            raise ValueError("Unknown service outcome")
         item.gain = gain
-        if status == "resolved" and item.investigation.revision == revision:
+        item.services += 1
+        item.last_service = self.services
+        self.services += 1
+        if status == "exhausted" and item.investigation.revision == revision:
             item.resolved = True

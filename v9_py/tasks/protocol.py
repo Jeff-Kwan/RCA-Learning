@@ -2,7 +2,8 @@
 
 import numpy as np
 
-from ..representation import WIDTH, evaluate, term
+# Frozen expressions generate observations only; learning uses src.RCA.
+from ..reference2.representation import WIDTH, evaluate, term
 
 
 SEEDS = {"historical": (401, 503, 607), "fresh": (1009, 1103, 1201)}

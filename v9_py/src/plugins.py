@@ -114,9 +114,11 @@ class CapabilityRequest:
     definitions: tuple[Definition, ...]
     evidence: tuple[Discovery | Assessment, ...]
     computation: ComputationalAccess
-    limit: int  # Allowance supplied by RCA; no fixed value or unit policy here.
+    limit: int  # Remaining candidate/empty-result events in the current service; RCA bounds iteration.
     available: Callable[[], bool]
+    size: int
     hypothesis: Hypothesis | None = None
+    pullback: Pullback | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -128,6 +130,10 @@ class PrimitivePlugin:
 
 
 class Objective(Protocol):
+    def discrepancy(self, behavior: Behavior) -> Requirement | None:
+        """Optional reconstruction target in a supported output domain."""
+        ...
+
     def requirement(self, observations: Observations, output_type: TypeRef) -> Requirement:
         """Root computational requirement; RCA coordinates contextual derivation."""
         ...
@@ -154,6 +160,14 @@ class CostModel(Protocol):
     No structural-unit proxy, default runtime charge or measurement backend is
     prescribed by this scaffold.
     """
+    def definition_description(self, definition: Definition, computation: ComputationalAccess) -> float:
+        """Additional definition charge not already included by description().
+
+        Return zero if description() already charges its body. Legacy models
+        without this hook are charged description(definition.schema) once.
+        """
+        ...
+
     def description(self, term: Term, computation: ComputationalAccess) -> float: ...
     def execution(self, term: Term, observations: Observations,
                   computation: ComputationalAccess) -> float: ...

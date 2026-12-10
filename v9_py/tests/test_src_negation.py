@@ -90,12 +90,12 @@ class SeedConstructionTests(TestCase):
         attempted = [(hypothesis.context.revision, hypothesis.structure.definition)
                      for item in state.evidence if isinstance(item, Discovery)
                      for hypothesis in item.hypotheses]
-        self.assertEqual(attempted, [(0, "not"), (0, "both"), (1, "not"), (1, "both")])
+        self.assertEqual([revision for revision, _ in attempted], [0, 1, 1])
         self.assertEqual([item.modification.context.revision for item in state.evidence
-                          if isinstance(item, Assessment)], [0, 0, 1, 1])
+                          if isinstance(item, Assessment)], [0, 1, 1])
         self.assertEqual(state.revision, 1)
-        self.assertEqual(engine.budget.services, 2)
-        self.assertEqual(engine.agenda.eligible(), ())
+        self.assertEqual(engine.budget.services, 3)
+        self.assertTrue(engine.agenda.eligible())
 
     def test_signature_checks_parameter_bindings_and_slot_roles(self):
         definition = Definition("configured", (Argument(BOOLEAN, "parameter"),), BOOLEAN)

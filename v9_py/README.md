@@ -10,9 +10,11 @@ Run the minimal tasks in the new `src` learner from the directory containing `v9
 ```sh
 python -B -m v9_py.task.negation
 python -B -m v9_py.task.squaring
+python -B -m v9_py.task.reuse
+python -B -m unittest discover -s v9_py/tests -v
 ```
 
-Both tasks declare the input as incumbent, separate fit and verification partitions, the same structural costs, and a one-service budget. One investigation enumerates typed applications of the input. RCA records fit evidence and evaluates the full substitution on the verification partition. A candidate commits when its verification objective rank strictly improves, including when residual error remains. The negation task also exercises incumbent preservation with a zero CPU budget.
+The negation and squaring tasks declare the input as incumbent, separate fit and verification partitions, the same structural costs, and a one-service budget. RCA records fit evidence and evaluates the full substitution on the verification partition. A candidate commits when its verification objective rank strictly improves, including when residual error remains. The negation task also exercises incumbent preservation with a zero CPU budget.
 
 The squaring task uses seed 59 with 64 rows per partition and additive Gaussian noise with standard deviation 0.02. Its objective uses verification MSE, structural costs to break ties, and a stopping target of 0.001 MSE. The same lifecycle evaluates the square with residual prediction error.
 
@@ -22,7 +24,25 @@ The squaring task uses seed 59 with 64 rows per partition and additive Gaussian 
 | Verification | Evaluate the complete program on separate observations. The Boolean objective ranks verified exactness first and uses the structural-unit charge from Reference2. The example has one verification partition and its declared execution charge is zero. [Whole-program scoring](reference2/learner.py#L172) |
 | Development and termination | Keep the best verified improvement and increment the program revision on commitment. Offer one investigation phase at a time, check the budget before spending work, and stop on verified success. [Assessment and commitment](reference2/workflow.py#L241) · [Service accounting](reference2/workflow.py#L283) · [Exact offers and stopping](reference2/learner.py#L513) |
 
-The rebuild currently exercises typed root construction. Recursive search, fitted parameter completion, and abstraction belong to later steps. The bundled benchmarks below use the existing learner.
+The rebuild now supports progressive typed composition, contextual replacement, declared parameter enumeration and fitting, Boolean complementary matching, reconstruction through the same completion path, and typed structural abstraction with verified witness bindings. Exact and approximate objectives use the same RCA lifecycle. No domain plugin is imported by the core.
+
+The reuse task continues development after objective satisfaction until an acquired definition is used. It learns a reusable square and then predicts the fourth power with zero fitting and verification MSE. The default policy still treats objective satisfaction as sufficient stopping evidence.
+
+| Owner | Responsibility |
+| --- | --- |
+| `representation.py`, `plugins.py` | Terms, requirements, evidence and declared capabilities |
+| `computation.py` | Structural identity, binding, schema execution, scoped evaluation and contextual requirements |
+| `frontier.py` | Lazy Cartesian construction and retained structural operands |
+| `scheduler.py`, `policies.py` | Opportunity availability/accounting and RCA allocation decisions |
+| `workflow.py` | Shared construction, completion, acquisition, verification, commitment and admission |
+| `language.py` | Stable definitions, inherited catalogs and construction availability |
+| `primitives/`, `objectives/` | Value semantics, mathematical capabilities, losses and objective ranks |
+
+See the [incremental implementation report](../docs/reports/rca-unified-incremental.md) for the initial implementation and the [correctness report](../docs/reports/rca-core-correctness.md) for subsequent corrections. Acquired schemas preserve lazy execution and routed row identities. Reconstruction requirements declare their local discrepancy ordering; final commitment still uses the whole-program verification objective. Abstraction utility subtracts the definition's storage charge once, using the cost model's `definition_description()` hook to avoid charging costs already included in executable descriptions.
+
+Progressive sampling/statistic merging, constrained partial coefficient fitting and relational abstraction remain deferred. Cursors are live-run state only; every `run()` starts fresh. Observations and semantic declarations must remain immutable during a run. Capability iterators cooperate with time limits; RCA bounds candidate attempts and additional evidence acquisition per service.
+
+The sections below document the historical learner and benchmark protocol preserved in `reference2`; they do not describe the rebuilt `src` entry point. This incremental work does not claim full synthetic-suite or MNIST performance parity.
 
 ## Existing learner
 

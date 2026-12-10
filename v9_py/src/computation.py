@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 from collections.abc import Hashable, Mapping, Sequence
+from operator import index as integer_index
 from dataclasses import dataclass
 
 from .language import Language
 from .representation import (
     Application, Behavior, Input, ObservationScope, Observations, Path, Requirement,
-    Pullback, Slot, Term, TypeRef, Value,
+    Pullback, Slot, Term, TypeRef, Value, Witness,
 )
 
 
@@ -25,14 +26,25 @@ class Computation:
         Preserve argument order and repeated-slot identity; no implicit algebraic
         canonicalization or observational equivalence.
         """
-        raise NotImplementedError
+        if isinstance(term, Input):
+            return ("input", term.type)
+        if isinstance(term, Value):
+            return ("value", term.type, self.language.type_definition(term.type).value_key(term.value))
+        if isinstance(term, Slot):
+            return ("slot", term.index, term.type, term.role)
+        return ("apply", term.definition, term.type,
+                tuple(self.structural_key(argument) for argument in term.arguments))
 
     def structural_equal(self, left: Term, right: Term) -> bool:
         """Compare structural identity, not merely agreement on observations."""
-        raise NotImplementedError
+        return self.structural_key(left) == self.structural_key(right)
 
     def validate(self, term: Term, *, allow_slots: bool = False) -> TypeRef:
         """Check signatures, bindings and domain constraints; return the result type."""
+        self.unresolved(term)  # Check repeated-slot consistency across the entire term.
+        return self._validate(term, allow_slots=allow_slots)
+
+    def _validate(self, term: Term, *, allow_slots: bool) -> TypeRef:
         kind = self.language.type_definition(term.type)
         if isinstance(term, Input) and term.type != self.input_type:
             raise ValueError("Input type differs from the task")
@@ -45,27 +57,57 @@ class Computation:
             if term.type != definition.output or len(term.arguments) != len(definition.inputs):
                 raise ValueError(f"Invalid signature for {term.definition}")
             for argument, formal in zip(term.arguments, definition.inputs, strict=True):
-                if self.validate(argument, allow_slots=allow_slots) != formal.type:
+                if self._validate(argument, allow_slots=allow_slots) != formal.type:
                     raise ValueError(f"Invalid argument type for {term.definition}")
                 if isinstance(argument, Slot):
                     if argument.role != formal.role:
                         raise ValueError(f"Invalid slot role for {term.definition}")
                 elif formal.role == "parameter" and not isinstance(argument, Value):
                     raise ValueError(f"Expected a bound parameter value for {term.definition}")
-            if definition.admissible is not None and not definition.admissible(term.arguments):
+            if (definition.admissible is not None and not self.unresolved(term)
+                    and not definition.admissible(term.arguments)):
                 raise ValueError(f"Inadmissible arguments for {term.definition}")
         return term.type
 
     def unresolved(self, term: Term) -> tuple[Slot, ...]:
         """List distinct unresolved arguments in their local binding scope."""
-        raise NotImplementedError
+        slots = {}
+        for _, node in self.occurrences(term):
+            if isinstance(node, Slot):
+                if node.index < 0 or node.role not in ("operand", "parameter"):
+                    raise ValueError("Invalid slot")
+                prior = slots.setdefault(node.index, node)
+                if (prior.type, prior.role) != (node.type, node.role):
+                    raise ValueError("Conflicting repeated slot")
+        return tuple(slots.values())
 
     def bind(self, term: Term, bindings: Mapping[int, Term]) -> Term:
         """Substitute typed slots consistently, allowing partial binding.
 
         Repeated slots share a binding; nested schemas retain their own scope.
         """
-        raise NotImplementedError
+        slots = {slot.index: slot for slot in self.unresolved(term)}
+        if bindings.keys() - slots.keys():
+            raise ValueError("Unknown binding slot")
+        for index, value in bindings.items():
+            slot = slots[index]
+            if self.validate(value, allow_slots=True) != slot.type:
+                raise ValueError("Binding has the wrong type")
+            if isinstance(value, Slot) and value.role != slot.role:
+                raise ValueError("Binding has the wrong slot role")
+            if slot.role == "parameter" and not isinstance(value, (Value, Slot)):
+                raise ValueError("A parameter binding must be a literal or parameter slot")
+
+        def replace(node):
+            if isinstance(node, Slot):
+                return bindings.get(node.index, node)
+            if isinstance(node, Application):
+                return Application(node.definition, tuple(map(replace, node.arguments)), node.type)
+            return node
+
+        result = replace(term)  # Simultaneous substitution; never recurse into caller bindings.
+        self.validate(result, allow_slots=True)
+        return result
 
     def instantiate(self, application: Application) -> Term:
         """Bind an acquired schema's formal arguments, preserving its meaning.
@@ -73,7 +115,58 @@ class Computation:
         Formal slots must not capture unresolved caller slots. Repeated formal
         arguments share a binding, including when deriving joint requirements.
         """
-        raise NotImplementedError
+        self.validate(application, allow_slots=True)
+        definition = self.language.definition(application.definition)
+        if definition.schema is None:
+            raise ValueError("Only acquired schemas can be instantiated")
+        slots = self.unresolved(definition.schema)
+        for slot in slots:
+            if (slot.index >= len(definition.inputs)
+                    or (slot.type, slot.role) != (definition.inputs[slot.index].type,
+                                                 definition.inputs[slot.index].role)):
+                raise ValueError("Schema slot differs from its signature")
+        return self.bind(definition.schema, {slot.index: application.arguments[slot.index]
+                                             for slot in slots})
+
+    def occurrences(self, term: Term, path: Path = ()):
+        """Walk explicit syntax only; nested definitions retain their formal scope."""
+        yield path, term
+        if isinstance(term, Application):
+            for index, argument in enumerate(term.arguments):
+                yield from self.occurrences(argument, path + (index,))
+
+    def generalize(self, terms: tuple[Term, ...]):
+        """Typed structural anti-unification; equal variation columns share a slot."""
+        if not terms:
+            raise ValueError("Generalization requires witnesses")
+        columns = {}
+        bindings = [dict() for _ in terms]
+
+        def build(nodes, role="operand"):
+            first = nodes[0]
+            if any(node.type != first.type for node in nodes):
+                raise ValueError("Cannot generalize different types")
+            if isinstance(first, Application) and all(
+                    isinstance(node, Application) and node.definition == first.definition for node in nodes):
+                definition = self.language.definition(first.definition)
+                arguments = tuple(build(tuple(node.arguments[i] for node in nodes), formal.role)
+                                  for i, formal in enumerate(definition.inputs))
+                return Application(first.definition, arguments, first.type)
+            keys = tuple(self.structural_key(node) for node in nodes)
+            if isinstance(first, Value) and len(set(keys)) == 1:
+                return first
+            key = role, keys
+            slot = columns.setdefault(key, Slot(len(columns), first.type, role))
+            for mapping, node in zip(bindings, nodes, strict=True):
+                mapping[slot.index] = node
+            return slot
+
+        for term in terms:
+            self.validate(term)
+        schema = build(terms)
+        witnesses = tuple(Witness(term, tuple(mapping.items()))
+                          for term, mapping in zip(terms, bindings, strict=True))
+        return schema, witnesses
 
     def child_at(self, term: Term, path: Path) -> Term:
         """Address a structural occurrence, independent of its data type."""
@@ -108,24 +201,34 @@ class Computation:
         self.validate(term)
         if scope is None:
             scope = observations.scope
-        if scope != observations.scope:
-            raise NotImplementedError("This pass evaluates the supplied observation scope")
+        observations = self.select_observations(observations, scope)
         size = self.language.type_definition(self.input_type).row_count(observations.inputs)
         return self._evaluate(term, observations, size)
 
-    def _evaluate(self, term: Term, observations: Observations, size: int) -> Behavior:
+    def _evaluate(self, term: Term, observations: Observations, size: int,
+                  overrides=None, path=(), bindings=None) -> Behavior:
         kind = self.language.type_definition(term.type)
-        if isinstance(term, Input):
+        if overrides is not None and path in overrides:
+            values = self.select_behavior(overrides[path], observations.scope).values
+        elif isinstance(term, Input):
             values = observations.inputs
+        elif isinstance(term, Slot) and bindings is not None:
+            bound = bindings[term.index].get(observations.scope)
+            values = kind.broadcast(bound.value, size) if isinstance(bound, Value) else bound.values
         elif isinstance(term, Value):
             if kind.broadcast is None:
                 raise ValueError(f"No literal broadcast for {term.type!r}")
             values = kind.broadcast(term.value, size)
         elif isinstance(term, Application):
-            execute = self.language.definition(term.definition).execute
-            if execute is None:
-                raise NotImplementedError("This pass executes primitive applications")
-            values = execute(_Invocation(term, observations, self, size))
+            definition = self.language.definition(term.definition)
+            invocation = _Invocation(term, observations, self, size, overrides, path, bindings)
+            if definition.execute is None:
+                if definition.schema is None:
+                    raise ValueError("Definition has neither execution nor schema")
+                arguments = {i: _Binding(invocation, i) for i in range(len(term.arguments))}
+                values = self._evaluate(definition.schema, observations, size, bindings=arguments).values
+            else:
+                values = definition.execute(invocation)
         else:
             raise ValueError("Cannot evaluate an unresolved slot")
         if kind.row_count(values) != size:
@@ -134,11 +237,63 @@ class Computation:
 
     def behavior_equal(self, left: Behavior, right: Behavior) -> bool:
         """Check aligned scope and type, then invoke domain observation equality."""
-        raise NotImplementedError
+        if left.scope != right.scope or left.structure.type != right.structure.type:
+            return False
+        equal = self.language.type_definition(left.structure.type).behavior_equal
+        if equal is None:
+            raise NotImplementedError("The type does not declare observational equality")
+        return bool(equal(left.values, right.values))
 
     def behavior_key(self, behavior: Behavior) -> Hashable | None:
         """Return an optional scoped semantic index key, not structural identity."""
-        raise NotImplementedError
+        key = self.language.type_definition(behavior.structure.type).behavior_key
+        return None if key is None else (behavior.scope, behavior.structure.type, key(behavior.values))
+
+    def context_key(self, root: Term, path: Path) -> Hashable:
+        """Only the surroundings of the hole determine its deferred requirement."""
+        hole = Slot(0, self.child_at(root, path).type, "operand")
+        return self.structural_key(self.substitute(root, path, hole))
+
+    @staticmethod
+    def row_positions(original, scope, size, *, allow_empty=False):
+        rows = original.rows if original.rows is not None else tuple(range(size))
+        if len(rows) != size or len(set(rows)) != size:
+            raise ValueError("Observation rows do not align")
+        if scope == original:
+            return tuple(range(size))
+        if (scope.partition != original.partition or scope.rows is None
+                or (not scope.rows and not allow_empty) or len(set(scope.rows)) != len(scope.rows)):
+            raise ValueError("Invalid observation subset")
+        positions = {row: index for index, row in enumerate(rows)}
+        try:
+            return tuple(positions[row] for row in scope.rows)
+        except KeyError as error:
+            raise ValueError("Requested row is outside the observation partition") from error
+
+    def select_behavior(self, behavior, scope):
+        kind = self.language.type_definition(behavior.structure.type)
+        positions = self.row_positions(behavior.scope, scope, kind.row_count(behavior.values), allow_empty=True)
+        if behavior.scope == scope:
+            return behavior
+        if kind.select_rows is None:
+            raise NotImplementedError("The type does not declare row selection")
+        return Behavior(behavior.structure, scope, kind.select_rows(behavior.values, positions))
+
+    def select_observations(self, observations, scope, target_type=None, *, allow_empty=False):
+        kind = self.language.type_definition(self.input_type)
+        positions = self.row_positions(observations.scope, scope, kind.row_count(observations.inputs),
+                                       allow_empty=allow_empty)
+        if scope == observations.scope:
+            return observations
+        if kind.select_rows is None:
+            raise NotImplementedError("The input type does not declare row selection")
+        targets = observations.targets
+        if target_type is not None:
+            target_kind = self.language.type_definition(target_type)
+            if target_kind.select_rows is None:
+                raise NotImplementedError("The target type does not declare row selection")
+            targets = target_kind.select_rows(targets, positions)
+        return Observations(scope, kind.select_rows(observations.inputs, positions), targets)
 
     def pullback(self, application: Application, requirement: Requirement,
                  operand: int, known: Mapping[int, Behavior | Value]) -> Pullback | None:
@@ -148,7 +303,8 @@ class Computation:
         Do not assume independent occurrences for repeated formal arguments.
         This does not prescribe a rule selection algorithm.
         """
-        raise NotImplementedError
+        method = self.language.definition(application.definition).pullback
+        return None if method is None else method(requirement, operand, known)
 
     def derive_requirement(self, root: Term, path: Path, requirement: Requirement,
                            observations: Observations) -> Requirement:
@@ -157,9 +313,68 @@ class Computation:
         Use applicable mathematical properties or deferred context evaluation.
         Preserve observation alignment and inactive-route semantics. The exact
         contextual loss is the reference; shortcuts must state their guarantees.
-        No propagation, evaluation or solver algorithm is implemented here.
+        Generic replay supplies the authoritative local loss. Optional plugin
+        pullbacks supply specialized fitting targets with explicit guarantees.
         """
-        raise NotImplementedError
+        if requirement.scope != observations.scope or requirement.output_type != root.type:
+            raise ValueError("Root requirement must match the computation and observation scope")
+        selected = self.child_at(root, path)
+        for depth, index in enumerate(path):
+            parent = self.child_at(root, path[:depth])
+            if self.language.definition(parent.definition).inputs[index].role == "parameter":
+                raise ValueError("Parameter requirements need declared completion")
+        size = self.language.type_definition(self.input_type).row_count(observations.inputs)
+
+        def loss(values):
+            override = Behavior(selected, observations.scope, values)
+            if self.language.type_definition(selected.type).row_count(values) != size:
+                raise ValueError("Replacement rows do not align with the requirement")
+            behavior = self._evaluate(root, observations, size, {path: override})
+            return requirement.loss(behavior.values)
+
+        specialized = requirement
+        guarantee = "loss"
+        node = root
+        for index in path:
+            definition = self.language.definition(node.definition)
+            if definition.pullback is None:
+                specialized = None
+                break
+            invocation = _Invocation(node, observations, self, size)
+            try:
+                pulled = self.pullback(node, specialized, index, _KnownArguments(invocation, index))
+            except (ValueError, FloatingPointError):
+                # A sibling may be defined only on its active route. Replay stays authoritative.
+                pulled = None
+            if pulled is None:
+                specialized = None
+                break
+            if (pulled.requirement.scope != observations.scope
+                    or pulled.requirement.output_type != node.arguments[index].type
+                    or pulled.guarantee not in ("loss", "minimizer", "surrogate")):
+                raise ValueError("Pullback returned an incompatible requirement or guarantee")
+            specialized = pulled.requirement
+            # Restricting a minimizer-equivalent function through another operation
+            # need not preserve its minimizer; only loss equality composes without qualification.
+            guarantee = pulled.guarantee if guarantee == "loss" else "surrogate"
+            node = node.arguments[index]
+        specialization = None if specialized is None else Pullback(specialized, guarantee)
+        return ContextualRequirement(observations.scope, selected.type, loss, specialization, requirement)
+
+
+@dataclass(frozen=True, slots=True)
+class ContextualRequirement:
+    scope: ObservationScope
+    output_type: TypeRef
+    evaluator: object
+    specialization: Pullback | None = None
+    parent: Requirement | None = None
+
+    def rank(self, loss, description_cost, execution_cost):
+        return self.parent.rank(loss, description_cost, execution_cost)
+
+    def loss(self, outputs):
+        return self.evaluator(outputs)
 
 
 @dataclass(frozen=True, slots=True)
@@ -168,18 +383,67 @@ class _Invocation:
     observations: Observations
     computation: Computation
     size: int
+    overrides: object = None
+    path: Path = ()
+    bindings: object = None
 
     @property
     def scope(self) -> ObservationScope:
         return self.observations.scope
 
     def argument(self, index: int, scope: ObservationScope | None = None) -> Behavior | Value:
-        if scope is not None and scope != self.scope:
-            raise NotImplementedError("This pass evaluates the supplied observation scope")
-        term = self.application.arguments[index]
-        if isinstance(term, Value):
-            return term
-        return self.computation._evaluate(term, self.observations, self.size)
+        scope = self.scope if scope is None else scope
+        observations = self.computation.select_observations(self.observations, scope, allow_empty=True)
+        size = self.computation.language.type_definition(self.computation.input_type).row_count(observations.inputs)
+        term = self.computation._argument(self.application, index)
+        path = self.path + (index,)
+        if self.overrides is None or path not in self.overrides:
+            if isinstance(term, Value):
+                return term
+            if isinstance(term, Slot) and self.bindings is not None:
+                return self.bindings[term.index].get(scope)
+        return self.computation._evaluate(term, observations, size, self.overrides, path, self.bindings)
 
     def subset(self, positions: Sequence[int]) -> ObservationScope:
-        raise NotImplementedError("Conditional row selection is outside this pass")
+        try:
+            positions = tuple(integer_index(position) for position in positions)
+        except TypeError as error:
+            raise ValueError("Subset positions must be integers") from error
+        if len(set(positions)) != len(positions) or any(i < 0 or i >= self.size for i in positions):
+            raise ValueError("Invalid subset positions")
+        rows = self.scope.rows if self.scope.rows is not None else tuple(range(self.size))
+        return ObservationScope(self.scope.partition, tuple(rows[i] for i in positions))
+
+
+@dataclass(frozen=True, slots=True)
+class _Binding:
+    """A formal captures its caller's environment, not eagerly evaluated values."""
+    invocation: _Invocation
+    index: int
+
+    def get(self, scope):
+        return self.invocation.argument(self.index, scope)
+
+
+class _KnownArguments(Mapping):
+    """Pullbacks request only the siblings they need, preserving parameter roles."""
+    def __init__(self, invocation, omitted):
+        self.invocation, self.omitted = invocation, omitted
+
+    def __iter__(self):
+        return (i for i in range(len(self.invocation.application.arguments)) if i != self.omitted)
+
+    def __len__(self):
+        return len(self.invocation.application.arguments) - 1
+
+    def __getitem__(self, index):
+        if index not in self:
+            raise KeyError(index)
+        argument = self.invocation.argument(index)
+        formal = self.invocation.computation.language.definition(self.invocation.application.definition).inputs[index]
+        if isinstance(argument, Value) and formal.role == "operand":
+            return self.invocation.computation.evaluate(argument, self.invocation.observations)
+        return argument
+
+    def __contains__(self, index):
+        return isinstance(index, int) and 0 <= index < len(self.invocation.application.arguments) and index != self.omitted
