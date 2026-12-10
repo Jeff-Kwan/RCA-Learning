@@ -1,0 +1,227 @@
+RAM enforcement: Linux setrlimit RLIMIT_AS (virtual address space). Peak RAM is Linux VmHWM (resident bytes).
+Task / configuration | Train error | Clean/test error | Cost | Time | Peak RAM | Stop reason
+B01 / full / fresh | 2 → 0 | – | 0 → 1 | 100.000 ms | 6.30 MiB | time limit
+  bit 0 = n21 = XOR(x0, x1); n21
+    op12 = n3 = SELECT(p0, p1, p2); n4 = NOT(n3); n4
+    op13 = n3 = SELECT(p1, p1, p2); n4 = LUT2[0x1](p0, n3); n4
+    op14 = n3 = SELECT(p1, p1, p2); n4 = LUT2[0x2](p0, n3); n4
+    op15 = n3 = SELECT(p1, p1, p2); n4 = LUT2[0x4](p0, n3); n4
+    op16 = n3 = SELECT(p1, p1, p2); n4 = XOR(p0, n3); n4
+    op17 = n3 = SELECT(p1, p1, p2); n4 = LUT2[0x7](p0, n3); n4
+    op18 = n3 = SELECT(p1, p1, p2); n4 = AND(p0, n3); n4
+    op19 = n3 = SELECT(p1, p1, p2); n4 = LUT2[0x9](p0, n3); n4
+    op20 = n3 = SELECT(p1, p1, p2); n4 = LUT2[0xB](p0, n3); n4
+    op21 = n3 = SELECT(p1, p1, p2); n4 = LUT2[0xD](p0, n3); n4
+    op22 = n3 = SELECT(p1, p1, p2); n4 = OR(p0, n3); n4
+    op23 = n3 = LUT2[0x2](p1, p2); n4 = LUT2[0x1](p0, n3); n4
+    op24 = n3 = LUT2[0x2](p1, p2); n4 = LUT2[0x2](p0, n3); n4
+    op25 = n3 = LUT2[0x2](p1, p2); n4 = LUT2[0x4](p0, n3); n4
+    op26 = n3 = LUT2[0x2](p1, p2); n4 = XOR(p0, n3); n4
+    op27 = n3 = LUT2[0x2](p1, p2); n4 = LUT2[0x7](p0, n3); n4
+    op28 = n3 = LUT2[0x2](p1, p2); n4 = AND(p0, n3); n4
+    op29 = n3 = LUT2[0x2](p1, p2); n4 = LUT2[0x9](p0, n3); n4
+    op30 = n3 = LUT2[0x2](p1, p2); n4 = LUT2[0xB](p0, n3); n4
+    op31 = n3 = LUT2[0x2](p1, p2); n4 = LUT2[0xD](p0, n3); n4
+    op32 = n3 = LUT2[0x2](p1, p2); n4 = OR(p0, n3); n4
+    op33 = n3 = LUT2[0x4](p1, p2); n4 = LUT2[0x1](p0, n3); n4
+    op34 = n3 = LUT2[0x4](p1, p2); n4 = LUT2[0x2](p0, n3); n4
+    op35 = n3 = LUT2[0x4](p1, p2); n4 = LUT2[0x4](p0, n3); n4
+    op36 = n3 = LUT2[0x4](p1, p2); n4 = XOR(p0, n3); n4
+    op37 = n3 = LUT2[0x4](p1, p2); n4 = LUT2[0x7](p0, n3); n4
+    op38 = n3 = LUT2[0x4](p1, p2); n4 = AND(p0, n3); n4
+    op39 = n3 = LUT2[0x4](p1, p2); n4 = LUT2[0x9](p0, n3); n4
+    op40 = n3 = LUT2[0x4](p1, p2); n4 = LUT2[0xB](p0, n3); n4
+    op41 = n3 = LUT2[0x4](p1, p2); n4 = LUT2[0xD](p0, n3); n4
+    op42 = n3 = LUT2[0x4](p1, p2); n4 = OR(p0, n3); n4
+    op43 = n3 = XOR(p1, p2); n4 = LUT2[0x1](p0, n3); n4
+    op44 = n3 = XOR(p1, p2); n4 = LUT2[0x2](p0, n3); n4
+    op45 = n3 = XOR(p1, p2); n4 = LUT2[0x4](p0, n3); n4
+    op46 = n3 = XOR(p1, p2); n4 = XOR(p0, n3); n4
+    op47 = n3 = XOR(p1, p2); n4 = LUT2[0x7](p0, n3); n4
+    op48 = n3 = XOR(p1, p2); n4 = AND(p0, n3); n4
+    op49 = n3 = XOR(p1, p2); n4 = LUT2[0x9](p0, n3); n4
+    op50 = n3 = XOR(p1, p2); n4 = LUT2[0xB](p0, n3); n4
+    op51 = n3 = XOR(p1, p2); n4 = LUT2[0xD](p0, n3); n4
+    op52 = n3 = XOR(p1, p2); n4 = OR(p0, n3); n4
+    op53 = n3 = NOT(p2); n4 = SELECT(p0, p1, n3); n4
+    op54 = n2 = NOT(p1); n4 = SELECT(p0, n2, p2); n4
+    op55 = n1 = NOT(p0); n4 = SELECT(n1, p1, p2); n4
+    op56 = n3 = LUT2[0x7](p1, p2); n4 = LUT2[0x1](p0, n3); n4
+    op57 = n3 = LUT2[0x7](p1, p2); n4 = LUT2[0x2](p0, n3); n4
+    op58 = n3 = LUT2[0x7](p1, p2); n4 = LUT2[0x4](p0, n3); n4
+    op59 = n3 = LUT2[0x7](p1, p2); n4 = XOR(p0, n3); n4
+    op60 = n3 = LUT2[0x7](p1, p2); n4 = LUT2[0x7](p0, n3); n4
+    op61 = n3 = LUT2[0x7](p1, p2); n4 = AND(p0, n3); n4
+    op62 = n3 = LUT2[0x7](p1, p2); n4 = LUT2[0x9](p0, n3); n4
+    op63 = n3 = LUT2[0x7](p1, p2); n4 = LUT2[0xB](p0, n3); n4
+    op64 = n3 = LUT2[0x7](p1, p2); n4 = LUT2[0xD](p0, n3); n4
+    op65 = n3 = LUT2[0x7](p1, p2); n4 = OR(p0, n3); n4
+B02 / full / fresh | 8 → 8 | – | 0 → 0 | 100.001 ms | 6.57 MiB | time limit
+  bit 0 = x0
+B02 / no-abstract / fresh | 8 → 8 | – | 0 → 0 | 100.000 ms | 10.98 MiB | time limit
+  bit 0 = x0
+B02 / root-only / fresh | 8 → 8 | – | 0 → 0 | 100.011 ms | 6.47 MiB | time limit
+  bit 0 = x0
+B03 / full / fresh | 2 → 0 | – | 0 → 1 | 100.001 ms | 6.58 MiB | time limit
+  bit 0 = n90 = SELECT(x0, x1, x2); n90
+    op12 = n3 = SELECT(p1, p1, p2); n4 = LUT2[0x1](p0, n3); n4
+    op13 = n3 = SELECT(p1, p1, p2); n4 = LUT2[0x2](p0, n3); n4
+    op14 = n3 = SELECT(p1, p1, p2); n4 = LUT2[0x4](p0, n3); n4
+    op15 = n3 = SELECT(p1, p1, p2); n4 = XOR(p0, n3); n4
+    op16 = n3 = SELECT(p1, p1, p2); n4 = LUT2[0x7](p0, n3); n4
+    op17 = n3 = SELECT(p1, p1, p2); n4 = AND(p0, n3); n4
+    op18 = n3 = SELECT(p1, p1, p2); n4 = LUT2[0x9](p0, n3); n4
+    op19 = n3 = SELECT(p1, p1, p2); n4 = LUT2[0xB](p0, n3); n4
+    op20 = n3 = SELECT(p1, p1, p2); n4 = LUT2[0xD](p0, n3); n4
+    op21 = n3 = SELECT(p1, p1, p2); n4 = OR(p0, n3); n4
+    op22 = n3 = SELECT(p0, p1, p2); n4 = NOT(n3); n4
+    op23 = n3 = LUT2[0x2](p1, p2); n4 = LUT2[0x1](p0, n3); n4
+    op24 = n3 = LUT2[0x2](p1, p2); n4 = LUT2[0x2](p0, n3); n4
+    op25 = n3 = LUT2[0x2](p1, p2); n4 = LUT2[0x4](p0, n3); n4
+    op26 = n3 = LUT2[0x2](p1, p2); n4 = XOR(p0, n3); n4
+    op27 = n3 = LUT2[0x2](p1, p2); n4 = LUT2[0x7](p0, n3); n4
+    op28 = n3 = LUT2[0x2](p1, p2); n4 = AND(p0, n3); n4
+    op29 = n3 = LUT2[0x2](p1, p2); n4 = LUT2[0x9](p0, n3); n4
+    op30 = n3 = LUT2[0x2](p1, p2); n4 = LUT2[0xB](p0, n3); n4
+    op31 = n3 = LUT2[0x2](p1, p2); n4 = LUT2[0xD](p0, n3); n4
+    op32 = n3 = LUT2[0x2](p1, p2); n4 = OR(p0, n3); n4
+    op33 = n3 = LUT2[0x4](p1, p2); n4 = LUT2[0x1](p0, n3); n4
+    op34 = n3 = LUT2[0x4](p1, p2); n4 = LUT2[0x2](p0, n3); n4
+    op35 = n3 = LUT2[0x4](p1, p2); n4 = LUT2[0x4](p0, n3); n4
+    op36 = n3 = LUT2[0x4](p1, p2); n4 = XOR(p0, n3); n4
+    op37 = n3 = LUT2[0x4](p1, p2); n4 = LUT2[0x7](p0, n3); n4
+    op38 = n3 = LUT2[0x4](p1, p2); n4 = AND(p0, n3); n4
+    op39 = n3 = LUT2[0x4](p1, p2); n4 = LUT2[0x9](p0, n3); n4
+    op40 = n3 = LUT2[0x4](p1, p2); n4 = LUT2[0xB](p0, n3); n4
+    op41 = n3 = LUT2[0x4](p1, p2); n4 = LUT2[0xD](p0, n3); n4
+    op42 = n3 = LUT2[0x4](p1, p2); n4 = OR(p0, n3); n4
+    op43 = n3 = XOR(p1, p2); n4 = LUT2[0x1](p0, n3); n4
+    op44 = n3 = XOR(p1, p2); n4 = LUT2[0x2](p0, n3); n4
+    op45 = n3 = XOR(p1, p2); n4 = LUT2[0x4](p0, n3); n4
+    op46 = n3 = XOR(p1, p2); n4 = XOR(p0, n3); n4
+    op47 = n3 = XOR(p1, p2); n4 = LUT2[0x7](p0, n3); n4
+    op48 = n3 = XOR(p1, p2); n4 = AND(p0, n3); n4
+    op49 = n3 = XOR(p1, p2); n4 = LUT2[0x9](p0, n3); n4
+    op50 = n3 = XOR(p1, p2); n4 = LUT2[0xB](p0, n3); n4
+B04 / full / fresh | 12 → 4 | – | 0 → 2 | 100.001 ms | 6.29 MiB | time limit
+  bit 0 = n188 = SELECT(x0, x2, x1); n684 = XOR(x1, n188); n684
+    op12 = n3 = SELECT(p1, p2, p0); n4 = XOR(p0, n3); n4
+    op13 = n4 = SELECT(p1, p2, p3); n5 = XOR(p0, n4); n5
+B04 / no-abstract / fresh | 12 → 2 | – | 0 → 4 | 100.000 ms | 11.41 MiB | time limit
+  bit 0 = n313 = LUT2[0x7](x3, x4); n10938 = LUT2[0xD](x0, n313); n79537 = SELECT(n10938, x2, x1); n79538 = XOR(x1, n79537); n79538
+B04 / root-only / fresh | 12 → 4 | – | 0 → 2 | 100.000 ms | 6.29 MiB | time limit
+  bit 0 = n120 = XOR(x1, x2); n4562 = AND(x0, n120); n4562
+B05 / full / fresh | 8 → 0 | – | 0 → 2 | 100.000 ms | 6.86 MiB | time limit
+  bit 0 = n25 = LUT2[0x7](x0, x1); n5223 = LUT2[0x9](n25, x2); n5223
+    op12 = n3 = SELECT(p1, p1, p2); n4 = LUT2[0x1](p0, n3); n4
+    op13 = n3 = SELECT(p1, p1, p2); n4 = LUT2[0x2](p0, n3); n4
+    op14 = n3 = SELECT(p1, p1, p2); n4 = LUT2[0x4](p0, n3); n4
+    op15 = n3 = SELECT(p1, p1, p2); n4 = XOR(p0, n3); n4
+    op16 = n3 = SELECT(p1, p1, p2); n4 = LUT2[0x7](p0, n3); n4
+    op17 = n3 = SELECT(p1, p1, p2); n4 = AND(p0, n3); n4
+    op18 = n3 = SELECT(p1, p1, p2); n4 = LUT2[0x9](p0, n3); n4
+    op19 = n3 = SELECT(p1, p1, p2); n4 = LUT2[0xB](p0, n3); n4
+    op20 = n3 = SELECT(p1, p1, p2); n4 = LUT2[0xD](p0, n3); n4
+    op21 = n3 = SELECT(p1, p1, p2); n4 = OR(p0, n3); n4
+    op22 = n3 = SELECT(p0, p1, p2); n4 = NOT(n3); n4
+A01 / full / fresh | 20 → 6 | – | 0 → 3 | 100.001 ms | 5.79 MiB | time limit
+  bit 0 = n35 = XOR(x0, x2); n35
+  bit 1 = n119 = XOR(x1, x3); n119
+  bit 2 = n121 = AND(x1, x3); n121
+F01-complete / full / fresh | 24 → 10 | – | 0 → 6 | 100.024 ms | 6.88 MiB | time limit
+  bit 0 = x0
+  bit 1 = 0
+  bit 2 = n21 = LUT2[0x2](x0, x1); n21
+  bit 3 = n104 = LUT2[0x1](x1, x2); n3862 = LUT2[0x4](x0, n104); n3862
+  bit 4 = n235 = SELECT(x0, x3, x1); n1252 = LUT2[0x2](n235, x2); n1252
+  bit 5 = x1
+  bit 6 = x3
+  bit 7 = n193 = AND(x2, x3); n193
+F01-incomplete / full / fresh | 14 → 3 | test 5 | 0 → 8 | 100.000 ms | 6.99 MiB | time limit
+  bit 0 = x0
+  bit 1 = 0
+  bit 2 = n21 = LUT2[0x2](x0, x1); n21
+  bit 3 = n22 = LUT2[0x4](x0, x1); n157 = AND(n22, x2); n157
+  bit 4 = n235 = SELECT(x0, x3, x1); n1360 = LUT2[0x2](n235, x2); n1360
+  bit 5 = x1
+  bit 6 = n105 = LUT2[0x2](x1, x2); n696 = LUT2[0x2](n105, x3); n696
+  bit 7 = n193 = AND(x2, x3); n193
+N01 / full / fresh | 80 → 32 | clean 0 | 0 → 2 | 100.000 ms | 6.98 MiB | time limit
+  bit 0 = n25 = LUT2[0x7](x0, x1); n5223 = LUT2[0x9](n25, x2); n5223
+N02 / full / fresh | 69 → 20 | clean 0 | 0 → 2 | 100.000 ms | 7.16 MiB | time limit
+  bit 0 = n25 = LUT2[0x7](x0, x1); n5223 = LUT2[0x9](n25, x2); n5223
+G01 / full / fresh | 5 → 2 | – | 0 → 3 | 100.001 ms | 6.61 MiB | time limit
+  bit 0 = n192 = LUT2[0x7](x2, x3); n6784 = LUT2[0xD](x0, n192); n30841 = AND(n6784, x1); n30841
+    op12 = n3 = SELECT(p1, p1, p2); n4 = LUT2[0x1](p0, n3); n4
+    op13 = n3 = SELECT(p1, p1, p2); n4 = LUT2[0x2](p0, n3); n4
+    op14 = n3 = SELECT(p1, p1, p2); n4 = LUT2[0x4](p0, n3); n4
+    op15 = n3 = SELECT(p1, p1, p2); n4 = XOR(p0, n3); n4
+    op16 = n3 = SELECT(p1, p1, p2); n4 = LUT2[0x7](p0, n3); n4
+    op17 = n3 = SELECT(p1, p1, p2); n4 = AND(p0, n3); n4
+    op18 = n3 = SELECT(p1, p1, p2); n4 = LUT2[0x9](p0, n3); n4
+    op19 = n3 = SELECT(p1, p1, p2); n4 = LUT2[0xB](p0, n3); n4
+    op20 = n3 = SELECT(p1, p1, p2); n4 = LUT2[0xD](p0, n3); n4
+    op21 = n3 = SELECT(p1, p1, p2); n4 = OR(p0, n3); n4
+    op22 = n3 = SELECT(p0, p1, p2); n4 = NOT(n3); n4
+G01 / no-abstract / fresh | 5 → 1 | – | 0 → 4 | 100.001 ms | 11.00 MiB | time limit
+  bit 0 = n192 = LUT2[0x7](x2, x3); n6784 = LUT2[0xD](x0, n192); n27 = LUT2[0xB](x0, x1); n61713 = AND(n6784, n27); n61713
+G01 / root-only / fresh | 5 → 3 | – | 0 → 1 | 100.000 ms | 6.41 MiB | time limit
+  bit 0 = n25 = AND(x0, x1); n25
+    op12 = n3 = SELECT(p1, p1, p2); n4 = LUT2[0x1](p0, n3); n4
+    op13 = n3 = SELECT(p1, p1, p2); n4 = LUT2[0x2](p0, n3); n4
+    op14 = n3 = SELECT(p1, p1, p2); n4 = LUT2[0x4](p0, n3); n4
+    op15 = n3 = SELECT(p1, p1, p2); n4 = XOR(p0, n3); n4
+    op16 = n3 = SELECT(p1, p1, p2); n4 = LUT2[0x7](p0, n3); n4
+    op17 = n3 = SELECT(p1, p1, p2); n4 = AND(p0, n3); n4
+    op18 = n3 = SELECT(p1, p1, p2); n4 = LUT2[0x9](p0, n3); n4
+    op19 = n3 = SELECT(p1, p1, p2); n4 = LUT2[0xB](p0, n3); n4
+    op20 = n3 = SELECT(p1, p1, p2); n4 = LUT2[0xD](p0, n3); n4
+    op21 = n3 = SELECT(p1, p1, p2); n4 = OR(p0, n3); n4
+    op22 = n3 = SELECT(p0, p1, p2); n4 = NOT(n3); n4
+    op23 = n3 = LUT2[0x2](p1, p2); n4 = LUT2[0x1](p0, n3); n4
+    op24 = n3 = LUT2[0x2](p1, p2); n4 = LUT2[0x2](p0, n3); n4
+    op25 = n3 = LUT2[0x2](p1, p2); n4 = LUT2[0x4](p0, n3); n4
+    op26 = n3 = LUT2[0x2](p1, p2); n4 = XOR(p0, n3); n4
+    op27 = n3 = LUT2[0x2](p1, p2); n4 = LUT2[0x7](p0, n3); n4
+    op28 = n3 = LUT2[0x2](p1, p2); n4 = AND(p0, n3); n4
+    op29 = n3 = LUT2[0x2](p1, p2); n4 = LUT2[0x9](p0, n3); n4
+    op30 = n3 = LUT2[0x2](p1, p2); n4 = LUT2[0xB](p0, n3); n4
+    op31 = n3 = LUT2[0x2](p1, p2); n4 = LUT2[0xD](p0, n3); n4
+    op32 = n3 = LUT2[0x2](p1, p2); n4 = OR(p0, n3); n4
+    op33 = n3 = LUT2[0x4](p1, p2); n4 = LUT2[0x1](p0, n3); n4
+    op34 = n3 = LUT2[0x4](p1, p2); n4 = LUT2[0x2](p0, n3); n4
+    op35 = n3 = LUT2[0x4](p1, p2); n4 = LUT2[0x4](p0, n3); n4
+    op36 = n3 = LUT2[0x4](p1, p2); n4 = XOR(p0, n3); n4
+    op37 = n3 = LUT2[0x4](p1, p2); n4 = LUT2[0x7](p0, n3); n4
+    op38 = n3 = LUT2[0x4](p1, p2); n4 = AND(p0, n3); n4
+    op39 = n3 = LUT2[0x4](p1, p2); n4 = LUT2[0x9](p0, n3); n4
+    op40 = n3 = LUT2[0x4](p1, p2); n4 = LUT2[0xB](p0, n3); n4
+    op41 = n3 = LUT2[0x4](p1, p2); n4 = LUT2[0xD](p0, n3); n4
+    op42 = n3 = LUT2[0x4](p1, p2); n4 = OR(p0, n3); n4
+    op43 = n3 = XOR(p1, p2); n4 = LUT2[0x1](p0, n3); n4
+    op44 = n3 = XOR(p1, p2); n4 = LUT2[0x2](p0, n3); n4
+    op45 = n3 = XOR(p1, p2); n4 = LUT2[0x4](p0, n3); n4
+    op46 = n3 = XOR(p1, p2); n4 = XOR(p0, n3); n4
+    op47 = n3 = XOR(p1, p2); n4 = LUT2[0x7](p0, n3); n4
+    op48 = n3 = XOR(p1, p2); n4 = AND(p0, n3); n4
+    op49 = n3 = XOR(p1, p2); n4 = LUT2[0x9](p0, n3); n4
+    op50 = n3 = XOR(p1, p2); n4 = LUT2[0xB](p0, n3); n4
+    op51 = n3 = XOR(p1, p2); n4 = LUT2[0xD](p0, n3); n4
+    op52 = n3 = XOR(p1, p2); n4 = OR(p0, n3); n4
+L01-T3 / full / fresh | 16 → 16 | – | 0 → 0 | 100.001 ms | 6.45 MiB | time limit
+  bit 0 = 0
+L01-T3 / no-abstract / fresh | 16 → 16 | – | 0 → 0 | 108.113 ms | 18.37 MiB | time limit
+  bit 0 = 0
+L01-T3 / root-only / fresh | 16 → 16 | – | 0 → 0 | 100.000 ms | 6.37 MiB | time limit
+  bit 0 = 0
+L01-T1 / full / fresh | 16 → 16 | – | 0 → 0 | 100.001 ms | 6.20 MiB | time limit
+  bit 0 = 0
+L01-T2 / full / transferred | 16 → 16 | – | 0 → 0 | 100.001 ms | 7.25 MiB | time limit
+  bit 0 = 0
+L01-T3 / full / transferred | 16 → 16 | – | 0 → 0 | 100.000 ms | 7.44 MiB | time limit
+  bit 0 = 0
+L01-T3 / no-abstract / transferred | 16 → 16 | – | 0 → 0 | 100.001 ms | 13.46 MiB | time limit
+  bit 0 = 0
+L01-T3 / root-only / transferred | 16 → 16 | – | 0 → 0 | 100.000 ms | 7.26 MiB | time limit
+  bit 0 = 0
+Detailed results and traces written to experiments/results-depth.jsonl

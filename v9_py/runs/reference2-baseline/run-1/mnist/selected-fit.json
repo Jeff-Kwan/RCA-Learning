@@ -1,0 +1,18 @@
+{
+  "fit": {
+    "loss": 0.350576223374699,
+    "accuracy": 0.894125,
+    "size_bytes": 89340,
+    "estimated_us": 8.117056497222343,
+    "objective": 0.39407474066601866
+  },
+  "validation": {
+    "loss": 0.36999270093027387,
+    "accuracy": 0.886,
+    "size_bytes": 89340,
+    "estimated_us": 8.117086934264991,
+    "objective": 0.41349127909567884
+  },
+  "checkpoint": 30.0,
+  "cpu_seconds": 30.553731503
+}

@@ -1,0 +1,285 @@
+{
+  "program": [
+    "xor",
+    [
+      "xor",
+      [
+        "lt",
+        [
+          "read",
+          1
+        ],
+        [
+          "read",
+          5
+        ]
+      ],
+      [
+        "lt",
+        [
+          "read",
+          6
+        ],
+        [
+          "read",
+          3
+        ]
+      ]
+    ],
+    [
+      "lt",
+      [
+        "read",
+        7
+      ],
+      [
+        "read",
+        2
+      ]
+    ]
+  ],
+  "definitions": [
+    {
+      "term": [
+        "xor",
+        [
+          "xor",
+          [
+            "lt",
+            [
+              "read",
+              4
+            ],
+            [
+              "read",
+              0
+            ]
+          ],
+          [
+            "lt",
+            [
+              "read",
+              7
+            ],
+            [
+              "read",
+              2
+            ]
+          ]
+        ],
+        [
+          "xor",
+          [
+            "lt",
+            [
+              "read",
+              1
+            ],
+            [
+              "read",
+              5
+            ]
+          ],
+          [
+            "lt",
+            [
+              "read",
+              6
+            ],
+            [
+              "read",
+              3
+            ]
+          ]
+        ]
+      ],
+      "task": "hard4",
+      "units": 23,
+      "kind": "bool",
+      "uses": 0,
+      "role": "program"
+    },
+    {
+      "term": [
+        "xor",
+        [
+          "xor",
+          [
+            "lt",
+            [
+              "read",
+              1
+            ],
+            [
+              "read",
+              5
+            ]
+          ],
+          [
+            "lt",
+            [
+              "read",
+              6
+            ],
+            [
+              "read",
+              3
+            ]
+          ]
+        ],
+        [
+          "lt",
+          [
+            "read",
+            7
+          ],
+          [
+            "read",
+            2
+          ]
+        ]
+      ],
+      "task": "client3",
+      "units": 17,
+      "kind": "bool",
+      "uses": 0,
+      "role": "program"
+    },
+    {
+      "term": [
+        "xor",
+        [
+          "lt",
+          [
+            "read",
+            4
+          ],
+          [
+            "read",
+            0
+          ]
+        ],
+        [
+          "lt",
+          [
+            "read",
+            7
+          ],
+          [
+            "read",
+            2
+          ]
+        ]
+      ],
+      "task": "hard4",
+      "units": 11,
+      "kind": "bool",
+      "uses": 0,
+      "role": "subexpression"
+    },
+    {
+      "term": [
+        "lt",
+        [
+          "read",
+          4
+        ],
+        [
+          "read",
+          0
+        ]
+      ],
+      "task": "hard4",
+      "units": 5,
+      "kind": "bool",
+      "uses": 0,
+      "role": "subexpression"
+    },
+    {
+      "term": [
+        "lt",
+        [
+          "read",
+          7
+        ],
+        [
+          "read",
+          2
+        ]
+      ],
+      "task": "hard4",
+      "units": 5,
+      "kind": "bool",
+      "uses": 1,
+      "role": "subexpression"
+    },
+    {
+      "term": [
+        "xor",
+        [
+          "lt",
+          [
+            "read",
+            1
+          ],
+          [
+            "read",
+            5
+          ]
+        ],
+        [
+          "lt",
+          [
+            "read",
+            6
+          ],
+          [
+            "read",
+            3
+          ]
+        ]
+      ],
+      "task": "hard4",
+      "units": 11,
+      "kind": "bool",
+      "uses": 1,
+      "role": "subexpression"
+    },
+    {
+      "term": [
+        "lt",
+        [
+          "read",
+          6
+        ],
+        [
+          "read",
+          3
+        ]
+      ],
+      "task": "hard4",
+      "units": 5,
+      "kind": "bool",
+      "uses": 1,
+      "role": "subexpression"
+    },
+    {
+      "term": [
+        "lt",
+        [
+          "read",
+          1
+        ],
+        [
+          "read",
+          5
+        ]
+      ],
+      "task": "hard4",
+      "units": 5,
+      "kind": "bool",
+      "uses": 1,
+      "role": "subexpression"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+__pycache__/
+/data/*
+!/data/README.md
+*.py[cod]
+
+/target/
+/.cargo-cache/
