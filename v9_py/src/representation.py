@@ -89,6 +89,9 @@ class Requirement(Protocol):
     requirement and scope. It may return None and cannot authorize rejection.
     An optional satisfied(behavior) indicates local fitting satisfaction for
     allocation. Whole-program verification still governs commitment.
+    An optional dependency_key() returns a hashable identity for equivalent
+    demands of this class, type and scope, including their completion semantics.
+    Return None if equivalence cannot be established.
     """
     scope: ObservationScope
     output_type: TypeRef
@@ -125,6 +128,15 @@ class Witness:
     """A concrete computation and its proposed binding to a reusable schema."""
     structure: Term
     bindings: tuple[tuple[int, Term], ...]
+    origin: DiscoveryOrigin | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class DiscoveryOrigin:
+    """One investigation result in a particular task execution."""
+    task: str
+    investigation: str
+    discovery: tuple[int, int]
 
 
 @dataclass(frozen=True, slots=True)
@@ -211,7 +223,7 @@ class Assessment:
 @dataclass(frozen=True, slots=True, eq=False)
 class Investigation:
     """A description of bounded work, not a callback owning the learning loop."""
-    purpose: Literal["explore", "complete", "observe", "reconstruct", "abstract", "prepare", "retrieve", "verify"]
+    purpose: Literal["explore", "propose", "complete", "observe", "reconstruct", "abstract", "prepare", "retrieve", "verify"]
     subject: str | Context | Hypothesis | Requirement | Term | Behavior | tuple[Witness, ...]
     revision: Hashable | None = None
     expected: float | None = None

@@ -3,15 +3,117 @@ from unittest import TestCase
 
 import numpy as np
 
+from v9_py.src.plugins import Argument, Definition, PrimitivePlugin
 from v9_py.src.policies import LearningPolicies
 from v9_py.src.primitives.real import REAL, real
-from v9_py.src.representation import Application, Context, Hypothesis, Input, Slot
+from v9_py.src.representation import Application, Context, Discovery, Hypothesis, Input, ObservationScope, Slot, Value
 from v9_py.src.scheduler import Budget
 from v9_py.src.workflow import RCA
 from v9_py.task.squaring import squaring_task
 
 
+class PendingOnly(LearningPolicies):
+    def investigations(self, state, task):
+        return ((key, investigation) for key, investigation in super().investigations(state, task)
+                if isinstance(investigation.subject, Hypothesis))
+
+
 class DependencyTests(TestCase):
+    def test_inadmissible_deferred_binding_is_charged_and_later_binding_commits(self):
+        slot = Slot(0, REAL, "operand")
+        partial = Application("constant_plus_one", (slot,), REAL)
+
+        def admissible(arguments):
+            return isinstance(arguments[0], Value)
+
+        definition = Definition("constant_plus_one", (Argument(REAL),), REAL,
+            execute=lambda call: np.full(call.size, call.argument(0).value + 1.),
+            admissible=admissible)
+        task = squaring_task()
+        task = replace(task, language=(real, PrimitivePlugin("restricted", definitions=(definition,))),
+            fit=replace(task.fit, targets=np.full(64, 3.)),
+            verification=replace(task.verification, targets=np.full(64, 3.)),
+            budget=Budget(work=8))
+
+        class Seed(RCA):
+            def initialize(self):
+                self.state = state = super().initialize()
+                state.frontier.remember(Value(REAL, 2.))
+                self.defer(Hypothesis(partial, Context(0)), self.derive_requirement(Context(0), task.fit.scope))
+                return state
+
+        engine = Seed(task, policies=PendingOnly())
+        state = engine.run()
+        self.assertEqual(state.program.definition, "constant_plus_one")
+        self.assertTrue(task.objective.satisfied(state.rank))
+        pending, = state.pending.values()
+        self.assertEqual(len(pending.attempted), 2)
+        service, = (entry for key, entry in engine.agenda.entries.items()
+                    if isinstance(key, tuple) and key[0] == "pending")
+        self.assertEqual(service.expenditure, 2)
+
+        def broken(arguments):
+            raise ValueError("plugin failure")
+
+        broken_plugin = PrimitivePlugin("restricted", definitions=(replace(definition, admissible=broken),))
+        with self.assertRaisesRegex(ValueError, "plugin failure"):
+            Seed(replace(task, language=(real, broken_plugin)), policies=PendingOnly()).run()
+
+    def test_distinct_operand_demands_are_both_investigated(self):
+        seen = []
+        slot = Slot(0, REAL, "operand")
+        partial = Application("mul", (slot, slot), REAL)
+
+        def propose(request):
+            wanted = float(request.requirement.target[0])
+            seen.append(wanted)
+            yield Discovery(hypotheses=(Hypothesis(Value(REAL, wanted)),))
+
+        def admissible(arguments):
+            return all(isinstance(argument, Value) for argument in arguments)
+
+        plugin = replace(real, definitions=(replace(real.definitions[0], propose=propose, admissible=admissible),))
+        task = replace(squaring_task(), language=(plugin,), budget=Budget(work=8))
+        first, second = (task.objective.requirement(replace(task.fit, targets=np.full(64, value)), REAL)
+                         for value in (2., 3.))
+
+        class Seed(RCA):
+            def initialize(self):
+                self.state = state = super().initialize()
+                requirement = self.derive_requirement(Context(0), task.fit.scope)
+                for demand in (first, first, second):
+                    self.defer(Hypothesis(partial, requirements=((0, demand),)), requirement)
+                return state
+
+        engine = Seed(task, policies=PendingOnly())
+        state = engine.run()
+        self.assertEqual(len(state.pending), 2)
+        self.assertEqual(set(seen), {2., 3.})
+        self.assertTrue(all(item.services for key, item in engine.agenda.entries.items()
+                            if isinstance(key, tuple) and key[0] == "pending"))
+        changed = replace(task, fit=replace(task.fit, inputs=task.fit.inputs.copy()))
+        self.assertEqual(list(engine.policies.investigations(state, changed)), [])
+
+    def test_boolean_demands_deduplicate_only_when_losses_and_scope_match(self):
+        from v9_py.src.primitives.boolean import BOOLEAN, BooleanLossRequirement
+        from v9_py.task.negation import negation_task
+
+        task = negation_task(Budget(work=0))
+        engine = RCA(task)
+        engine.run()
+        parent = task.objective.requirement(task.fit, BOOLEAN)
+        slot = Slot(0, BOOLEAN, "operand")
+        partial = Application("xor", (Input(BOOLEAN), slot), BOOLEAN)
+        loss = np.zeros(len(task.fit.inputs))
+        demand = BooleanLossRequirement(task.fit.scope, loss, np.ones_like(loss))
+        equivalent = replace(demand, false_loss=loss.copy())
+        different = replace(demand, true_loss=loss)
+        reversed_rows = ObservationScope(task.fit.scope.partition, tuple(reversed(range(len(loss)))))
+        routed = replace(demand, scope=reversed_rows)
+        for requirement in (demand, equivalent, different, routed):
+            engine.defer(Hypothesis(partial, requirements=((0, requirement),)), parent)
+        self.assertEqual(len(engine.state.pending), 3)
+
     def test_published_behavior_reopens_its_own_exhausted_matcher(self):
         from itertools import repeat
         from v9_py.src.primitives.boolean import BOOLEAN, boolean

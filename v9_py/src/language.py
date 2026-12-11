@@ -3,18 +3,38 @@
 from __future__ import annotations
 
 from collections.abc import Iterable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from itertools import chain
 
 from .plugins import Definition, PrimitivePlugin, TypeDefinition
-from .representation import Input, TypeRef
+from .representation import Input, TypeRef, Witness
 
 
 @dataclass(slots=True)
 class KnowledgeUse:
     activations: int = 0
     cpu_seconds: float = 0.
-    contributions: set[int] = field(default_factory=set)  # References, not repeated scalar gain.
+    contributions: dict[tuple[str, int], None] = field(default_factory=dict)
+    improvements: int = 0
+    expenditure: int = 0
+    retrieval_cpu_seconds: float = 0.
+
+    def credit(self, task, revision):
+        if (task, revision) in self.contributions:
+            return
+        self.improvements += 1
+        self.contributions[task, revision] = None
+        if len(self.contributions) > 16:
+            del self.contributions[next(iter(self.contributions))]
+
+    def fork(self):
+        return replace(self, contributions=self.contributions.copy())
+
+
+@dataclass(slots=True)
+class ConcreteKnowledge:
+    witness: Witness
+    use: KnowledgeUse = field(default_factory=KnowledgeUse)
 
 
 @dataclass(slots=True)
@@ -25,6 +45,11 @@ class Language:
     revision: int = 0  # Catalog availability; semantic IDs are never rebound.
     retained: set[str] | None = None
     usage: dict[str, KnowledgeUse] = field(default_factory=dict)
+    witnesses: dict = field(default_factory=dict)
+    concrete: dict = field(default_factory=dict)
+    support: dict = field(default_factory=dict)
+    witness_revision: int = 0
+    abstraction_coverage: dict[TypeRef, int] = field(default_factory=dict)
     _definitions: dict = field(default_factory=dict, init=False, repr=False, compare=False)
     _types: dict = field(default_factory=dict, init=False, repr=False, compare=False)
     _type_source: tuple | None = field(default=None, init=False, repr=False, compare=False)
@@ -58,7 +83,35 @@ class Language:
                 result.retain(definition)
             result.set_retained(item.name for item in inherited.definitions()
                                 if item in inherited.acquired)
+            result.witnesses = inherited.witnesses.copy()
+            result.witness_revision = inherited.witness_revision
+            result.concrete = {key: ConcreteKnowledge(item.witness, item.use.fork())
+                               for key, item in inherited.concrete.items()}
+            result.support = inherited.support.copy()
+            result.abstraction_coverage = inherited.abstraction_coverage.copy()
+            result.usage = {name: use.fork() for name, use in inherited.usage.items()}
         return result
+
+    def remember_witness(self, key, witness, capacity):
+        if key not in self.witnesses and capacity:
+            self.witnesses[key] = witness
+            if len(self.witnesses) > capacity:
+                del self.witnesses[next(iter(self.witnesses))]
+            self.witness_revision += 1
+
+    def remember_concrete(self, key, witness, capacity):
+        if key not in self.concrete and capacity:
+            self.concrete[key] = ConcreteKnowledge(witness)
+            if len(self.concrete) > capacity:
+                least = min(self.concrete, key=lambda entry: self.concrete[entry].use.improvements)
+                del self.concrete[least]
+
+    def record_support(self, key, witnesses, capacity):
+        self.support.pop(key, None)
+        if capacity:
+            self.support[key] = witnesses
+            if len(self.support) > capacity:
+                del self.support[next(iter(self.support))]
 
     def definition(self, identity: str) -> Definition:
         """Resolve a stable definition ID, regardless of its origin.
@@ -120,6 +173,10 @@ class Language:
             raise ValueError("Derived parameters must have separate unique indices")
         known = {i for i, arg in enumerate(definition.inputs) if arg.role == "parameter"}
         for relation in definition.relations:
+            try:
+                hash(relation.identity)
+            except TypeError as error:
+                raise ValueError("Parameter relation requires a stable semantic identity") from error
             if (relation.slot.role != "parameter" or set(relation.sources) - known
                     or relation.slot.index not in slots
                     or slots[relation.slot.index].role != "parameter"

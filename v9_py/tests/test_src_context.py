@@ -9,7 +9,7 @@ from v9_py.src.plugins import Argument, Definition
 from v9_py.src.policies import LearningPolicies
 from v9_py.src.primitives.boolean import BOOLEAN, boolean, complementary_matches
 from v9_py.src.primitives.real import REAL, real, real_choice
-from v9_py.src.representation import Application, Assessment, Input, Slot, Value
+from v9_py.src.representation import Application, Assessment, Discovery, Input, Slot, Value
 from v9_py.src.scheduler import Budget
 from v9_py.src.workflow import RCA
 from v9_py.task.negation import negation_task
@@ -95,3 +95,56 @@ class ContextTests(TestCase):
         state = RCA(task).run()
         self.assertEqual(state.program.definition, "constant")
         self.assertEqual(state.revision, 1)
+
+    def test_batch_applicability_is_cached_and_optional_for_boolean_docking(self):
+        template = negation_task()
+        checked, called = [], []
+
+        def skip(input_type, root, path):
+            self.assertEqual(input_type, BOOLEAN)
+            self.assertEqual(root.output_type, REAL)
+            self.assertEqual(tuple((definition.name, index) for definition, index in path), (("choose_real", 0),))
+            checked.append(root)
+            return False
+
+        def skipped(request):
+            self.fail("A provider that proved inapplicability received service")
+
+        def match(request):
+            called.append(request)
+            return next(complementary_matches(replace(request, index=None)), None)
+
+        negate = replace(boolean.definitions[0], propose=None, propose_batch=match)
+        dormant = replace(negate, name="dormant", propose_batch=skipped, can_propose_batch=skip)
+        uncertain = replace(negate, name="uncertain", propose_batch=lambda request: Discovery(),
+                            can_propose_batch=lambda *args: None)
+        gates = replace(boolean, definitions=(dormant, negate, uncertain))
+        root = Application("choose_real", (Input(BOOLEAN), Value(REAL, 1.), Value(REAL, 0.)), REAL)
+        task = replace(squaring_task(), input_type=BOOLEAN, initial_program=root,
+                       fit=replace(template.fit, targets=template.fit.targets.astype(float) + .01),
+                       verification=replace(template.verification,
+                                            targets=template.verification.targets.astype(float) - .01),
+                       language=(gates, replace(real, definitions=()), real_choice), budget=Budget(work=20))
+
+        class GateOnly(LearningPolicies):
+            def investigations(self, state, task):
+                return ((key, work) for key, work in super().investigations(state, task)
+                        if work.purpose == "complete" and work.subject.path == (0,))
+
+        engine = RCA(task, policies=GateOnly())
+        state = engine.run()
+        self.assertTrue(called)
+        self.assertEqual(state.program.arguments[0].definition, "not")
+        self.assertTrue(any(isinstance(item, Assessment) and item.root is state.program
+                            and item.scope == task.verification.scope for item in state.evidence))
+        self.assertEqual(len(checked), 1)
+        offers = dict(engine.investigation_offers())
+        key = ("propose", "contextual")
+        self.assertEqual([key], [offered for offered in offers if offered[0] == "propose"])
+        site, = offers[key].subject
+        self.assertEqual([item.name for item in engine._proposal_sites[site.subject][0]],
+                         ["not", "uncertain"])
+        self.assertIs(site, dict(engine.investigation_offers())[key].subject[0])
+        engine.task = replace(task, fit=replace(task.fit))
+        self.assertNotEqual(offers[key].revision, dict(engine.investigation_offers())[key].revision)
+        self.assertEqual(len(checked), 3)

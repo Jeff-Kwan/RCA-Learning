@@ -1,6 +1,7 @@
 """Run the saved synthetic observations through the current unified RCA learner."""
 
 import argparse
+from dataclasses import replace
 from datetime import datetime, timezone
 import json
 from pathlib import Path
@@ -112,7 +113,26 @@ def train_batch(batch, seconds, inherited=None):
     return records, state.language
 
 
-def run_exact(output, suites, panels, selected_seed=None, cpu=None, cases=(), max_batches=None):
+def inherited_knowledge(language, mode):
+    """Isolate cross-task transfer while keeping within-task learning available."""
+    if language is None or mode == "all":
+        return language
+    if mode == "fresh":
+        return None
+    if mode == "abstract":
+        return replace(language, concrete={})
+    primitives = {definition.name for definition in language.primitives}
+
+    def primitive_term(term):
+        return (not isinstance(term, Application) or term.definition in primitives
+                and all(map(primitive_term, term.arguments)))
+
+    return replace(language, acquired=[], retained=set(), witnesses={}, support={},
+                   usage={}, concrete={key: item for key, item in language.concrete.items()
+                                       if primitive_term(item.witness.structure)})
+
+
+def run_exact(output, suites, panels, selected_seed=None, cpu=None, cases=(), max_batches=None, inherit="all"):
     failures, batches_run = [], 0
     for panel in panels:
         for suite in suites:
@@ -130,12 +150,12 @@ def run_exact(output, suites, panels, selected_seed=None, cpu=None, cases=(), ma
                         return failures
                     if suite == "standalone":
                         inherited = None
-                    records, inherited = train_batch(batch, budget, inherited)
+                    records, inherited = train_batch(batch, budget, inherited_knowledge(inherited, inherit))
                     batch_id = batches_run
                     batches_run += 1
                     for record in records:
                         record.update(panel=panel, suite=suite, seed=seed, group=group,
-                                      batch_id=batch_id, protocol_cpu_budget=protocol_budget)
+                                      batch_id=batch_id, protocol_cpu_budget=protocol_budget, inheritance=inherit)
                         if not record["all_partitions_exact"]:
                             failures.append((panel, suite, seed, group, record["case"]))
                         output.write(json.dumps(record) + "\n")
@@ -151,6 +171,7 @@ def main():
     parser.add_argument("--cpu-seconds", type=float)
     parser.add_argument("--case", action="append", default=[])
     parser.add_argument("--max-batches", type=int)
+    parser.add_argument("--inherit", choices=("all", "fresh", "concrete", "abstract"), default="all")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     if args.cpu_seconds is not None and (not np.isfinite(args.cpu_seconds) or args.cpu_seconds <= 0):
@@ -163,7 +184,8 @@ def main():
     path = args.output or Path(__file__).resolve().parent.parent / "runs" / f"src-protocol-{stamp}.jsonl"
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("x") as output:
-        failures = run_exact(output, suites, panels, args.seed, args.cpu_seconds, args.case, args.max_batches)
+        failures = run_exact(output, suites, panels, args.seed, args.cpu_seconds, args.case, args.max_batches,
+                             args.inherit)
     print(path)
     if path.stat().st_size == 0:
         raise SystemExit("No tasks matched the requested filters")

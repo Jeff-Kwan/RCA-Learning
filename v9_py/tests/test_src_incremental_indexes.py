@@ -5,6 +5,7 @@ from unittest.mock import patch
 from v9_py.src.computation import Computation
 from v9_py.src.language import Language
 from v9_py.src.plugins import Argument, Definition
+from v9_py.src.policies import LearningPolicies
 from v9_py.src.primitives.real import REAL, real
 from v9_py.src.representation import Application, Context, Input, Slot
 from v9_py.src.scheduler import Budget
@@ -99,6 +100,38 @@ class IncrementalIndexTests(TestCase):
         self.assertNotIn((engine.task.verification.scope, engine.task.verification), cache._records)
         del cache[engine.computation.structural_key(x), engine.task.fit.scope, engine.task.fit]
         self.assertEqual(len(cache.records(engine.task.fit.scope, engine.task.fit)), 1)
+
+    def test_fitting_request_reuses_execution_without_publishing_a_discovery(self):
+        import numpy as np
+        from v9_py.src.representation import ObservationScope
+        from v9_py.tests.test_src_structure import mul
+
+        class InitializeOnly(LearningPolicies):
+            def investigations(self, state, task):
+                return ()
+
+        engine = RCA(squaring_task(), policies=InitializeOnly())
+        engine.run()
+        fit = engine.task.fit
+        term = mul(Input(REAL), Input(REAL))
+        outer = engine.observe(mul(term, term), fit.scope)
+        requirement = engine.derive_requirement(Context(0), fit.scope)
+        request = engine.request(requirement)
+        key = engine.computation.structural_key(term)
+        cached = engine._behaviors.execution[fit][fit.scope][key]
+        self.assertIs(request.evaluate(term), cached)
+        np.testing.assert_array_equal(outer.values, cached.values ** 2)
+        self.assertNotIn((key, fit.scope, fit), engine._behaviors)
+
+        scope = ObservationScope(fit.scope.partition, (5, 1))
+        sampled = engine.request(engine.derive_requirement(Context(0), scope)).evaluate(term)
+        self.assertEqual(sampled.scope, scope)
+        np.testing.assert_array_equal(sampled.values, cached.values[[5, 1]])
+
+        new_fit = replace(fit, inputs=np.full_like(fit.inputs, 7.))
+        engine.task = replace(engine.task, fit=new_fit)
+        new = engine.request(engine.derive_requirement(Context(0), scope)).evaluate(term)
+        np.testing.assert_array_equal(new.values, [49., 49.])
 
     def test_attachment_keeps_current_discoveries_and_only_revises_eligible_contexts(self):
         from v9_py.src.representation import Discovery, Hypothesis, ProgramModification

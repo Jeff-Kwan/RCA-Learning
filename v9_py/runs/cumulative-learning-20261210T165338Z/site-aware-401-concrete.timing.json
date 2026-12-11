@@ -1,0 +1,1 @@
+{"wall_seconds": 2.740562779013999, "exit_code": 0, "command": ["/home/zeus/miniconda3/envs/cloudspace/bin/python", "-B", "-m", "v9_py.tasks", "--panel", "historical", "--seed", "401", "--exact-suite", "streams", "--exact-suite", "curricula", "--inherit", "concrete", "--output", "v9_py/runs/cumulative-learning-20261210T165338Z/site-aware-401-concrete.jsonl"]}

@@ -18,6 +18,8 @@ Completed edits enter a verification queue. An optional fitting rank can move a 
 
 Overlap outputs form one product-valued program with a shared frontier and one training budget. The runner carries the acquired language between tasks within stream/curriculum groups. Standalone tasks start independently. Current RCA stopping and commitment policies apply; this adapter does not reproduce historical per-goal protection or search scheduling.
 
+`--inherit` selects what crosses task boundaries. The default `all` carries concrete computations, structural witnesses, abstract definitions and their use history. `fresh` starts with the primitive language on every task. `concrete` carries concrete terms whose dependencies are all primitive. `abstract` carries definitions, witnesses and support history. All four modes can learn and use knowledge within an individual task.
+
 `--cpu-seconds` overrides each batch's process-CPU allowance without removing protocol cases, including repeated depth trials. The original allowance is retained as `protocol_cpu_budget`. `--case` filters names; matching any overlap component keeps its whole batch. `--max-batches` limits training runs. Wall allowances are twelve times the CPU allowance.
 
 Results default to a new `v9_py/runs/src-protocol-*.jsonl` file. `--output PATH` chooses a fresh file and never overwrites an existing one. Records use format `rca-src-synthetic-v1`, including exactness/error/loss on all four partitions, actual learner CPU and wall time, service/revision counts, the selected term, and acquired schemas. Timings exclude task generation, declaration and final evaluation. Product programs and their batch timings repeat across component records: aggregate CPU/wall once per `batch_id`, not once per output. These records are a new diagnostic format, not the retired learner's saved-model format.
@@ -25,3 +27,29 @@ Results default to a new `v9_py/runs/src-protocol-*.jsonl` file. `--output PATH`
 Exit status is nonzero if any requested output fails exactness on any partition, or if no tasks match. Failure still leaves the completed JSONL records available. A runnable protocol does not imply that the current learner solves all cases or matches historical runtime.
 
 Each record now also contains the optional learner collector's `telemetry` summary. The runner enables it during training, so its overhead consumes the same declared budget. Like batch timings, this summary repeats across overlap outputs and should be counted once per `batch_id`. `telemetry.run.termination` records the actual engine exit branch; the existing `stop` field remains for compatibility. Accuracy, losses and held-out evaluation remain runner-owned and are computed after the collector finishes. No observation arrays or programs are embedded in telemetry traces.
+
+## Raw MNIST
+
+Put the four original MNIST IDX gzip files in a local directory. The runner checks SHA-256 hashes and uses the seed-59 permutation with 48,000 fitting, 6,000 verification and 6,000 validation rows. Validation and the official 10,000 test rows are only scored after training. RCA uses its default learning policies and returns the final verified program.
+
+```sh
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMBA_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONHASHSEED=0 \
+  taskset -c 1 python -B -m v9_py.tasks.mnist --data /path/to/mnist \
+  --cpu-seconds 30 --output v9_py/runs/mnist-src-30s
+```
+
+Use `--cpu-seconds 60` for a fresh 60-second run and choose a new output directory. The budget begins after a kernel warmup and charges training data loading and task setup. The wall guard is eight times the nominal CPU budget. Scoring and model writes follow the timed interval.
+
+The initial class scores come from smoothed fitting-set frequencies. The score plugin screens pixel reads and rectangle sums in the same bounded batch, with up to eight quantile bins and a zero fallback. Shortlisted corrections refit on the fitting partition and RCA verifies the resulting program on the separate verification split. Use `--no-rectangles` for pixel-only features. Use `--local-extensions` to also fit corrections at compatible local score occurrences. Those fits use the current whole-program scores on the active fitting rows.
+
+Use `--key-docking` to opt in to dedicated lookup-key proposals. The score plugin holds the table and fallback fixed, propagates fitting loss through the surrounding score additions, and ranks alternative pixels and bin boundaries on the declared 512-row pilot. Those candidates enter the same verification queue as new corrections.
+
+The runner saves `model.json` and `metrics.json`. Metrics include accuracy and cross-entropy for the class prior and final program, timings, process peak RSS at training end, dataset and split identifiers, and RCA telemetry. Executable cost is an estimate in microseconds per image. It sums mapped constants from `mnist-costs.json`, including row overhead and vector charges for score constants, lookups and additions. Description cost counts term nodes. These costs break ties in cross-entropy and are separate from the measured training CPU.
+
+```python
+from pathlib import Path
+from v9_py.tasks.mnist import load_model, predict
+
+computation, program = load_model(Path("v9_py/runs/mnist-src-30s/model.json"))
+logits = predict(computation, program, images)  # uint8 array of shape (rows, 28, 28)
+```

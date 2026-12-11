@@ -62,6 +62,10 @@ The report separates objective satisfaction, feasibility and the actual terminat
 
 The [computational optimization report](../docs/reports/rca-computational-optimizations.md) covers incremental witness indexing, run-local structural caches, direct behavior lookup, bounded vectorized/packed plugin kernels, and the interleaved XOR projection correction. `LearningPolicies(capability_work=64)` sets a mathematical batch allowance; the existing `service_width=1` still bounds candidate service. `Discovery.work` charges kernel work once, including unsuccessful probes. Construction order, scheduling priorities, acceptance and witness eligibility are unchanged. Observation values, literal payloads and semantic declarations must remain immutable during a run for these caches to be valid.
 
+The active [raw MNIST runner](tasks/README.md#raw-mnist) uses the same RCA engine with image, score and categorical cross-entropy plugins. It reports the final verification-selected incumbent at a 30- or 60-process-CPU-second budget.
+
+Any batch proposer can declare `Definition.can_propose_batch` to check the input type, fitting objective's root requirement and typed path to the site. RCA caches the eligible providers and rotates among contextual sites under one agenda entry. Only an explicit `False` suppresses a provider. Use `Definition.pullback` to express the requirement on an operand and state the mathematical guarantee. A batch proposer can opt in to the objective's existing priority sample with `proposal_uses_pilot`. Unresolved hypotheses then use the fitting scope for completion. Whole-program verification governs commitment.
+
 The sections below document the historical learner and benchmark protocol preserved in `reference2`; they do not describe the rebuilt `src` entry point. This incremental work does not claim full synthetic-suite or MNIST performance parity.
 
 ## Existing learner
@@ -81,17 +85,6 @@ from v9_py import Budget, Task, train
 
 result = train(Task(xs, (ys,), ("real",), library, "mse", Budget(wall=60., cpu=30.)))
 ```
-
-### Raw MNIST
-
-Put the four original MNIST IDX gzip files in a local directory. The runner checks their SHA-256 hashes and uses the v8.5 seed-59 split and frozen operation costs. The 30 process CPU seconds include loading the training files. Generic Numba warmup and official-test evaluation happen outside that allowance.
-
-```sh
-OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMBA_NUM_THREADS=1 PYTHONHASHSEED=0 \
-  python -m v9_py.tasks.mnist --data /path/to/mnist --output v9_py/runs/mnist-30s
-```
-
-The output directory contains the validation-selected program, the final protected checkpoint, and official-test metrics for both programs.
 
 ### Approximate learner checkpoints
 

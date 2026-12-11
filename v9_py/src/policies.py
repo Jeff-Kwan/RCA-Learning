@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 
 from .representation import (
     Application, Assessment, Context, Investigation, LanguageModification,
-    ObservationScope,
+    ObservationScope, Slot,
 )
 
 if TYPE_CHECKING:
@@ -20,6 +20,14 @@ class LearningPolicies:
 
     verification_fifo_period = 4
     directed_evidence_period = 8
+    witness_capacity = 32
+    support_capacity = 24
+    witnesses_per_definition = 8
+    concrete_capacity = 12
+    concrete_activations = 1
+    active_definitions = 3
+    trial_expenditure = 12
+    trial_work_per_task = 4
 
     def __init__(self, *, service_width: int = 1, observation_rows: int | None = None, capability_work: int = 64):
         # Verification stays individually serviced; mathematical kernels may batch bounded work.
@@ -33,12 +41,15 @@ class LearningPolicies:
             raise ValueError("Observation batch must be positive")
         self.observation_rows = observation_rows
         self._site_identity, self._sites = None, ()
+        self._site_types = frozenset()
 
     def investigations(self, state: LearningState, task: Task) -> Iterable[tuple[Hashable, Investigation]]:
         """Keep systematic composition available as the language and context develop."""
         context = Context(state.revision)
         yield "ordinary", Investigation("explore", context,
             revision=(context, state.language.revision, state.frontier.revision))
+        if state.inherited_terms:
+            yield ("retrieve", None), Investigation("retrieve", state.inherited_terms)
         computation = state.frontier.computation
         identity = computation, state.program, state.revision
         if identity != self._site_identity:
@@ -51,6 +62,7 @@ class LearningPolicies:
                         continue  # Parameter solving belongs to the enclosing completion capability.
                 sites.append((Context(state.revision, path), term))
             self._site_identity, self._sites = identity, tuple(sites)
+            self._site_types = frozenset(term.type for _, term in sites)
         for context, term in self._sites:
             path = context.path
             yield ("directed", path), Investigation("complete", context,
@@ -60,6 +72,8 @@ class LearningPolicies:
                     revision=(context, state.language.revision, state.frontier.revision))
 
         for key, pending in state.pending.items():
+            if pending.fit is not task.fit or pending.objective is not task.objective:
+                continue
             hypothesis = pending.hypothesis
             context = hypothesis.context
             if context is not None:
@@ -82,15 +96,22 @@ class LearningPolicies:
                 yield ("prepare", definition.name), Investigation("prepare", definition.name,
                     revision=(id(definition), task.fit.scope))
             if definition.schema is not None:
+                use = state.language.usage.get(definition.name)
+                if use is None or not use.improvements:
+                    if (definition.output not in self._site_types
+                            or state.retrieval_work.get(definition.name, 0) >= self.trial_work_per_task
+                            or use is not None and use.expenditure >= self.trial_expenditure):
+                        continue
                 sizes = tuple(len(state.frontier.buckets.get(arg.type, ())) for arg in definition.inputs
                               if arg.role == "operand")
-                yield ("retrieve", definition.name), Investigation("retrieve", definition.name,
-                    revision=(id(definition), sizes))
+                if all(sizes):
+                    yield ("retrieve", definition.name), Investigation("retrieve", definition.name,
+                        revision=(id(definition), sizes))
 
-        witnesses = state.verified_witnesses()
-        if len(witnesses) > 1:  # Structural variation requires distinct witnesses.
-            yield "abstract", Investigation("abstract", witnesses,
-                                            revision=(len(witnesses), state.language.revision))
+        if state.language.abstraction_coverage.get(task.input_type) != state.language.witness_revision:
+            witnesses = state.verified_witnesses()
+            if len(witnesses) > 1:
+                yield "abstract", Investigation("abstract", witnesses, revision=state.language.witness_revision)
 
     def select_investigation(self, state: LearningState, task: Task,
                              opportunities: tuple[Opportunity, ...]) -> Opportunity | None:
@@ -134,6 +155,19 @@ class LearningPolicies:
         """Choose evidence to acquire without confusing fitting and verification scopes."""
         return available[0]
 
+    def relevant_concrete(self, requirement, candidate, incumbent) -> bool:
+        """Spend a direct retrieval trial where fitting evidence supports reuse."""
+        satisfied = getattr(requirement, "satisfied", None)
+        if satisfied is not None:
+            matched = satisfied(candidate)
+            if matched is not None:
+                return bool(matched)
+        rank = getattr(requirement, "priority_rank", None)
+        if rank is None:
+            return True
+        before, after = rank(incumbent), rank(candidate)
+        return before is None or after is None or after < before
+
     def select_verification(self, candidates: list[VerificationCandidate], turn: int,
                             *, comparable=True) -> int:
         """Give older and unranked candidates a regular turn, with stable ties."""
@@ -169,13 +203,42 @@ class LearningPolicies:
         return min(comparable, key=lambda assessment: assessment.rank, default=None)
 
     def admit_definition(self, state: LearningState, assessment: Assessment) -> bool:
-        """Judge abstraction utility after witness reconstruction is verified."""
-        return (assessment.valid and isinstance(assessment.modification, LanguageModification)
-                and assessment.utility is not None and assessment.utility > 0)
+        """Admit compression or provisionally invest in independently supported structure."""
+        if not assessment.valid or not isinstance(assessment.modification, LanguageModification):
+            return False
+        definition = assessment.modification.definition
+        witnesses = assessment.modification.witnesses
+        origins = {witness.origin for witness in witnesses if witness.origin is not None}
+        if (len(witnesses) >= 2 and (len(origins) >= 2 or not origins)
+                and assessment.utility is not None and assessment.utility > 0):
+            return True
+        if len(origins) < 3:
+            return False
+        # A renamed primitive with unconstrained independent arguments adds no relationship.
+        return (bool(definition.relations) or isinstance(definition.schema, Application)
+                and len({origin.task for origin in origins}) >= 3
+                and (len(definition.inputs) < len(definition.schema.arguments)
+                     or any(not isinstance(arg, Slot) for arg in definition.schema.arguments)))
 
     def retained_definitions(self, state: LearningState) -> tuple[str, ...]:
-        """Choose acquired definitions to keep available for future construction."""
-        return tuple(item.name for item in state.language.definitions() if item in state.language.acquired)
+        """Keep productive knowledge and reserve a slot for untested definitions."""
+        proven, trial = [], []
+        for definition in state.language.definitions():
+            if definition.schema is None:
+                continue
+            use = state.language.usage.get(definition.name)
+            if use is None or not use.improvements:
+                if use is None or use.expenditure < self.trial_expenditure:
+                    trial.append(definition.name)
+            else:
+                proven.append(definition.name)
+        proven.sort(key=lambda name: self.knowledge_priority(state.language.usage[name]), reverse=True)
+        limit = max(0, self.active_definitions - bool(trial))
+        return tuple(proven[:limit] + trial[-1:]) if self.active_definitions else ()
+
+    @staticmethod
+    def knowledge_priority(use):
+        return use.improvements / max(1, use.expenditure)
 
     def should_stop(self, state: LearningState, task: Task) -> bool:
         """Use objective satisfaction and evidence to decide whether to stop."""

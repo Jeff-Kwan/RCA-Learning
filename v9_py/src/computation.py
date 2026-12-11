@@ -13,6 +13,10 @@ from .representation import (
 )
 
 
+class InadmissibleArguments(ValueError):
+    """A definition rejected an otherwise valid argument binding."""
+
+
 class Computation:
     """The single structural/evaluation boundary used by the learning engine."""
 
@@ -23,7 +27,7 @@ class Computation:
         self._keys, self._slots, self._valid, self._contexts = {}, {}, set(), {}
         self._generalizations = {}
         self._row_local = {}
-        self._sizes = {}  # Observation sources, like cached behaviors, are immutable within a run.
+        self._sizes = {}  # Only full immutable sources are retained.
 
     def structural_key(self, term: Term) -> Hashable:
         """Identity from term shape, definition IDs, types, slots and literal keys.
@@ -48,6 +52,12 @@ class Computation:
     def structural_equal(self, left: Term, right: Term) -> bool:
         """Compare structural identity, not merely agreement on observations."""
         return self.structural_key(left) == self.structural_key(right)
+
+    def definition_key(self, definition):
+        """Schema structure, formal roles and the declared mathematics of bindings."""
+        return (self.structural_key(definition.schema), definition.inputs,
+                tuple((self.structural_key(relation.slot), relation.sources, relation.identity)
+                      for relation in definition.relations))
 
     def row_local(self, term: Term) -> bool:
         """Prove row-wise execution from declarations, including acquired bodies."""
@@ -96,7 +106,7 @@ class Computation:
                     raise ValueError(f"Expected a bound parameter value for {term.definition}")
             if (definition.admissible is not None and not self.unresolved(term)
                     and not definition.admissible(term.arguments)):
-                raise ValueError(f"Inadmissible arguments for {term.definition}")
+                raise InadmissibleArguments(f"Inadmissible arguments for {term.definition}")
         return term.type
 
     def unresolved(self, term: Term) -> tuple[Slot, ...]:
@@ -290,12 +300,18 @@ class Computation:
         return self._evaluate(term, observations, size, cache=cache)
 
     def _observation_size(self, observations):
+        if observations.scope.rows is not None:
+            return self.language.type_definition(self.input_type).row_count(observations.inputs)
         if observations not in self._sizes:
             self._sizes[observations] = self.language.type_definition(self.input_type).row_count(observations.inputs)
         return self._sizes[observations]
 
     def _evaluate(self, term: Term, observations: Observations, size: int,
                   overrides=None, path=(), bindings=None, cache=None) -> Behavior:
+        # An override only affects its own occurrence and the ancestors on its path.
+        if cache is not None and overrides is not None and not any(
+                target[:len(path)] == path for target in overrides):
+            overrides = None
         reusable = cache is not None and overrides is None and bindings is None
         if reusable:
             values_by_term = cache.setdefault(observations.scope, {})
@@ -415,7 +431,7 @@ class Computation:
         return None if method is None else method(requirement, operand, known)
 
     def derive_requirement(self, root: Term, path: Path, requirement: Requirement,
-                           observations: Observations) -> Requirement:
+                           observations: Observations, *, cache=None) -> Requirement:
         """Represent the contextual requirement on a structural occurrence.
 
         Use applicable mathematical properties or deferred context evaluation.
@@ -423,6 +439,7 @@ class Computation:
         contextual loss is the reference; shortcuts must state their guarantees.
         Generic replay supplies the authoritative local loss. Optional plugin
         pullbacks supply specialized fitting targets with explicit guarantees.
+        A supplied execution cache belongs to the immutable observation source.
         """
         if requirement.scope != observations.scope or requirement.output_type != root.type:
             raise ValueError("Root requirement must match the computation and observation scope")
@@ -431,30 +448,31 @@ class Computation:
             parent = self.child_at(root, path[:depth])
             if self.language.definition(parent.definition).inputs[index].role == "parameter":
                 raise ValueError("Parameter requirements need declared completion")
-        size = self.language.type_definition(self.input_type).row_count(observations.inputs)
+        size = self._observation_size(observations)
+        if observations.scope.rows is not None:
+            self.row_positions(observations.scope, observations.scope, size)
 
         def loss(values):
             override = Behavior(selected, observations.scope, values)
             if self.language.type_definition(selected.type).row_count(values) != size:
                 raise ValueError("Replacement rows do not align with the requirement")
-            behavior = self._evaluate(root, observations, size, {path: override})
+            behavior = self._evaluate(root, observations, size, {path: override}, cache=cache)
             return requirement.loss(behavior.values)
 
         specialized = requirement
         guarantee = "loss"
         node = root
-        local_observations = observations
+        local_observations, local_size = observations, size
         for index in path:
             definition = self.language.definition(node.definition)
-            local_size = self.language.type_definition(self.input_type).row_count(local_observations.inputs)
-            invocation = _Invocation(node, local_observations, self, local_size)
+            invocation = _Invocation(node, local_observations, self, local_size, cache=cache)
             try:
                 if definition.schema is not None and definition.pullback is None:
                     occurrences = [path for path, term in self.occurrences(definition.schema)
                                    if isinstance(term, Slot) and term.index == index]
                     # Repeated formals require a joint pullback; generic replay remains exact.
                     pulled = (self.derive_requirement(self.instantiate(node), occurrences[0], specialized,
-                              local_observations).specialization if len(occurrences) == 1 else None)
+                              local_observations, cache=cache).specialization if len(occurrences) == 1 else None)
                 else:
                     pulled = self.pullback(node, specialized, index, _KnownArguments(invocation, index))
             except (ValueError, FloatingPointError):
@@ -463,15 +481,16 @@ class Computation:
             if pulled is None:
                 specialized = None
                 break
-            try:
-                self.row_positions(local_observations.scope, pulled.requirement.scope, local_size)
-            except ValueError as error:
-                raise ValueError("Pullback returned an incompatible observation scope") from error
             if (pulled.requirement.output_type != node.arguments[index].type
                     or pulled.guarantee not in ("loss", "minimizer", "surrogate")):
                 raise ValueError("Pullback returned an incompatible requirement or guarantee")
             specialized = pulled.requirement
-            local_observations = self.select_observations(local_observations, specialized.scope)
+            if specialized.scope != local_observations.scope:
+                try:
+                    local_observations = self.select_observations(local_observations, specialized.scope)
+                except ValueError as error:
+                    raise ValueError("Pullback returned an incompatible observation scope") from error
+                local_size = self._observation_size(local_observations)
             # Restricting a minimizer-equivalent function through another operation
             # need not preserve its minimizer; only loss equality composes without qualification.
             guarantee = pulled.guarantee if guarantee == "loss" else "surrogate"

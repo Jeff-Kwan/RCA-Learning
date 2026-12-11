@@ -62,7 +62,9 @@ class TelemetryTests(TestCase):
                     return original(computation, term, observations, scope, **options)
                 engine = RecordingRCA(task, policies=policy(), telemetry=collector)
                 engine.decisions = []
-                with patch.object(Computation, 'evaluate', evaluate), \
+                # Compare allocations with equal service CPU, which is an input to the policy.
+                with patch('v9_py.src.workflow.process_time', return_value=0.), \
+                        patch.object(Computation, 'evaluate', evaluate), \
                         patch.object(type(task.objective), 'loss', autospec=True,
                                      side_effect=type(task.objective).loss) as loss, \
                         patch.object(type(task.objective), 'requirement', autospec=True,

@@ -63,6 +63,9 @@ class BooleanLossRequirement:
             raise ValueError("Boolean losses and outputs must align")
         return np.where(outputs, self.true_loss, self.false_loss)
 
+    def dependency_key(self):
+        return tuple((loss.shape, loss.dtype.str, loss.tobytes()) for loss in (self.false_loss, self.true_loss))
+
 
 def _matching_losses(request):
     local = getattr(request, "pullback", None)

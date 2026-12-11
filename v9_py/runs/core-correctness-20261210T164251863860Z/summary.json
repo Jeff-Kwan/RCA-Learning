@@ -1,0 +1,62 @@
+{
+  "command": [
+    "/home/zeus/miniconda3/envs/cloudspace/bin/python",
+    "-B",
+    "-m",
+    "v9_py.tasks",
+    "--panel",
+    "all",
+    "--exact-suite",
+    "all",
+    "--output",
+    "v9_py/runs/core-correctness-20261210T164251863860Z/results.jsonl"
+  ],
+  "thread_settings": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1"
+  },
+  "command_wall_seconds": 20.6916942030075,
+  "exit_code": 0,
+  "outputs": 477,
+  "exact": 477,
+  "batches": 453,
+  "learner_cpu_seconds": 19.471853247000023,
+  "learner_wall_seconds": 19.735777516267262,
+  "batch_termination": {
+    "policy": 453
+  },
+  "exact_by_partition": {
+    "fit": 477,
+    "score": 477,
+    "validation": 477,
+    "heldout": 477
+  },
+  "suites": {
+    "standalone": {
+      "exact": 57,
+      "outputs": 57,
+      "learner_cpu_seconds": 4.3266037710000065
+    },
+    "streams": {
+      "exact": 120,
+      "outputs": 120,
+      "learner_cpu_seconds": 2.0784096899999964
+    },
+    "curricula": {
+      "exact": 210,
+      "outputs": 210,
+      "learner_cpu_seconds": 9.849489037000012
+    },
+    "overlap": {
+      "exact": 36,
+      "outputs": 36,
+      "learner_cpu_seconds": 1.6138524370000003
+    },
+    "depth": {
+      "exact": 54,
+      "outputs": 54,
+      "learner_cpu_seconds": 1.6034983120000081
+    }
+  }
+}

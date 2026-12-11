@@ -95,6 +95,14 @@ class Definition:
     row_local: bool = False
     # A bounded completion pass triggered by evidence for the operand types.
     on_evidence: Callable[[CapabilityRequest], Iterable[Discovery]] | None = None
+    # One bounded batch against the current incumbent, with cursor state in the
+    # request index. Return None when the current applicability is exhausted.
+    propose_batch: Callable[[CapabilityRequest], Discovery | None] | None = None
+    # Cheap preflight using the input type, root demand and root-to-site operand path.
+    # Only False proves that the batch provider cannot serve this site.
+    can_propose_batch: Callable[[TypeRef, Requirement, tuple[tuple[Definition, int], ...]], bool | None] | None = None
+    # Offer the objective's priority scope for proposing. Completion can refit on the fitting scope.
+    proposal_uses_pilot: bool = False
 
 
 class ComputationalAccess(Protocol):
@@ -144,6 +152,13 @@ class CapabilityRequest:
     latest_evidence: Callable[[], tuple[Discovery, ...]] | None = None  # Published fitting behavior only.
     # Ordered, scoped access by operand type and half-open insertion range.
     bank_operands: Callable[[TypeRef, int, int], Sequence[Behavior]] | None = None
+    fitting_evaluator: Callable[[Term], Behavior] | None = None
+
+    def evaluate(self, term: Term) -> Behavior:
+        """Evaluate on this request's fitting rows, with execution reuse when available."""
+        if self.fitting_evaluator is not None:
+            return self.fitting_evaluator(term)
+        return self.computation.evaluate(term, self.observations)
 
 
 @dataclass(frozen=True, slots=True)
@@ -155,6 +170,8 @@ class PrimitivePlugin:
 
 
 class Objective(Protocol):
+    # Optional priority_scope(fit_scope, size) selects aligned rows for
+    # ordering candidates. It supplies no verification or commitment evidence.
     def discrepancy(self, behavior: Behavior) -> Requirement | None:
         """Optional reconstruction target in a supported output domain."""
         ...

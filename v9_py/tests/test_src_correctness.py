@@ -22,6 +22,22 @@ from v9_py.tests.test_src_structure import mul
 
 
 class RoutedExecutionTests(TestCase):
+    def test_repeated_subset_evaluation_does_not_retain_temporary_observations(self):
+        computation = Computation(Language.assemble((real,)), REAL)
+        source = Observations(ObservationScope("fit"), np.arange(4, dtype=float), None)
+        scope = ObservationScope("fit", (3, 1))
+        term = Input(REAL)
+        for _ in range(20):
+            behavior = computation.evaluate(term, source, scope)
+            self.assertEqual(behavior.scope, scope)
+            np.testing.assert_array_equal(behavior.values, [3., 1.])
+        self.assertEqual(len(computation._sizes), 1)
+        other = Observations(source.scope, np.arange(10, 15, dtype=float), None)
+        np.testing.assert_array_equal(computation.evaluate(term, other, scope).values, [13., 11.])
+        self.assertEqual(len(computation._sizes), 2)
+        with self.assertRaises(ValueError):
+            computation.evaluate(term, source, ObservationScope("fit", (4,)))
+
     def setUp(self):
         self.visits = []
 
@@ -79,10 +95,20 @@ class RoutedExecutionTests(TestCase):
 
     def test_contextual_overrides_follow_nested_bindings_and_routes(self):
         requirement = SquaredErrorRequirement(self.obs.scope, self.obs.targets)
-        local = self.c.derive_requirement(self.root, (1,), requirement, self.obs)
+        cache = {}
+        local = self.c.derive_requirement(self.root, (1,), requirement, self.obs, cache=cache)
         replacements = np.array([101., 102., 103., 104.])
         np.testing.assert_allclose(local.loss(replacements),
                                    np.array([np.log(2), 102., np.log(5), 104.])**2)
+        self.assertTrue(self.visits)
+        self.visits.clear()
+        np.testing.assert_allclose(local.loss(replacements + 1),
+                                   np.array([np.log(2), 103., np.log(5), 105.])**2)
+        self.assertEqual(self.visits, [])
+
+        gate = self.c.derive_requirement(self.root, (0,), requirement, self.obs, cache=cache)
+        with self.assertRaisesRegex(ValueError, "active route"):
+            gate.loss(np.zeros(4, dtype=bool))
         with self.assertRaisesRegex(ValueError, "scope"):
             self.c.derive_requirement(self.root, (1,), replace(requirement, scope=ObservationScope("wrong")), self.obs)
 

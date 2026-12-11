@@ -48,12 +48,15 @@ class Frontier:
         return True
 
     def next(self, available, *, definitions=None):
-        definitions = tuple(self.computation.language.definitions()) if definitions is None else definitions
-        for _ in definitions:
+        ordinary = definitions is None
+        # Acquired recipes use the same frontier through scheduled retrieval.
+        definitions = self.computation.language.primitives if ordinary else definitions
+        for index in range(len(definitions)):
             if not available():
                 return None
-            definition = definitions[self.cursor % len(definitions)]
-            self.cursor += 1
+            definition = definitions[self.cursor % len(definitions)] if ordinary else definitions[index]
+            if ordinary:
+                self.cursor += 1
             axes = [self.buckets.get(arg.type, []) if arg.role == "operand"
                     else [Slot(i, arg.type, arg.role)] for i, arg in enumerate(definition.inputs)]
             sizes = tuple(map(len, axes))
