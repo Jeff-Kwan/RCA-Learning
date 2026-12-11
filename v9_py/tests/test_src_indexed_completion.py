@@ -24,6 +24,17 @@ def task_for(target, budget=100, width=2):
 
 
 class IndexedCompletionTests(TestCase):
+    def test_indexed_learning_survives_eviction(self):
+        task = task_for(lambda x: x[:, 0] - x[:, 1], 200)
+        task = replace(task, budget=replace(task.budget, cache_bytes=256))
+        engine = RCA(task, policies=LearningPolicies(service_width=4))
+        state = engine.run()
+        self.assertTrue(task.objective.satisfied(state.rank))
+        self.assertGreater(engine._behaviors.payloads.evictions, 0)
+        self.assertLessEqual(engine._behaviors.payloads.peak, 256)
+        np.testing.assert_array_equal(engine.observe(state.program, task.verification.scope).values,
+                                      task.verification.targets)
+
     def test_preparation_and_integer_inverse_learning(self):
         for name,target in (("int.add",lambda x:x[:,0]+x[:,1]),("int.sub",lambda x:x[:,0]-x[:,1]),("int.absdiff",lambda x:abs(x[:,0]-x[:,1])),("int.minimum",lambda x:np.minimum(x[:,0],x[:,1]))):
             task=task_for(target,200)

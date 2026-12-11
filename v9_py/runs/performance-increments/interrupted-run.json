@@ -1,6 +1,0 @@
-{
-  "status": "interrupted",
-  "reason": "Stopped at user request to complete computational optimizations before full runs.",
-  "records": 380,
-  "not_a_completed_benchmark": true
-}

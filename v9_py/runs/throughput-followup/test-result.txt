@@ -1,4 +1,0 @@
-Command: python -B -m unittest discover -s v9_py/tests -q
-Final tool-reported result: Ran 140 tests in 1.176s; OK.
-
-Focused regression additions cover structural cost caching and overrides, lazy capability records, context attachment, malformed schema outputs, and observation preparation/replacement.

@@ -3,6 +3,8 @@
 
 The [frozen reference2 snapshot](reference2/README.md) and its [three-trial baseline](runs/reference2-baseline/README.md) define the current benchmark standard.
 
+The [saved run index](runs/README.md) points to the latest synthetic and MNIST validation and their comparison data.
+
 ## Rebuild example
 
 Run the minimal tasks in the new `src` learner from the directory containing `v9_py`.
@@ -63,6 +65,8 @@ The report separates objective satisfaction, feasibility and the actual terminat
 The [computational optimization report](../docs/reports/rca-computational-optimizations.md) covers incremental witness indexing, run-local structural caches, direct behavior lookup, bounded vectorized/packed plugin kernels, and the interleaved XOR projection correction. `LearningPolicies(capability_work=64)` sets a mathematical batch allowance; the existing `service_width=1` still bounds candidate service. `Discovery.work` charges kernel work once, including unsuccessful probes. Construction order, scheduling priorities, acceptance and witness eligibility are unchanged. Observation values, literal payloads and semantic declarations must remain immutable during a run for these caches to be valid.
 
 The active [raw MNIST runner](tasks/README.md#raw-mnist) uses the same RCA engine with image, score and categorical cross-entropy plugins. It reports the final verification-selected incumbent at a 30- or 60-process-CPU-second budget.
+
+`Budget(cache_bytes=...)` limits recomputable execution payloads across fitting and verification scopes. The default is 512 MiB and views of a shared allocation count once. Published behavior order and indexes remain available after eviction through scoped references. History stores compact requirement summaries, and a historical behavior can reproduce its values against its original observations. Structure, active plugin work and the input observations have their own lifetimes outside the payload allowance.
 
 Any batch proposer can declare `Definition.can_propose_batch` to check the input type, fitting objective's root requirement and typed path to the site. RCA caches the eligible providers and rotates among contextual sites under one agenda entry. Only an explicit `False` suppresses a provider. Use `Definition.pullback` to express the requirement on an operand and state the mathematical guarantee. A batch proposer can opt in to the objective's existing priority sample with `proposal_uses_pilot`. Unresolved hypotheses then use the fitting scope for completion. Whole-program verification governs commitment.
 

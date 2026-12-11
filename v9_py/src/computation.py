@@ -316,8 +316,9 @@ class Computation:
         if reusable:
             values_by_term = cache.setdefault(observations.scope, {})
             key = self.structural_key(term)
-            if key in values_by_term:
-                return values_by_term[key]
+            cached = values_by_term.get(key)
+            if cached is not None:
+                return cached
         kind = self.language.type_definition(term.type)
         if overrides is not None and path in overrides:
             values = self.select_behavior(overrides[path], observations.scope).values

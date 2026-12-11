@@ -13,6 +13,7 @@ class Budget:
     wall: float | None = None
     cpu: float | None = None
     work: int | None = None  # Completed investigation services.
+    cache_bytes: int = 512 * 1024**2
 
 
 class RunBudget:

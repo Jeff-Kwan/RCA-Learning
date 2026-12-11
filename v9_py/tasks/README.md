@@ -38,11 +38,13 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMBA_NUM_THREADS=1 MKL_NUM_THREADS=1 P
   --cpu-seconds 30 --output v9_py/runs/mnist-src-30s
 ```
 
-Use `--cpu-seconds 60` for a fresh 60-second run and choose a new output directory. The budget begins after a kernel warmup and charges training data loading and task setup. The wall guard is eight times the nominal CPU budget. Scoring and model writes follow the timed interval.
+Use `--cpu-seconds 60` or `--cpu-seconds 120` for a longer fresh run and choose a new output directory. The budget begins after a kernel warmup and charges training data loading and task setup. The wall guard is eight times the nominal CPU budget. Scoring and model writes follow the timed interval.
 
 The initial class scores come from smoothed fitting-set frequencies. The score plugin screens pixel reads and rectangle sums in the same bounded batch, with up to eight quantile bins and a zero fallback. Shortlisted corrections refit on the fitting partition and RCA verifies the resulting program on the separate verification split. Use `--no-rectangles` for pixel-only features. Use `--local-extensions` to also fit corrections at compatible local score occurrences. Those fits use the current whole-program scores on the active fitting rows.
 
 Use `--key-docking` to opt in to dedicated lookup-key proposals. The score plugin holds the table and fallback fixed, propagates fitting loss through the surrounding score additions, and ranks alternative pixels and bin boundaries on the declared 512-row pilot. Those candidates enter the same verification queue as new corrections.
+
+`--pilot-candidates` enables an acquisition experiment. It evaluates eligible completed candidates on the declared priority rows before queueing verification. Parameter fitting and whole-program verification still use their declared partitions.
 
 The runner saves `model.json` and `metrics.json`. Metrics include accuracy and cross-entropy for the class prior and final program, timings, process peak RSS at training end, dataset and split identifiers, and RCA telemetry. Executable cost is an estimate in microseconds per image. It sums mapped constants from `mnist-costs.json`, including row overhead and vector charges for score constants, lookups and additions. Description cost counts term nodes. These costs break ties in cross-entropy and are separate from the measured training CPU.
 

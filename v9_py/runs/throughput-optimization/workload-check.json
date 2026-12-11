@@ -1,8 +1,0 @@
-{
-  "candidates": 4096,
-  "fit_rows": 80,
-  "score_rows": 96,
-  "validation_rows": 112,
-  "identical_predictions": true,
-  "heldout_access": false
-}

@@ -19,6 +19,7 @@ class TypeDefinition:
     value_key is an immutable identity under the type's literal semantics.
     behavior_key is optional indexing evidence, not a proof of equivalence.
     Row selection operates on the observation axis, independent of value shape.
+    storage can report allocation identities and bytes for a custom value layout.
     """
     identity: TypeRef
     validate_value: Callable[[object], bool]
@@ -29,6 +30,7 @@ class TypeDefinition:
     behavior_equal: Callable[[object, object], bool] | None = None
     behavior_key: Callable[[object], Hashable] | None = None
     concatenate: Callable[[Sequence[object]], object] | None = None
+    storage: Callable[[object], Iterable[tuple[Hashable, int]]] | None = None
 
 
 class Invocation(Protocol):
@@ -103,6 +105,7 @@ class Definition:
     can_propose_batch: Callable[[TypeRef, Requirement, tuple[tuple[Definition, int], ...]], bool | None] | None = None
     # Offer the objective's priority scope for proposing. Completion can refit on the fitting scope.
     proposal_uses_pilot: bool = False
+    reads_evidence: bool = True  # Existing bank consumers keep ordered acquisition.
 
 
 class ComputationalAccess(Protocol):
@@ -140,7 +143,7 @@ class CapabilityRequest:
     requirement: Requirement
     observations: Observations
     definitions: tuple[Definition, ...]
-    evidence: tuple[Discovery | Assessment, ...]
+    evidence: Sequence[Discovery | Assessment]
     computation: ComputationalAccess
     limit: int  # Remaining candidate/empty-result events in the current service; RCA bounds iteration.
     available: Callable[[], bool]

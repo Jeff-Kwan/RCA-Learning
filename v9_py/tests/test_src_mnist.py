@@ -17,7 +17,8 @@ from v9_py.src.primitives.scores import (
 )
 from v9_py.src.policies import LearningPolicies
 from v9_py.src.representation import (
-    Application, Assessment, Context, Input, Observations, ObservationScope, Pullback, RequirementEvidence, Value,
+    Application, Assessment, Context, Hypothesis, Input, Observations, ObservationScope, Pullback,
+    RequirementEvidence, Value,
 )
 from v9_py.src.scheduler import Budget
 from v9_py.src.workflow import RCA
@@ -230,6 +231,27 @@ class MnistPluginTests(unittest.TestCase):
         self.assertEqual(local.specialization.guarantee, "loss")
         self.assertEqual(local.specialization.requirement.scope, scope)
         np.testing.assert_array_equal(local.specialization.requirement.loss(keys), local.loss(keys))
+
+    def test_pilot_candidate_evidence_uses_aligned_rows_even_after_root_revision(self):
+        task = self.key_task()
+
+        class InitializeOnly(LearningPolicies):
+            def investigations(self, state, task):
+                return ()
+
+        engine = RCA(task, policies=InitializeOnly(pilot_candidates=True))
+        state = engine.run()
+        root = Context(state.revision)
+        demand = engine.derive_requirement(root, task.fit.scope)
+        state.revision += 1
+        trial = task.initial_program.arguments[0]
+        discovery, = engine.complete(Hypothesis(trial, root), demand)
+        behavior, = discovery.evidence
+        pilot = task.objective.priority_scope(task.fit.scope, len(task.fit.inputs))
+        self.assertEqual(behavior.scope, pilot)
+        self.assertEqual(discovery.priority_evidence.requirement.scope, pilot)
+        self.assertNotIn((engine.computation.structural_key(trial), task.fit.scope, task.fit), engine._behaviors)
+        np.testing.assert_array_equal(behavior.values, engine.computation.evaluate(trial, task.fit, pilot).values)
 
     def test_lookup_key_pullback_respects_a_lazy_route(self):
         task = self.key_task()

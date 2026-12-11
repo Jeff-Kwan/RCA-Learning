@@ -80,7 +80,7 @@ class PairCompletionTests(TestCase):
                 x = engine.task.fit.inputs
                 np.testing.assert_array_equal(behavior.values, op(x[:, i], x[:, j]))
                 self.assertEqual(behavior.structure.type, kind)
-                self.assertIs(engine.observe(behavior.structure, behavior.scope), behavior)
+                self.assertIs(engine.observe(behavior.structure, behavior.scope).values, behavior.values)
 
     def test_conditional_matches_routes_and_whole_program_verification_checks_new_rows(self):
         from v9_py.src.primitives.boolean import BOOLEAN

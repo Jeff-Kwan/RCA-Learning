@@ -1,8 +1,0 @@
-{
-  "method": "physical lines in v9_py/src/**/*.py; comments and blanks included",
-  "baseline": 3767,
-  "increment1": 3792,
-  "increment2": 3835,
-  "increment3": 3874,
-  "final": 3891
-}

@@ -25,4 +25,4 @@ Verification CPU includes staged acquisition and full program assessment. The ti
 
 An initial paired sample lost both sequence controls. A tracing run showed the exact edit never entered the queue. Assigning the verified benefit to its discovery provider recovered some of the lost solves. Reusing applicable predictive root evidence after reattachment recovered both in the final sample. The final sample reduces verification CPU and rows across all six diagnostics. Five workloads show a later first verified improvement, the two sequence cases finish faster, and the three challenging synthetic cases still time out.
 
-[Paired trials and reproduction harness](../../v9_py/runs/verification-priority-20261210T141735627Z/)
+[Paired trials and reproduction harness in Git history](../../v9_py/runs/README.md#historical-artifacts)

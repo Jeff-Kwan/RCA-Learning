@@ -17,6 +17,7 @@ from ..src.computation import Computation
 from ..src.language import Language
 from ..src.objectives.categorical import Categorical, class_prior, cross_entropy
 from ..src.plugins import Argument, Definition
+from ..src.policies import LearningPolicies
 from ..src.primitives.image import IMAGE, PIXEL_READ, RECT_SUM, SIDE, image, rectangles as rectangle_primitives
 from ..src.primitives.scores import ADD, BIN, CLASSES, CONSTANT, LOOKUP, RECT_BIN, SCORES, image_scores
 from ..src.representation import Application, Input, Observations, ObservationScope, Slot, Value
@@ -182,7 +183,8 @@ def warmup(costs):
     metrics(predict(engine.computation, state.program, images), targets)
 
 
-def fit(dataset, output, cpu_seconds=30, *, key_docking=False, local_extensions=False, rectangles=True):
+def fit(dataset, output, cpu_seconds=30, *, key_docking=False, local_extensions=False, rectangles=True,
+        pilot_candidates=False):
     output.mkdir(parents=True, exist_ok=False)
     cost_bytes = Path(__file__).with_name("mnist-costs.json").read_bytes()
     costs = json.loads(cost_bytes)
@@ -202,7 +204,7 @@ def fit(dataset, output, cpu_seconds=30, *, key_docking=False, local_extensions=
     setup_cpu, setup_wall = process_time() - cpu_start, perf_counter() - wall_start
     task = replace(task, budget=Budget(cpu=max(0., cpu_seconds - setup_cpu),
                                        wall=max(0., 8 * cpu_seconds - setup_wall)))
-    engine = RCA(task, telemetry=telemetry)
+    engine = RCA(task, telemetry=telemetry, policies=LearningPolicies(pilot_candidates=pilot_candidates))
     state = engine.run()
     elapsed_cpu, elapsed_wall = process_time() - cpu_start, perf_counter() - wall_start
     peak_rss = getrusage(RUSAGE_SELF).ru_maxrss / 1024  # Linux reports KiB.
@@ -224,6 +226,7 @@ def fit(dataset, output, cpu_seconds=30, *, key_docking=False, local_extensions=
     report = {
         "format": FORMAT, "seed": SEED, "cpu_budget": cpu_seconds, "key_docking": key_docking,
         "local_extensions": local_extensions, "rectangles": rectangles,
+        "pilot_candidates": pilot_candidates,
         "cpu_seconds": elapsed_cpu, "wall_seconds": elapsed_wall,
         "setup_cpu_seconds": setup_cpu, "setup_wall_seconds": setup_wall,
         "process_peak_rss_mib_at_training_end": peak_rss,
@@ -251,14 +254,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, required=True, help="directory containing the four IDX gzip files")
     parser.add_argument("--output", type=Path, required=True, help="new directory for model and measurements")
-    parser.add_argument("--cpu-seconds", type=int, choices=(30, 60), default=30)
+    parser.add_argument("--cpu-seconds", type=int, choices=(30, 60, 120), default=30)
     parser.add_argument("--key-docking", action="store_true", help="enable experimental lookup-key proposals")
     parser.add_argument("--local-extensions", action=argparse.BooleanOptionalAction, default=False,
                         help="also fit score corrections at compatible local occurrences")
     parser.add_argument("--rectangles", action=argparse.BooleanOptionalAction, default=True)
+    parser.add_argument("--pilot-candidates", action=argparse.BooleanOptionalAction, default=False)
     args = parser.parse_args()
     fit(args.data, args.output, args.cpu_seconds, key_docking=args.key_docking,
-        local_extensions=args.local_extensions, rectangles=args.rectangles)
+        local_extensions=args.local_extensions, rectangles=args.rectangles, pilot_candidates=args.pilot_candidates)
 
 
 if __name__ == "__main__":

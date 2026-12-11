@@ -1,0 +1,193 @@
+{
+  "protocol": {
+    "repetitions_per_implementation": 1,
+    "mnist_seed": 59,
+    "fit_rows": 48000,
+    "scoring_rows": 6000,
+    "validation_rows": 6000,
+    "official_test_rows": 10000,
+    "logical_cpu": 1,
+    "threads": 1,
+    "numpy": "2.5.5",
+    "numba": "0.68.1",
+    "src_mnist_selection": "final whole-program verified incumbent",
+    "reference2_mnist_selection": "validation-selected protected checkpoint",
+    "mnist_dataset_sha256": {
+      "train-images-idx3-ubyte.gz": "440fcabf73cc546fa21475e81ea370265605f56be210a4024d2ca8f203523609",
+      "train-labels-idx1-ubyte.gz": "3552534a0a558bbed6aed32b30c495cca23d567ec52cac8be1a0730e8010255c",
+      "t10k-images-idx3-ubyte.gz": "8d422c7b0a1c1c79245a5bcf07fe86e33eeafee792b84584aec276f5a2dbc4e6",
+      "t10k-labels-idx1-ubyte.gz": "f7ae60f92e00ec6debd23a6088c31dbd2371eca3ffa0defaefb259924204aec6"
+    },
+    "mnist_operation_cost_sha256": "7ba45af3b548f818d9018bfda777640283e1a11668e83c6aa8b852ee3f9de39b",
+    "sha256_of_python_snapshot_by_tree": {
+      "src": "d1570ed0a2d7a9d540d91d1371b8ff3b26108fab18adfade585de0433a653430",
+      "tasks": "624b78a318af1555d6f3ad843f21af63779921284aa64b2a65ece5ca7f5a339e",
+      "task": "fef24918f09b5a3ed44fc47f6266910aeb0196001c6cb7010e371c120e64a0fb",
+      "reference2": "f2a10913c7a2cb2f5259309545c97bbf5d11e7daacb3f6792324a94dcf68b596"
+    }
+  },
+  "synthetic": {
+    "reference2": {
+      "outputs": 477,
+      "all_partitions_exact": 477,
+      "learner_batches": 453,
+      "learner_cpu_seconds": 9.227058535000001,
+      "learner_wall_seconds": 9.369485677976627,
+      "command_wall_seconds": 10.108932061993983,
+      "cpu_seconds_by_suite": {
+        "curricula": 4.519416161999997,
+        "depth": 0.6762782690000018,
+        "overlap": 1.1942844680000002,
+        "standalone": 1.8693939439999987,
+        "streams": 0.9676856920000039
+      },
+      "output_stop_reasons": {
+        "verified": 477
+      }
+    },
+    "src": {
+      "outputs": 477,
+      "all_partitions_exact": 477,
+      "learner_batches": 453,
+      "learner_cpu_seconds": 27.79497211199999,
+      "learner_wall_seconds": 28.166466802649666,
+      "command_wall_seconds": 29.691212617966812,
+      "cpu_seconds_by_suite": {
+        "curricula": 14.818136803999996,
+        "depth": 2.161527245999997,
+        "overlap": 1.8108230029999959,
+        "standalone": 5.623151836999998,
+        "streams": 3.3813332220000025
+      },
+      "output_stop_reasons": {
+        "satisfied": 477
+      }
+    }
+  },
+  "mnist": {
+    "reference2": {
+      "30": {
+        "cpu_seconds": 30.684957046,
+        "wall_seconds": 31.448069118952844,
+        "termination": "CPU budget",
+        "command_wall_seconds": 44.57764512201538,
+        "score": {
+          "accuracy": 0.8815,
+          "cross_entropy": 0.36744519946279447
+        },
+        "validation": {
+          "accuracy": 0.8853333333333333,
+          "cross_entropy": 0.37392606387805216
+        },
+        "test": {
+          "accuracy": 0.8915,
+          "cross_entropy": 0.3537183183887324
+        },
+        "fit": {
+          "accuracy": 0.8924166666666666,
+          "cross_entropy": 0.3491281310527336
+        },
+        "process_peak_rss_mib_at_last_protected_checkpoint": 510.11328125
+      },
+      "60": {
+        "cpu_seconds": 60.667554967,
+        "wall_seconds": 61.19918020896148,
+        "termination": "CPU budget",
+        "command_wall_seconds": 73.62358345399844,
+        "score": {
+          "accuracy": 0.9065,
+          "cross_entropy": 0.3218963124063529
+        },
+        "validation": {
+          "accuracy": 0.8983333333333333,
+          "cross_entropy": 0.33140381779273487
+        },
+        "test": {
+          "accuracy": 0.906,
+          "cross_entropy": 0.3201301072743991
+        },
+        "fit": {
+          "accuracy": 0.9061875,
+          "cross_entropy": 0.30595899101641727
+        },
+        "process_peak_rss_mib_at_last_protected_checkpoint": 520.1953125
+      }
+    },
+    "src": {
+      "30": {
+        "cpu_seconds": 30.009159634,
+        "wall_seconds": 30.48633050400531,
+        "termination": "budget",
+        "command_wall_seconds": 32.67214169801446,
+        "fit": {
+          "accuracy": 0.9041458333333333,
+          "cross_entropy": 0.3378754562307856
+        },
+        "verification": {
+          "accuracy": 0.9045,
+          "cross_entropy": 0.3438148429686094
+        },
+        "validation": {
+          "accuracy": 0.9028333333333334,
+          "cross_entropy": 0.3471421485912972
+        },
+        "test": {
+          "accuracy": 0.9021,
+          "cross_entropy": 0.3418411412737405
+        },
+        "process_peak_rss_mib_at_training_end": 683.46484375,
+        "prediction_reload_exact": true,
+        "revisions": 48,
+        "rectangle_occurrences": 44,
+        "numerical_cache": {
+          "capacity": 536870912,
+          "bytes": 536634080,
+          "peak": 536870896,
+          "insertions": 13946,
+          "evictions": 12877,
+          "recomputed": 7469,
+          "recomputed_bytes": 3854007728,
+          "entries": 1069,
+          "allocations": 1064
+        }
+      },
+      "60": {
+        "cpu_seconds": 60.01475675299999,
+        "wall_seconds": 60.924001100007445,
+        "termination": "budget",
+        "command_wall_seconds": 63.404671729018446,
+        "fit": {
+          "accuracy": 0.9133541666666667,
+          "cross_entropy": 0.29785138213460166
+        },
+        "verification": {
+          "accuracy": 0.9136666666666666,
+          "cross_entropy": 0.30892807037917913
+        },
+        "validation": {
+          "accuracy": 0.9116666666666666,
+          "cross_entropy": 0.31039236465181974
+        },
+        "test": {
+          "accuracy": 0.911,
+          "cross_entropy": 0.3047160873162052
+        },
+        "process_peak_rss_mib_at_training_end": 762.9921875,
+        "prediction_reload_exact": true,
+        "revisions": 60,
+        "rectangle_occurrences": 55,
+        "numerical_cache": {
+          "capacity": 536870912,
+          "bytes": 536823440,
+          "peak": 536870896,
+          "insertions": 43960,
+          "evictions": 42753,
+          "recomputed": 32469,
+          "recomputed_bytes": 12813312344,
+          "entries": 1207,
+          "allocations": 1206
+        }
+      }
+    }
+  }
+}

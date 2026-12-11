@@ -369,13 +369,14 @@ def image_scores(*, local_extensions=False, with_rectangles=False, key_docking=T
         Definition(CONSTANT, (Argument(SCORES, "parameter"),), SCORES, execute=_constant, row_local=True),
         Definition(BIN, (Argument(PIXEL), Argument(EDGES, "parameter")), KEY, execute=_bin, row_local=True,
                    propose_batch=_propose_key if key_docking else None,
-                   can_propose_batch=_can_propose_key if key_docking else None, proposal_uses_pilot=key_docking),
+                   can_propose_batch=_can_propose_key if key_docking else None, proposal_uses_pilot=key_docking,
+                   reads_evidence=False),
         Definition(LOOKUP, (Argument(KEY), Argument(TABLE, "parameter"), Argument(SCORES, "parameter")),
                    CORRECTION, execute=_lookup, row_local=True, pullback=_lookup_pullback),
         Definition(ADD, (Argument(SCORES), Argument(CORRECTION)), SCORES, execute=_add, row_local=True,
                    pullback=_add_pullback, propose_batch=partial(_propose, with_rectangles=with_rectangles),
                    can_propose_batch=partial(_can_propose_correction, local_extensions=local_extensions),
-                   proposal_uses_pilot=True, complete=_complete),
+                   proposal_uses_pilot=True, complete=_complete, reads_evidence=False),
     )
     if with_rectangles:
         definitions += (Definition(RECT_BIN, (Argument(RECT_SUM), Argument(EDGES, "parameter")),

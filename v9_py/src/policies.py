@@ -29,7 +29,8 @@ class LearningPolicies:
     trial_expenditure = 12
     trial_work_per_task = 4
 
-    def __init__(self, *, service_width: int = 1, observation_rows: int | None = None, capability_work: int = 64):
+    def __init__(self, *, service_width: int = 1, observation_rows: int | None = None, capability_work: int = 64,
+                 pilot_candidates: bool = False):
         # Verification stays individually serviced; mathematical kernels may batch bounded work.
         if service_width < 1:
             raise ValueError("Service width must be positive")
@@ -40,6 +41,7 @@ class LearningPolicies:
         if observation_rows is not None and observation_rows < 1:
             raise ValueError("Observation batch must be positive")
         self.observation_rows = observation_rows
+        self.pilot_candidates = pilot_candidates
         self._site_identity, self._sites = None, ()
         self._site_types = frozenset()
 

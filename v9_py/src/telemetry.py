@@ -203,7 +203,8 @@ class Telemetry:
                 'knowledge_support_groups': None if state is None else len(state.language.support),
                 'active_acquired_definitions': None if state is None else len(state.language.retained or ()),
                 'behavior_cache_entries': len(engine._behaviors),
-                'requirement_cache_entries': len(engine._requirements), 'index_instances': len(engine._indexes)},
+                'requirement_cache_entries': len(engine._requirements), 'index_instances': len(engine._indexes),
+                'numerical_cache': engine._behaviors.payloads.report()},
             'trace': list(self._trace), 'trace_limit': self.trace_limit, 'trace_records_dropped': self._dropped,
         }
 

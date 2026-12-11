@@ -116,7 +116,7 @@ class Pullback:
     guarantee: Literal["loss", "minimizer", "surrogate"]
 
 
-@dataclass(frozen=True, slots=True, eq=False)
+@dataclass(frozen=True, slots=True, eq=False, weakref_slot=True)
 class Behavior:
     structure: Term
     scope: ObservationScope

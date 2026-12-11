@@ -280,7 +280,10 @@ class CompletionContractTests(TestCase):
         local = next(e for record in state.evidence if isinstance(record, Discovery) for e in record.evidence
                      if isinstance(e, RequirementEvidence) and e.behavior is not None)
         self.assertGreater(local.rank, local.incumbent_rank)
-        np.testing.assert_allclose(local.requirement.target, task.fit.inputs**2)
+        self.assertEqual(local.requirement.scope, task.fit.scope)
+        program_values = engine.computation.evaluate(root, task.fit).values
+        discrepancy = task.objective.discrepancy(Behavior(root, task.fit.scope, program_values))
+        self.assertEqual(local.rank[0], float(discrepancy.loss(local.behavior.values).mean()))
         self.assertFalse(any(isinstance(record, Assessment) for record in state.evidence))
 
     def test_acquired_schema_can_be_reconstructed_by_ordinary_replace(self):

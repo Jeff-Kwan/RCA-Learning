@@ -14,6 +14,44 @@ from v9_py.task.squaring import squaring_task
 
 
 class IncrementalIndexTests(TestCase):
+    def test_eviction_preserves_logical_evidence_order_and_scope(self):
+        import numpy as np
+        from v9_py.src.representation import ObservationScope, Value
+        from v9_py.tests.test_src_structure import mul
+
+        engine = RCA(replace(squaring_task(), budget=Budget(work=0, cache_bytes=1024)))
+        engine.run()
+        fit = engine.task.fit
+        scope = ObservationScope(fit.scope.partition, (9, 1, 3))
+        term = mul(Input(REAL), Value(REAL, 2.))
+        first = engine.observe(term, scope)
+        for value in range(3, 80):
+            engine.observe(mul(Input(REAL), Value(REAL, float(value))), scope)
+        key = engine.computation.structural_key(term)
+        self.assertNotIn(key, engine._behaviors.execution[fit][scope])
+        records = engine._behaviors.records(scope, fit)
+        self.assertIs(records[0].evidence[0], first)
+        np.testing.assert_array_equal(first.values, 2 * fit.inputs[[9, 1, 3]])
+        self.assertIs(engine._behaviors.records(scope, fit), records)
+        stats = engine._behaviors.payloads.report()
+        self.assertLessEqual(stats["peak"], 1024)
+        self.assertGreater(stats["recomputed"], 0)
+
+    def test_cache_charges_shared_numpy_buffers_once(self):
+        import numpy as np
+        from v9_py.src.memory import PayloadCache, ScopePayloads, buffers
+        from v9_py.src.representation import Behavior, ObservationScope
+
+        owner = np.arange(64, dtype=float)
+        cache = PayloadCache(owner.nbytes, lambda behavior: buffers(behavior.values))
+        scope = ObservationScope("fit")
+        values = ScopePayloads(cache, object(), scope)
+        values[0] = Behavior(Input(REAL), scope, owner[::2])
+        values[1] = Behavior(Input(REAL), scope, owner[1::2])
+        self.assertEqual(cache.bytes, owner.nbytes)
+        self.assertEqual(len(values), 2)
+        values[2] = Behavior(Input(REAL), scope, owner.copy())
+        self.assertEqual(tuple(values), (2,))
     def test_cached_argument_access_still_rejects_malformed_outputs(self):
         import numpy as np
         from v9_py.src.plugins import PrimitivePlugin

@@ -1,1 +1,0 @@
-Synthetic benchmarking was stopped at the user's request. No trial completed. Partial records are excluded from acceptance and performance comparisons. MNIST was not run. Verification is limited to fast tests and minimal learning examples.
