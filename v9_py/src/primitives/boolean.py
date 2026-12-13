@@ -67,6 +67,28 @@ class BooleanLossRequirement:
         return tuple((loss.shape, loss.dtype.str, loss.tobytes()) for loss in (self.false_loss, self.true_loss))
 
 
+def conditional_pullback(requirement, operand, known):
+    """Share lazy conditional requirements across the scalar output types."""
+    if operand != 0:
+        restrict = getattr(requirement, "restricted", None)
+        if restrict is None:
+            return None
+        mask = known[0].values
+        positions = np.flatnonzero(mask if operand == 1 else ~mask)
+        if not len(positions):
+            return None
+        rows = requirement.scope.rows or tuple(range(len(mask)))
+        scope = ObservationScope(requirement.scope.partition, tuple(rows[i] for i in positions))
+        return Pullback(restrict(scope, positions), "minimizer")
+    if not getattr(requirement, "row_local", False):
+        branches = known[1].values, known[2].values
+        replay = lambda gate, branches: np.where(gate, *branches)
+        return Pullback(InverseRequirement(requirement, branches, replay, BOOLEAN, 0), "loss")
+    false_loss = requirement.loss(known[2].values)
+    true_loss = requirement.loss(known[1].values)
+    return Pullback(BooleanLossRequirement(requirement.scope, false_loss, true_loss), "loss")
+
+
 def _matching_losses(request):
     local = getattr(request, "pullback", None)
     requirement = local.requirement if local is not None and local.requirement.scope == request.requirement.scope else request.requirement
@@ -79,6 +101,10 @@ def _matching_losses(request):
 
 
 def _matching_evidence(request):
+    if not request.available():
+        return
+    if getattr(request, "index", None) is not None:
+        yield from raw_index(request, BOOLEAN, _packed)
     false_loss, true_loss = _matching_losses(request)
     cache = getattr(request, "index", None)
     bank = (cache(("raw", BOOLEAN, _packed), lambda: BehaviorIndex(_packed))
@@ -115,11 +141,10 @@ def _matching_batches(operands, request):
 
 def complementary_matches(request):
     """Loss-ranked complementary matches; distinct computations remain distinct."""
-    if not request.available():
+    evidence = yield from _matching_evidence(request)
+    if evidence is None:
         return
-    if getattr(request, "index", None) is not None:
-        yield from raw_index(request, BOOLEAN, _packed)
-    false_loss, true_loss, operands = _matching_evidence(request)
+    false_loss, true_loss, operands = evidence
     scores = []
     for _, values in _matching_batches(operands, request):
         scores.extend(np.where(values, false_loss, true_loss).sum(axis=1))
@@ -134,11 +159,10 @@ def complementary_matches(request):
 
 def xor_matches(request):
     """Indexed joint matches, or a missing partner demand when it is not yet known."""
-    if not request.available():
+    evidence = yield from _matching_evidence(request)
+    if evidence is None:
         return
-    if getattr(request, "index", None) is not None:
-        yield from raw_index(request, BOOLEAN, _packed)
-    false_loss, true_loss, operands = _matching_evidence(request)
+    false_loss, true_loss, operands = evidence
     positions = np.flatnonzero(true_loss != false_loss)
     target = np.packbits((true_loss < false_loss)[positions])
     cache = getattr(request, "index", None)

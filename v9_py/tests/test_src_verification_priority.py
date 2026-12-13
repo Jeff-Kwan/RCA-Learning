@@ -100,6 +100,34 @@ class VerificationPriorityTests(TestCase):
         _, ranked_only = run_candidates([(12., None), (11., None), (10., None), (9., None), (8., None)])
         self.assertEqual([item.root.value for item in ranked_only], [8., 9., 10., 12., 11.])
 
+    def test_refilling_a_drained_group_preserves_its_fifo_turn(self):
+        task = squaring_task()
+        task = replace(task, budget=Budget(work=0),
+                       fit=replace(task.fit, targets=np.full_like(task.fit.targets, 4.)))
+        engine = RCA(task)
+        engine.run()
+        engine.budget.limits = Budget(work=20)
+        context = Context(0)
+        requirement = engine.derive_requirement(context, task.fit.scope)
+        engine.agenda.refresh(tuple(engine.investigation_offers()))
+        source = engine.agenda.entries["ordinary"]
+
+        def enqueue(value):
+            term = Value(REAL, value)
+            change = ProgramModification(context, term)
+            behavior = engine.observe(term, task.fit.scope)
+            evidence = RequirementEvidence(requirement, (context, task.fit), behavior)
+            engine.enqueue_verification(change, evidence, Discovery(), source)
+
+        engine.agenda.refresh(engine.verification_offers())
+        for value in (12., 11., 10.):
+            enqueue(value)
+            engine.agenda.refresh(engine.verification_offers())
+            self.assertEqual(next(engine.verification_candidates()).modifications[0].replacement.value, value)
+        enqueue(9.)
+        enqueue(8.)
+        self.assertEqual(next(engine.verification_candidates()).modifications[0].replacement.value, 9.)
+
     def test_priority_preserves_overflow_and_deduplicates_the_same_edit(self):
         offers = [(value, None) for value in (12., 11., 10., 9., 8., 7., 6., 5., 4., 4.)]
         engine, assessments = run_candidates(offers)

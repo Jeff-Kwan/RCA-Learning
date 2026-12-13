@@ -30,12 +30,12 @@ Each record now also contains the optional learner collector's `telemetry` summa
 
 ## Raw MNIST
 
-Put the four original MNIST IDX gzip files in a local directory. The runner checks SHA-256 hashes and uses the seed-59 permutation with 48,000 fitting, 6,000 verification and 6,000 validation rows. Validation and the official 10,000 test rows are only scored after training. RCA uses its default learning policies and returns the final verified program.
+Put the four original MNIST IDX gzip files in a local directory. The runner checks SHA-256 hashes and uses 48,000 fitting, 6,000 verification and 6,000 validation rows. The default permutation seed is 59. Use `--seed` to select another permutation with the same partition sizes. Validation and the official 10,000 test rows are only scored after training. RCA returns the final verified program.
 
 ```sh
 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMBA_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONHASHSEED=0 \
   taskset -c 1 python -B -m v9_py.tasks.mnist --data /path/to/mnist \
-  --cpu-seconds 30 --output v9_py/runs/mnist-src-30s
+  --cpu-seconds 30 --seed 59 --pilot-candidates --output v9_py/runs/mnist-src-30s
 ```
 
 Use `--cpu-seconds 60` or `--cpu-seconds 120` for a longer fresh run and choose a new output directory. The budget begins after a kernel warmup and charges training data loading and task setup. The wall guard is eight times the nominal CPU budget. Scoring and model writes follow the timed interval.

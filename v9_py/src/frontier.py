@@ -47,8 +47,9 @@ class Frontier:
         self.revision += 1
         return True
 
-    def next(self, available, *, definitions=None):
+    def next(self, available, *, definitions=None, recipes=None):
         ordinary = definitions is None
+        recipes = self.recipes if recipes is None else recipes
         # Acquired recipes use the same frontier through scheduled retrieval.
         definitions = self.computation.language.primitives if ordinary else definitions
         for index in range(len(definitions)):
@@ -60,7 +61,7 @@ class Frontier:
             axes = [self.buckets.get(arg.type, []) if arg.role == "operand"
                     else [Slot(i, arg.type, arg.role)] for i, arg in enumerate(definition.inputs)]
             sizes = tuple(map(len, axes))
-            recipe = self.recipes.setdefault(definition.name, _Recipe())
+            recipe = recipes.setdefault(definition.name, _Recipe())
             while available():
                 coordinates = next(recipe.iterator, None)
                 if coordinates is None:

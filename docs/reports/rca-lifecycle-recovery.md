@@ -39,4 +39,4 @@ Two intermediate runs exposed remaining causes. The first integer overlap join s
 
 Seven overlap outputs remain unresolved in the final full run. Focused replays produced no exact edit for six of those outputs, so their remaining delay is in generation. The seventh solved on replay. CPU boundaries remain visible in the traces. For example, the curriculum conditional replay for seed 1201 found an exact edit at 516 ms with only about 4 ms left in its budget. That replay reached its deadline with the edit still unresolved, while the full run solved it.
 
-[Saved run and traces in Git history](../../v9_py/runs/README.md#historical-artifacts)
+[Saved run and traces in Git history](rca-run-index.md#historical-artifacts)

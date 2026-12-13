@@ -5,7 +5,7 @@ from dataclasses import dataclass, field, replace
 
 import numpy as np
 
-from .comparison import LossComparison
+from .comparison import compare_losses, fitting_rank
 
 from ..plugins import TypeDefinition
 from ..representation import ObservationScope
@@ -74,8 +74,7 @@ class ExactRequirement:
     def satisfied(self, behavior):
         return not np.any(self.loss(behavior.values))
 
-    def priority_rank(self, behavior):
-        return self.rank(self.loss(behavior.values), 0., 0.)
+    priority_rank = fitting_rank
 
     def rank(self, loss, description_cost, execution_cost):
         """Local fitting preserves declared costs without verification-only weights."""
@@ -85,8 +84,7 @@ class ExactRequirement:
 
 @dataclass(frozen=True, slots=True)
 class ExactMatch:
-    def comparison(self, size, incumbent, description, execution):
-        return LossComparison(self, size, incumbent, description, execution)
+    comparison = compare_losses
 
     kind: TypeDefinition
     row_loss: Callable

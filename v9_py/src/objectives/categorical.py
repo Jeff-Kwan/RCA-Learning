@@ -6,7 +6,7 @@ import numpy as np
 
 from ..primitives.scores import CLASSES, SCORES, pilot_sample
 from ..representation import ObservationScope
-from .comparison import LossComparison
+from .comparison import compare_losses, fitting_rank
 
 
 def _center_scores(outputs, targets):
@@ -41,8 +41,7 @@ class CategoricalRequirement:
     def rank(self, loss, description_cost, execution_cost):
         return Categorical.rank(loss, description_cost, execution_cost)
 
-    def priority_rank(self, behavior):
-        return self.rank(self.loss(behavior.values), 0., 0.)
+    priority_rank = fitting_rank
 
     def correction_fitter(self, offsets):
         """Reuse the incumbent's row statistics across candidate groupings."""
@@ -89,5 +88,4 @@ class Categorical:
     def gain(self, before, after):
         return before[0] - after[0]
 
-    def comparison(self, size, incumbent, description, execution):
-        return LossComparison(self, size, incumbent, description, execution)
+    comparison = compare_losses

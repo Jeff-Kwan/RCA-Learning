@@ -64,6 +64,30 @@ class AcquisitionTests(TestCase):
         self.assertIs(state.program, task.initial_program)
         self.assertIn(engine.computation.structural_key(ingredient), state.frontier.terms)
 
+    def test_staged_survivor_reuses_one_substituted_root_with_fresh_costs(self):
+        from unittest.mock import patch
+
+        task = squaring_task()
+        x = Input(REAL)
+        initial = Application("mul", (x, Value(REAL, 1.)), REAL)
+        engine = RCA(replace(task, initial_program=initial, budget=Budget(work=0)),
+                     policies=LearningPolicies(observation_rows=8))
+        engine.run()
+        engine.budget.limits = Budget(work=10)
+        engine.state.rank = engine._rank(engine.observe(initial, task.verification.scope))
+        edit = ProgramModification(Context(0, (1,)), x)
+        computation = engine.computation
+        with (patch.object(computation, "substitute", wraps=computation.substitute) as substitute,
+              patch.object(task.costs, "description", wraps=task.costs.description) as description):
+            staged, root = engine.stage_verification(Discovery(modifications=(edit,)))
+            description.reset_mock()
+            count = substitute.call_count
+            assessment, = engine.verify(staged, root=root)
+            self.assertEqual(substitute.call_count, count)
+            description.assert_called_once_with(root, computation)
+        self.assertIs(assessment.root, root)
+        self.assertTrue(engine._improves(assessment))
+
     def test_scoped_behavior_reuses_acquired_rows_in_requested_order(self):
         from unittest.mock import patch
         from v9_py.src.representation import ObservationScope

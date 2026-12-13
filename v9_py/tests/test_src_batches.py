@@ -8,6 +8,86 @@ from v9_py.task.negation import negation_task
 
 
 class BatchTests(TestCase):
+    def test_batch_width_preserves_candidates_priority_and_work_without_republishing_evidence(self):
+        from v9_py.src.primitives.boolean import BOOLEAN
+        from v9_py.src.representation import Hypothesis, RequirementEvidence, Value
+
+        task = negation_task(Budget(work=0))
+        engine = RCA(task)
+        engine.run()
+        engine.budget.limits = Budget(work=10)
+        context = Context(0)
+        requirement = engine.derive_requirement(context, task.fit.scope)
+        left, right = (Value(BOOLEAN, value) for value in (False, True))
+        behavior = engine.observe(right, task.fit.scope)
+        evidence = RequirementEvidence(requirement, (context, task.fit), behavior)
+        changes = tuple(ProgramModification(context, term) for term in (left, right))
+        hypothesis = Hypothesis(right)
+
+        def split(width):
+            if width == 1:
+                return tuple(Discovery(
+                    evidence=(behavior,) if i == 0 else (), hypotheses=(hypothesis,) if i == 0 else (),
+                    modifications=(change,), priority_evidence=evidence if i == 1 else None)
+                    for i, change in enumerate(changes))
+            return (Discovery(evidence=(behavior,), hypotheses=(hypothesis,), modifications=changes,
+                              priority_evidence=evidence, work=len(changes)),)
+
+        singles, batch = (tuple(engine.resolve_results(split(width))) for width in (1, 2))
+        self.assertEqual([item.modifications for item in batch], [item.modifications for item in singles])
+        self.assertEqual([item.priority_evidence for item in batch], [None, evidence])
+        self.assertEqual([item.evidence for item in batch], [(behavior,), ()])
+        self.assertEqual([item.hypotheses for item in batch], [(hypothesis,), ()])
+        self.assertEqual(sum(item.work for item in batch), sum(item.work for item in singles))
+
+    def test_capability_batch_resolves_edits_without_replaying_evidence_or_work(self):
+        from v9_py.src.primitives.boolean import BOOLEAN
+        from v9_py.src.representation import Hypothesis, Value
+
+        engine = RCA(negation_task(Budget(work=0)))
+        engine.run()
+        engine.budget.limits = Budget(work=10)
+        context = Context(0)
+        fit = engine.task.fit
+        requirement = engine.derive_requirement(context, fit.scope)
+        first, second = (Value(BOOLEAN, value) for value in (False, True))
+        evidence = engine.observe(second, fit.scope)
+
+        def findings():
+            yield Discovery(evidence=(evidence,), modifications=(ProgramModification(context, first),),
+                            hypotheses=(Hypothesis(second, context),), work=7, status="exhausted")
+            self.fail("An exhausted capability was resumed")
+
+        events = list(engine.resolve_results(findings(), requirement))
+        self.assertEqual([event.work for event in events], [7, 1, 1])
+        self.assertEqual(events[0].evidence, (evidence,))
+        self.assertFalse(events[0].modifications)
+        self.assertEqual([event.modifications[0].replacement for event in events[1:]], [first, second])
+        self.assertTrue(all(event.status == "pending" for event in events))
+
+    def test_service_retains_a_resolved_edit_structure_once(self):
+        from unittest.mock import patch
+        from v9_py.src.primitives.boolean import BOOLEAN
+        from v9_py.src.representation import Hypothesis, Value
+
+        term = Value(BOOLEAN, True)
+
+        class Publisher(RCA):
+            def investigate(self, investigation):
+                context = Context(self.state.revision)
+                edit = ProgramModification(context, term)
+                yield Discovery(evidence=(self.observe(term, self.task.fit.scope),),
+                                hypotheses=(Hypothesis(term, context),), modifications=(edit,))
+
+        engine = Publisher(negation_task(Budget(work=0)))
+        engine.run()
+        engine.budget.limits = Budget(work=1)
+        engine.agenda.refresh(engine.investigation_offers())
+        frontier = engine.state.frontier
+        with patch.object(frontier, "remember", wraps=frontier.remember) as remember:
+            engine.step(engine.agenda.entries["ordinary"])
+        remember.assert_called_once_with(term)
+
     def test_contextual_batch_sites_share_one_agenda_entry_and_rotate(self):
         from v9_py.src.primitives.real import REAL, real, real_addition
         from v9_py.src.representation import Application, Input, Value

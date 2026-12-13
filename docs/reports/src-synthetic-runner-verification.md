@@ -6,4 +6,4 @@ Measured learner CPU was **201.412 seconds**; total command wall time was **204.
 
 The review found that synthetic reconstruction requirements lack the local `rank()` contract required by the corrected engine, so their reconstruction investigations are skipped. Stop reasons are also sampled after final evaluation, which can misclassify exhaustion as budget expiry. These findings remain separate from the measured learning failures; their contribution has not been isolated.
 
-The [complete run report in Git history](../../v9_py/runs/README.md#historical-artifacts) contains the suite breakdown, review findings and links to raw records, every failed case, timings and source hashes. The historical **477/477 learning correctness standard is not met**.
+The [complete run report in Git history](rca-run-index.md#historical-artifacts) contains the suite breakdown, review findings and links to raw records, every failed case, timings and source hashes. The historical **477/477 learning correctness standard is not met**.

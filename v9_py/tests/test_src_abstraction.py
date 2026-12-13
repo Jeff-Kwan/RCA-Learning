@@ -89,7 +89,7 @@ class AbstractionTests(TestCase):
 
         source.usage["proven"] = KnowledgeUse(expenditure=20)
         source.usage["proven"].credit("prior-task", 1)
-        source.usage["spent"] = KnowledgeUse(expenditure=LearningPolicies.trial_expenditure)
+        source.usage["spent"] = KnowledgeUse(expenditure=12, last_trial=1)
         task = replace(squaring_task(), budget=Budget(work=0), inherited_language=source)
         engine = RCA(task)
         state = engine.run()
@@ -98,6 +98,54 @@ class AbstractionTests(TestCase):
         self.assertEqual(source.usage["proven"].improvements, 1)
         program = Application("spent", (Input(REAL),), REAL)
         np.testing.assert_array_equal(engine.computation.evaluate(program, task.fit).values, task.fit.inputs**2)
+
+    def test_dormant_definition_gets_a_new_trial_in_a_related_task(self):
+        from v9_py.src.representation import Slot
+
+        base = squaring_task()
+        source = Language.assemble(base.language)
+        slot = Slot(0, REAL, "operand")
+        source.retain(Definition("prior_square", (Argument(REAL),), REAL, schema=mul(slot, slot)))
+        source.set_retained(())
+        source.usage["prior_square"] = KnowledgeUse(expenditure=100)
+
+        class RetrievalOnly(LearningPolicies):
+            def investigations(self, state, task):
+                return ((key, work) for key, work in super().investigations(state, task)
+                        if work.purpose == "retrieve")
+
+        task = replace(base, inherited_language=source, budget=Budget(work=12),
+                       fit=replace(base.fit, targets=base.fit.inputs**2),
+                       verification=replace(base.verification, targets=base.verification.inputs**2))
+        state = RCA(task, policies=RetrievalOnly()).run()
+        self.assertFalse(source.retained)
+        self.assertEqual(state.program.definition, "prior_square")
+        self.assertEqual(state.rank[0], 0.)
+        self.assertEqual(state.language.usage["prior_square"].improvements, 1)
+
+    def test_concrete_retrieval_supplies_type_absent_from_incumbent(self):
+        from v9_py.src.objectives.exact_boolean import ExactBoolean
+        from v9_py.src.primitives.boolean import BOOLEAN, boolean
+        from v9_py.src.primitives.real import real
+
+        base = squaring_task()
+        base = replace(base, objective=SquaredError(0.), budget=Budget(work=10),
+                       fit=replace(base.fit, targets=2*base.fit.inputs + 1.),
+                       verification=replace(base.verification, targets=2*base.verification.inputs + 1.))
+        learned = RCA(base).run()
+        positive = Definition("positive", (Argument(REAL),), BOOLEAN,
+            execute=lambda call: call.argument(0).values > 0, row_local=True)
+        gates = replace(boolean, definitions=(positive,))
+        task = replace(base, language=(real, gates), inherited_language=learned.language,
+            target_type=BOOLEAN, output_type=BOOLEAN, objective=ExactBoolean(),
+            initial_program=Value(BOOLEAN, False), budget=Budget(work=25),
+            fit=replace(base.fit, targets=base.fit.targets > 0),
+            verification=replace(base.verification, targets=base.verification.targets > 0))
+        engine = RCA(task)
+        state = engine.run()
+        self.assertEqual(state.rank[0], 0.)
+        self.assertTrue(state.activated_concrete)
+        self.assertTrue(engine.computation.structural_equal(state.program.arguments[0], learned.program))
 
     def test_structural_rejection_does_not_merge_distinct_parameter_relations(self):
         engine = RCA(replace(squaring_task(), budget=Budget(work=0)))
@@ -125,6 +173,29 @@ class AbstractionTests(TestCase):
             same_discovery = replace(candidate, witnesses=tuple(
                 replace(witness, origin=candidate.witnesses[0].origin) for witness in candidate.witnesses))
             self.assertFalse(engine.policies.admit_definition(engine.state, engine.verify_abstraction(same_discovery)))
+
+    def test_known_witness_supplies_a_bound_abstraction_at_its_occurrence(self):
+        source = RCA(reuse_task(), policies=DevelopUntilReuse()).run()
+        task = reuse_task()
+        x = Input(REAL)
+        square = mul(x, x)
+        known = mul(square, square)
+        task = replace(task, inherited_language=source.language, initial_program=known,
+            objective=SquaredError(0.), budget=Budget(work=2),
+            fit=replace(task.fit, targets=task.fit.targets + 1.),
+            verification=replace(task.verification, targets=task.verification.targets + 1.))
+
+        class RetrievalOnly(LearningPolicies):
+            def investigations(self, state, task):
+                return ((key, work) for key, work in super().investigations(state, task)
+                        if work.purpose == "retrieve" and isinstance(work.subject, str))
+
+        collector = Telemetry()
+        engine = RCA(task, policies=RetrievalOnly(), telemetry=collector)
+        result = engine.run()
+        self.assertEqual(result.rank, (1., 4.))
+        self.assertIn(result.program.definition, {definition.name for definition in source.language.acquired})
+        self.assertEqual(collector.report()["language"]["witness_instance_proposals"], 1)
 
     def test_full_discovery_abstraction_and_reuse_cycle(self):
         task = reuse_task()

@@ -5,3 +5,13 @@ __pycache__/
 
 /target/
 /.cargo-cache/
+
+# Local run outputs and datasets
+/v9_py/runs/
+/archive/results/*
+!/archive/results/README.md
+/archive/examples/client.json
+/archive/examples/donor.json
+*.npy
+*.npz
+*-idx*-ubyte*

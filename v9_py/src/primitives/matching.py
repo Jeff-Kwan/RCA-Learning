@@ -301,20 +301,6 @@ def conditional(invocation, dtype):
     return output
 
 
-def branch_pullback(requirement, operand, known):
-    from ..representation import ObservationScope, Pullback
-    restrict = getattr(requirement, "restricted", None)
-    if operand == 0 or restrict is None:
-        return None
-    mask = known[0].values
-    positions = np.flatnonzero(mask if operand == 1 else ~mask)
-    if not len(positions):
-        return None
-    rows = requirement.scope.rows or tuple(range(len(mask)))
-    scope = ObservationScope(requirement.scope.partition, tuple(rows[i] for i in positions))
-    return Pullback(restrict(scope, positions), "minimizer")
-
-
 def pair_matches(request, name, kind, operation, inverse, *, fingerprint=signature, affine=False, encoding=None):
     """Batch elementwise array pairs; materialize terms only for returned candidates.
 

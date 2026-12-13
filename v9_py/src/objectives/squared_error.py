@@ -4,7 +4,7 @@ from dataclasses import dataclass, replace
 
 import numpy as np
 
-from .comparison import LossComparison
+from .comparison import compare_losses, fitting_rank
 
 from ..primitives.real import REAL, row_count
 from ..representation import ObservationScope, Observations, Rank, TypeRef
@@ -33,8 +33,7 @@ class SquaredErrorRequirement:
     def loss(self, outputs: np.ndarray) -> np.ndarray:
         return _squared_errors(outputs, self.target)
 
-    def priority_rank(self, behavior):
-        return self.rank(self.loss(behavior.values), 0., 0.)
+    priority_rank = fitting_rank
 
     def shifted(self, offset):
         """Loss-preserving additive inversion, with observation alignment unchanged."""
@@ -61,8 +60,7 @@ class SquaredErrorRequirement:
 
 @dataclass(frozen=True, slots=True)
 class SquaredError:
-    def comparison(self, size, incumbent, description, execution):
-        return LossComparison(self, size, incumbent, description, execution)
+    comparison = compare_losses
 
     target_mse: float
 

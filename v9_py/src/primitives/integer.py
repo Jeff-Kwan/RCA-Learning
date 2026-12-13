@@ -9,8 +9,8 @@ import numpy as np
 from ..plugins import Argument, Definition, PrimitivePlugin, TypeDefinition
 from ..representation import Application, Behavior, Discovery, Hypothesis, Pullback, Value
 from .matching import (InverseRequirement, additive_on_evidence, inverse_matches,
-                       conditional, branch_pullback, raw_index, signature, pair_matches)
-from .boolean import BOOLEAN, BooleanLossRequirement, _packed, boolean
+                       conditional, raw_index, signature, pair_matches)
+from .boolean import BOOLEAN, _packed, boolean, conditional_pullback
 
 INTEGER = "int32"
 
@@ -45,21 +45,6 @@ def _argument(invocation, index):
 
 def _binary(operation, invocation):
     return operation(_argument(invocation, 0), _argument(invocation, 1))
-
-
-def _select(invocation):
-    return conditional(invocation, np.int32)
-
-
-def _select_pullback(requirement, operand, known):
-    if operand != 0:
-        return branch_pullback(requirement, operand, known)
-    if not getattr(requirement, "row_local", False):
-        branches = known[1].values, known[2].values
-        replay = lambda gate, branches: np.where(gate, *branches)
-        return Pullback(InverseRequirement(requirement, branches, replay, BOOLEAN, 0), "loss")
-    return Pullback(BooleanLossRequirement(requirement.scope,
-        requirement.loss(known[2].values), requirement.loss(known[1].values)), "loss")
 
 
 def _probes(operation, target, known):
@@ -129,46 +114,23 @@ def prepare_scalar_pairs(request, terms, columns):
                 for i, j, value in zip(left, right, values, strict=True)))
 
 
-def select_matches(request):
-    """Match each branch on the fitting rows where a known gate selects it."""
-    local = request.pullback.requirement if request.pullback is not None else request.requirement
-    target = getattr(local, "target", None)
-    if target is None or not getattr(local, "row_local", False):
-        return
-    branches = yield from raw_index(request, INTEGER, signature)
-    gates = yield from raw_index(request, BOOLEAN, _packed)
-    operands = tuple(item for item in branches.entries.values()
-                     if request.computation.row_local(item.structure))
-    context = None if request.hypothesis is None else request.hypothesis.context
-    width = max(1, min(request.work_limit, 65536 // max(1, target.nbytes)))
-    for gate in tuple(gates.entries.values()):
-        yes, no = [], []
-        for start in range(0, len(operands), width):
-            if not request.available():
-                return
-            batch = operands[start:start + width]
-            equal = np.stack([branch.values for branch in batch]) == target
-            yes.extend(branch for branch, match in zip(batch, (equal | ~gate.values).all(axis=1)) if match)
-            no.extend(branch for branch, match in zip(batch, (equal | gate.values).all(axis=1)) if match)
-            yield Discovery(work=len(batch))
-        for left in yes:
-            for right in no:
-                if not request.available():
-                    return
-                yield Discovery(hypotheses=(Hypothesis(Application("int.select",
-                    (gate.structure, left.structure, right.structure), INTEGER), context),))
-
-
 def select_on_evidence(request):
     """Extend each gate's route matches when either gates or branches arrive."""
     local = request.pullback.requirement if request.pullback is not None else request.requirement
     target = getattr(local, "target", None)
     if target is None or not getattr(local, "row_local", False):
         return
-    context = request.hypothesis.context
-    site = context.path
-    branches, gates, cursors, pending = request.index(("select-delta", site, signature(target)),
-                                                     lambda: ({}, {}, [0, 0], deque()))
+    context = None if request.hypothesis is None else request.hypothesis.context
+    bank = request.bank_operands
+    if bank is None:
+        integer = yield from raw_index(request, INTEGER, signature)
+        boolean = yield from raw_index(request, BOOLEAN, _packed)
+        snapshot = {INTEGER: tuple(integer.entries.values()), BOOLEAN: tuple(boolean.entries.values())}
+        bank = lambda kind, start, stop: snapshot[kind][start:stop]
+        state = ({}, {}, [0, 0], deque())
+    else:
+        state = request.index(("select-delta", context.path, signature(target)), lambda: ({}, {}, [0, 0], deque()))
+    branches, gates, cursors, pending = state
 
     def next_hypothesis():
         while pending:
@@ -186,8 +148,8 @@ def select_on_evidence(request):
     width = max(1, min(request.work_limit**2, 65536 // max(1, target.nbytes)))
     gate_width = min(request.work_limit**2, 256)
     while request.available():
-        new_branches = request.bank_operands(INTEGER, cursors[0], cursors[0] + width)
-        new_gates = request.bank_operands(BOOLEAN, cursors[1], cursors[1] + width)
+        new_branches = bank(INTEGER, cursors[0], cursors[0] + width)
+        new_gates = bank(BOOLEAN, cursors[1], cursors[1] + width)
         if not new_branches and not new_gates:
             hypothesis = next_hypothesis()
             if hypothesis is None:
@@ -245,24 +207,26 @@ def select_on_evidence(request):
             yield Discovery(hypotheses=() if hypothesis is None else (hypothesis,), work=max(1, work))
 
 
+def inverse_arithmetic(name, kind, operation, inverse, execute, *, paired=False,
+                       prepare=None, join=None, pullback=None):
+    """Declare direct and incremental matching for the same integer inverse."""
+    return Definition(name, (Argument(kind), Argument(kind)), kind, execute=execute, row_local=True,
+        prepare=prepare, join=join, pullback=pullback,
+        propose=partial(inverse_matches, name=name, kind=kind, operation=operation, inverse=inverse),
+        on_evidence=partial(additive_on_evidence, name=name, kind=kind, operation=operation,
+                            inverse=inverse, paired=paired))
+
+
 integer = PrimitivePlugin(
     "integer", types=(integer_type, *boolean.types),
     definitions=(
-        Definition("int.add", (Argument(INTEGER), Argument(INTEGER)), INTEGER,
-                   execute=partial(_binary, np.add), row_local=True, prepare=_literals,
-                   propose=partial(inverse_matches, name="int.add", kind=INTEGER, operation=np.add,
-                                   inverse=partial(_probes, "add")),
-                   on_evidence=partial(additive_on_evidence, name="int.add", kind=INTEGER,
-                                       operation=np.add, inverse=partial(_probes, "add")),
-                   join=lambda request: pair_matches(request,"int.add",INTEGER,np.add,
-                                                      lambda t,a:np.subtract(t,a,dtype=np.int32)),
+        inverse_arithmetic("int.add", INTEGER, np.add, partial(_probes, "add"),
+                   partial(_binary, np.add), prepare=_literals,
+                   join=lambda request: pair_matches(request, "int.add", INTEGER, np.add,
+                                                      lambda t, a: np.subtract(t, a, dtype=np.int32)),
                    pullback=partial(_inverse_pullback, np.add, partial(_probes, "add"))),
-        Definition("int.sub", (Argument(INTEGER), Argument(INTEGER)), INTEGER,
-                   execute=partial(_binary, np.subtract), row_local=True,
-                   propose=partial(inverse_matches, name="int.sub", kind=INTEGER, operation=np.subtract,
-                                   inverse=partial(_probes, "sub")),
-                   on_evidence=partial(additive_on_evidence, name="int.sub", kind=INTEGER,
-                                       operation=np.subtract, inverse=partial(_probes, "sub"), paired=True),
+        inverse_arithmetic("int.sub", INTEGER, np.subtract, partial(_probes, "sub"),
+                   partial(_binary, np.subtract), paired=True,
                    pullback=lambda req, operand, known: _inverse_pullback(np.subtract,
                        partial(_probes, "sub") if operand == 1 else lambda t, a: (np.add(t, a, dtype=np.int32),),
                        req, operand, known)),
@@ -275,7 +239,7 @@ integer = PrimitivePlugin(
         Definition("int.lt", (Argument(INTEGER), Argument(INTEGER)), BOOLEAN,
                    execute=partial(_binary, np.less), row_local=True),
         Definition("int.select", (Argument(BOOLEAN), Argument(INTEGER), Argument(INTEGER)), INTEGER,
-                   execute=_select, row_local=True, pullback=_select_pullback, propose=select_matches,
+                   execute=partial(conditional, dtype=np.int32), row_local=True, pullback=conditional_pullback, propose=select_on_evidence,
                    on_evidence=select_on_evidence),
     ),
 )

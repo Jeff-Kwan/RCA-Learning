@@ -84,7 +84,7 @@ class PairCompletionTests(TestCase):
 
     def test_conditional_matches_routes_and_whole_program_verification_checks_new_rows(self):
         from v9_py.src.primitives.boolean import BOOLEAN
-        from v9_py.src.primitives.integer import select_matches
+        from v9_py.src.primitives.integer import select_on_evidence
         task = task_for(lambda x: np.maximum(x[:, 0], x[:, 1]), 0)
         for mismatch in (False, True):
             current = replace(task, verification=replace(task.verification,
@@ -101,13 +101,45 @@ class PairCompletionTests(TestCase):
             for operand in (left, right, gate):
                 engine.observe(operand, current.fit.scope)
             request = engine.request(local, Hypothesis(engine.state.program, context))
-            matches = [event for event in select_matches(request) if event.hypotheses
+            matches = [event for event in select_on_evidence(request) if event.hypotheses
                        and event.hypotheses[0].structure.arguments == (gate, right, left)]
             self.assertEqual(len(matches), 1)
-            discovery, = engine.completed(matches[0], local)
+            discovery, = engine.resolve_results(matches, local)
             assessment, = engine.verify(discovery)
             self.assertEqual(current.objective.satisfied(assessment.rank), not mismatch)
             self.assertEqual(engine._improves(assessment), not mismatch)
+
+    def test_conditional_snapshot_and_live_join_match_exhaustive_routes(self):
+        from itertools import product
+        from v9_py.src.primitives.boolean import BOOLEAN
+        from v9_py.src.primitives.integer import select_on_evidence
+        from v9_py.src.representation import ObservationScope
+
+        engine = RCA(task_for(lambda x: np.maximum(x[:, 0], x[:, 1]), 0))
+        engine.run()
+        engine.budget.limits = Budget(work=100)
+        fit = engine.task.fit
+        scope = ObservationScope(fit.scope.partition, (8, 2, 0, 1, 3, 4, 5, 6, 7))
+        source = Input(engine.task.input_type)
+        a, b = (Application("seq2.read", (source, Value(INTEGER, i)), INTEGER) for i in (0, 1))
+        alias = Application("int.add", (b, Value(INTEGER, 0)), INTEGER)
+        terms = (a, b, alias, Value(INTEGER, 0))
+        gate = Application("int.lt", (a, b), BOOLEAN)
+        gates = (Value(BOOLEAN, False), gate, Value(BOOLEAN, True), Application("int.lt", (b, a), BOOLEAN))
+        values = {term: engine.observe(term, scope).values for term in (*terms, *gates)}
+        context = Context(0)
+        requirement = engine.derive_requirement(context, scope)
+        expected = {args for args in product(gates, terms, terms)
+                    if np.array_equal(np.where(*(values[term] for term in args)), requirement.target)}
+        self.assertTrue(any(alias in args for args in expected))
+        for live in (False, True):
+            request = engine.request(requirement, Hypothesis(engine.state.program, context), bank=live)
+            results = [
+                hypothesis.structure.arguments
+                for event in select_on_evidence(replace(request, work_limit=2))
+                for hypothesis in event.hypotheses
+            ]
+            self.assertCountEqual(results, expected)
 
     def test_pair_discovery_and_analytical_fitting_cooperate(self):
         x=Input(REAL)
@@ -153,7 +185,7 @@ class PairCompletionTests(TestCase):
         list(method())
         self.assertEqual(len(pairs['recipes']),(old_size+1)**2)
         self.assertEqual(len(pairs['recipes'])-count,2*old_size+1)
-        assessed=[a for d in discoveries for completed in engine.completed(d,requirement) for a in engine.verify(completed)]
+        assessed=[a for d in discoveries for completed in engine.resolve_results((d,),requirement) for a in engine.verify(completed)]
         self.assertTrue(any(a.rank[0]!=0 for a in assessed))
         self.assertTrue(all(a.scope==task.verification.scope for a in assessed))
 

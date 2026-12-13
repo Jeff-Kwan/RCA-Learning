@@ -18,6 +18,7 @@ class KnowledgeUse:
     improvements: int = 0
     expenditure: int = 0
     retrieval_cpu_seconds: float = 0.
+    last_trial: int = 0
 
     def credit(self, task, revision):
         if (task, revision) in self.contributions:
@@ -50,6 +51,7 @@ class Language:
     support: dict = field(default_factory=dict)
     witness_revision: int = 0
     abstraction_coverage: dict[TypeRef, int] = field(default_factory=dict)
+    task_index: int = 1
     _definitions: dict = field(default_factory=dict, init=False, repr=False, compare=False)
     _types: dict = field(default_factory=dict, init=False, repr=False, compare=False)
     _type_source: tuple | None = field(default=None, init=False, repr=False, compare=False)
@@ -90,6 +92,7 @@ class Language:
             result.support = inherited.support.copy()
             result.abstraction_coverage = inherited.abstraction_coverage.copy()
             result.usage = {name: use.fork() for name, use in inherited.usage.items()}
+            result.task_index = inherited.task_index + 1
         return result
 
     def remember_witness(self, key, witness, capacity):

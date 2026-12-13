@@ -14,7 +14,7 @@ Each condition ran three times. The power task learned the same expression on sh
 
 The affine curriculum learned three slope/intercept pairs in separate runs that terminated immediately on satisfaction. Abstraction subsequently recovered the relation that the intercept equals the slope plus three. Its net immediate compression was negative, from −2 units on three witnesses to −1 on four. The separate next task transferred the definition and used it in the final verified program in every abstract-only and full-inheritance trial. All four inheritance conditions reached verification MSE 0.003125. The executable with the acquired relation used three description units. Fresh and concrete-only used four. Median CPU to the final verified incumbent in that transfer task was 1.800 ms for abstract-only, 4.196 ms for full inheritance, 1.134 ms for fresh, and 1.556 ms for concrete-only.
 
-[Targeted protocol in Git history](../../v9_py/runs/README.md#historical-artifacts) · [Per-trial telemetry in Git history](../../v9_py/runs/README.md#historical-artifacts)
+[Targeted protocol in Git history](rca-run-index.md#historical-artifacts) · [Per-trial telemetry in Git history](rca-run-index.md#historical-artifacts)
 
 ## Original synthetic protocol
 
@@ -32,4 +32,4 @@ The first development checkpoint missed one output. A later full trial with eage
 
 The fast suite passed all 174 tests, including independent provenance, relational identity, support growth, concrete transfer, and semantic resolution after retirement.
 
-[Benchmark summary and use accounting in Git history](../../v9_py/runs/README.md#historical-artifacts) · [Saved pre-change run in Git history](../../v9_py/runs/README.md#historical-artifacts)
+[Benchmark summary and use accounting in Git history](rca-run-index.md#historical-artifacts) · [Saved pre-change run in Git history](rca-run-index.md#historical-artifacts)

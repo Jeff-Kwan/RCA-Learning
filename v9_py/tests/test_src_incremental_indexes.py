@@ -128,14 +128,14 @@ class IncrementalIndexTests(TestCase):
         fit = engine.observe(x, engine.task.fit.scope)
         engine.observe(x, engine.task.verification.scope)
         cache = engine._behaviors
-        self.assertFalse(cache._records)
+        self.assertFalse(cache._snapshots)
         first = cache.records(engine.task.fit.scope, engine.task.fit)
         self.assertIs(first[0].evidence[0], fit)
         engine.observe(Value(REAL, 2.), engine.task.fit.scope)
         second = cache.records(engine.task.fit.scope, engine.task.fit)
         self.assertEqual(len(second), 2)
         self.assertIs(first[0], second[0])
-        self.assertNotIn((engine.task.verification.scope, engine.task.verification), cache._records)
+        self.assertNotIn((engine.task.verification.scope, engine.task.verification), cache._snapshots)
         del cache[engine.computation.structural_key(x), engine.task.fit.scope, engine.task.fit]
         self.assertEqual(len(cache.records(engine.task.fit.scope, engine.task.fit)), 1)
 
@@ -172,20 +172,22 @@ class IncrementalIndexTests(TestCase):
         np.testing.assert_array_equal(new.values, [49., 49.])
 
     def test_attachment_keeps_current_discoveries_and_only_revises_eligible_contexts(self):
-        from v9_py.src.representation import Discovery, Hypothesis, ProgramModification
+        from v9_py.src.representation import Discovery, Hypothesis, Investigation, ProgramModification
         engine = RCA(replace(squaring_task(), budget=Budget(work=0)))
         engine.run()
         root, local = Context(0), Context(0, (1,))
         term = Input(REAL)
         discovery = Discovery(hypotheses=(Hypothesis(term, root), Hypothesis(term, local)),
             modifications=(ProgramModification(root, term), ProgramModification(local, term)))
-        self.assertIs(engine.attach_root(discovery), discovery)
+        ordinary = Investigation("explore", root)
+        pending = Investigation("complete", Hypothesis(term, local))
+        self.assertIs(engine.attach_investigation(discovery, ordinary), discovery)
         engine.state.revision = 1
-        updated = engine.attach_root(discovery)
+        updated = engine.attach_investigation(discovery, ordinary)
         self.assertEqual([h.context.revision for h in updated.hypotheses], [1, 0])
         self.assertEqual([m.context.revision for m in updated.modifications], [1, 0])
-        self.assertIs(engine.attach_root(updated), updated)
-        contextual = engine.attach_root(updated, contextual=True)
+        self.assertIs(engine.attach_investigation(updated, ordinary), updated)
+        contextual = engine.attach_investigation(updated, pending)
         self.assertEqual([h.context.revision for h in contextual.hypotheses], [1, 1])
 
     def test_binding_shares_unchanged_and_repeated_subtrees(self):

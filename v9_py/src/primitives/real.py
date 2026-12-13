@@ -1,11 +1,13 @@
 """Finite real scalars, row-aligned real observations, and multiplication."""
 
+from functools import partial
+
 import numpy as np
 
 from ..plugins import Argument, Definition, Invocation, ParameterRelation, PrimitivePlugin, TypeDefinition
 from ..representation import Application, Behavior, Discovery, Hypothesis, LanguageModification, Pullback, Slot, Value, Witness
-from .boolean import BOOLEAN, BooleanLossRequirement
-from .matching import InverseRequirement, conditional, branch_pullback, pair_matches
+from .boolean import BOOLEAN, conditional_pullback
+from .matching import conditional, pair_matches
 
 REAL = "real"
 
@@ -147,22 +149,6 @@ def _propose_affine(request):
             yield Discovery(hypotheses=(Hypothesis(term, request.hypothesis.context),))
 
 
-def _choose(invocation):
-    return conditional(invocation, np.float64)
-
-
-def _choice_pullback(requirement, operand, known):
-    if operand != 0:
-        return branch_pullback(requirement, operand, known)
-    if not getattr(requirement, "row_local", False):
-        branches = known[1].values, known[2].values
-        replay = lambda gate, branches: np.where(gate, *branches)
-        return Pullback(InverseRequirement(requirement, branches, replay, BOOLEAN, 0), "loss")
-    false_loss = requirement.loss(known[2].values)
-    true_loss = requirement.loss(known[1].values)
-    return Pullback(BooleanLossRequirement(requirement.scope, false_loss, true_loss), "loss")
-
-
 def _related_parameters(definition, witnesses, computation):
     """Compress affine coefficients with a shared offset, validated by reconstruction."""
     term = definition.schema
@@ -203,7 +189,7 @@ real = PrimitivePlugin(
 
 real_choice = PrimitivePlugin("real_choice", definitions=(
     Definition("choose_real", (Argument(BOOLEAN), Argument(REAL), Argument(REAL)), REAL,
-               execute=_choose, row_local=True, pullback=_choice_pullback),
+               execute=partial(conditional, dtype=np.float64), row_local=True, pullback=conditional_pullback),
 ))
 
 

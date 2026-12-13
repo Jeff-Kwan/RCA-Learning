@@ -22,4 +22,4 @@ The active learner exercised packed Boolean matching, vectorized integer constru
 
 Each measurement is one fresh serial trial on the same host with one computational thread. Both MNIST implementations used the same seed-59 data split and operation-cost file. Reference2 used its validation-selected protected checkpoint. The active learner used its final verified incumbent. Reference2 retains specialized exact search and staged comparative verification, so the measurements compare the shipped learning pipelines as a whole. All 189 fast tests passed before the commit.
 
-[Machine-readable comparison, partition metrics, and source fingerprints](comparison.json)
+[Machine-readable comparison, partition metrics, and source fingerprints](../../v9_py/runs/reference2-head-to-head/comparison.json)

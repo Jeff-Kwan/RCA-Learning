@@ -27,3 +27,13 @@ class LossComparison:
     def reject(self):
         lower = self.objective.rank(self.losses, self.description, self.execution)
         return self.incumbent is not None and lower >= self.incumbent
+
+
+def compare_losses(objective, size, incumbent, description, execution):
+    """Start comparative verification under the nonnegative-loss lower bound."""
+    return LossComparison(objective, size, incumbent, description, execution)
+
+
+def fitting_rank(requirement, behavior):
+    """Rank predictive evidence before adding program costs."""
+    return requirement.rank(requirement.loss(behavior.values), 0., 0.)

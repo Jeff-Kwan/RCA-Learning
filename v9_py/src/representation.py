@@ -184,6 +184,7 @@ class Discovery:
     status: Literal["pending", "exhausted"] = "pending"
     work: int = 1  # Mathematical probes represented by this result, including unsuccessful work.
     priority_evidence: RequirementEvidence | None = None
+    concrete_source: Hashable | None = None  # Run-local origin of an inherited concrete trial.
 
     def __post_init__(self):
         if not isinstance(self.work, int) or self.work < 1:

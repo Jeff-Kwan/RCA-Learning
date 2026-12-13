@@ -149,9 +149,9 @@ class LifecycleProgressTests(TestCase):
                 yield "matching", Investigation("complete", Context(state.revision), evidence_method="not")
 
         class Trace(RCA):
-            def enqueue_verification(self, discovery, change, source):
+            def enqueue_verification(self, change, evidence, history, source):
                 callbacks.append(("publication", self.agenda.services))
-                return super().enqueue_verification(discovery, change, source)
+                return super().enqueue_verification(change, evidence, history, source)
 
         primitive = replace(boolean.definitions[0], on_evidence=match)
         plugin = replace(boolean, definitions=(primitive,))

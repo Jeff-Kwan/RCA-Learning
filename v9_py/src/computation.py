@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Hashable, Mapping, Sequence
+from collections.abc import Callable, Hashable, Mapping, Sequence
 from operator import index as integer_index
 from dataclasses import dataclass
 
@@ -58,6 +58,14 @@ class Computation:
         return (self.structural_key(definition.schema), definition.inputs,
                 tuple((self.structural_key(relation.slot), relation.sources, relation.identity)
                       for relation in definition.relations))
+
+    @staticmethod
+    def witness_instance(definition, witness):
+        mapping = dict(witness.bindings)
+        formals = range(len(definition.inputs))
+        if len(mapping) != len(witness.bindings) or set(mapping) != set(formals):
+            raise ValueError("Witness bindings must name every formal exactly once")
+        return Application(definition.name, tuple(mapping[index] for index in formals), definition.output)
 
     def row_local(self, term: Term) -> bool:
         """Prove row-wise execution from declarations, including acquired bodies."""
@@ -460,6 +468,14 @@ class Computation:
             behavior = self._evaluate(root, observations, size, {path: override}, cache=cache)
             return requirement.loss(behavior.values)
 
+        def substitution_loss(term):
+            program = self.substitute(root, path, term)
+            return requirement.loss(self.evaluate(program, observations, cache=cache).values)
+
+        row_local_context = self.row_local(root)
+        def needs_substitution(term):
+            return not row_local_context or not self.row_local(term)
+
         specialized = requirement
         guarantee = "loss"
         node = root
@@ -497,7 +513,8 @@ class Computation:
             guarantee = pulled.guarantee if guarantee == "loss" else "surrogate"
             node = node.arguments[index]
         specialization = None if specialized is None else Pullback(specialized, guarantee)
-        return ContextualRequirement(observations.scope, selected.type, loss, specialization, requirement)
+        return ContextualRequirement(observations.scope, selected.type, loss, specialization,
+                                     requirement, substitution_loss, needs_substitution)
 
 
 @dataclass(frozen=True, slots=True)
@@ -507,21 +524,35 @@ class ContextualRequirement:
     evaluator: object
     specialization: Pullback | None = None
     parent: Requirement | None = None
+    substitution_evaluator: Callable[[Term], object] | None = None
+    needs_substitution: Callable[[Term], bool] | None = None
 
     def rank(self, loss, description_cost, execution_cost):
         return self.parent.rank(loss, description_cost, execution_cost)
 
     def loss(self, outputs):
+        """Evaluate loss under an aligned behavioral intervention."""
         return self.evaluator(outputs)
 
+    def loss_of(self, behavior):
+        """Evaluate a candidate term under the actual context and fitting scope."""
+        if behavior.scope != self.scope or behavior.structure.type != self.output_type:
+            raise ValueError("Contextual loss requires an aligned candidate")
+        if self.needs_substitution is not None and self.needs_substitution(behavior.structure):
+            return self.substitution_evaluator(behavior.structure)
+        return self.loss(behavior.values)
+
     def priority_rank(self, behavior):
-        if self.specialization is not None:
+        if self.specialization is not None and (
+                self.needs_substitution is None or not self.needs_substitution(behavior.structure)):
             local = self.specialization.requirement
             method = getattr(local, "priority_rank", None)
             if method is not None and behavior.scope == local.scope:
                 return method(behavior)
         if callable(getattr(self.parent, "priority_rank", None)):
-            return self.rank(self.loss(behavior.values), 0., 0.)
+            if behavior.scope == self.scope:
+                return self.rank(self.loss_of(behavior), 0., 0.)
+        return None
 
     def evidence_key(self):
         if self.specialization is not None:

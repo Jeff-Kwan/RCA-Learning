@@ -26,7 +26,6 @@ class LearningPolicies:
     concrete_capacity = 12
     concrete_activations = 1
     active_definitions = 3
-    trial_expenditure = 12
     trial_work_per_task = 4
 
     def __init__(self, *, service_width: int = 1, observation_rows: int | None = None, capability_work: int = 64,
@@ -50,8 +49,9 @@ class LearningPolicies:
         context = Context(state.revision)
         yield "ordinary", Investigation("explore", context,
             revision=(context, state.language.revision, state.frontier.revision))
-        if state.inherited_terms:
-            yield ("retrieve", None), Investigation("retrieve", state.inherited_terms)
+        if state.inherited_concrete:
+            seeds = tuple(item.witness.structure for item in state.inherited_concrete.values())
+            yield ("retrieve", None), Investigation("retrieve", seeds)
         computation = state.frontier.computation
         identity = computation, state.program, state.revision
         if identity != self._site_identity:
@@ -101,8 +101,7 @@ class LearningPolicies:
                 use = state.language.usage.get(definition.name)
                 if use is None or not use.improvements:
                     if (definition.output not in self._site_types
-                            or state.retrieval_work.get(definition.name, 0) >= self.trial_work_per_task
-                            or use is not None and use.expenditure >= self.trial_expenditure):
+                            or state.retrieval_work.get(definition.name, 0) >= self.trial_work_per_task):
                         continue
                 sizes = tuple(len(state.frontier.buckets.get(arg.type, ())) for arg in definition.inputs
                               if arg.role == "operand")
@@ -148,8 +147,7 @@ class LearningPolicies:
             return unserved
         rates = [item.benefit / max(1, item.expenditure) for item in opportunities]
         scale = max(rates, default=0.)
-        clock = max((item.last_service for item in opportunities), default=-1) + 1
-        return max(opportunities, key=lambda item: (clock - item.last_service) * (
+        return max(opportunities, key=lambda item: (service - item.last_service) * (
             1 + (item.benefit / max(1, item.expenditure) / scale if scale else 0)), default=None)
 
     def observation_scope(self, investigation: Investigation, state: LearningState,
@@ -178,12 +176,12 @@ class LearningPolicies:
         return min(range(len(candidates)), key=lambda i: (
             candidates[i].rank is None, candidates[i].rank))
 
-    def verification_group(self, groups, promising, revision, services):
+    def verification_group(self, groups, revision, services):
         """Favor groups with a comparable fitting improvement, reserving FIFO turns."""
         first = next(iter(groups))
         if (services + 1) % self.verification_fifo_period == 0:
             return first
-        return next((group for group in groups if group in promising and group[0].revision == revision), first)
+        return next((key for key, group in groups.items() if key[0].revision == revision and group.promising), first)
 
     def continue_investigation(self, investigation: Investigation, state: LearningState, task: Task,
                                assessments: tuple[Assessment, ...]) -> bool:
@@ -222,19 +220,26 @@ class LearningPolicies:
                 and (len(definition.inputs) < len(definition.schema.arguments)
                      or any(not isinstance(arg, Slot) for arg in definition.schema.arguments)))
 
-    def retained_definitions(self, state: LearningState) -> tuple[str, ...]:
-        """Keep productive knowledge and reserve a slot for untested definitions."""
+    def retained_definitions(self, state: LearningState, *, new_task=False) -> tuple[str, ...]:
+        """Keep productive knowledge and give older compatible trials another turn."""
         proven, trial = [], []
-        for definition in state.language.definitions():
-            if definition.schema is None:
+        language = state.language
+        sites = {term.type for _, term in state.frontier.computation.occurrences(state.program)} if new_task else None
+        for definition in language.acquired:
+            if not new_task and language.retained is not None and definition.name not in language.retained:
                 continue
-            use = state.language.usage.get(definition.name)
+            use = language.usage.get(definition.name)
             if use is None or not use.improvements:
-                if use is None or use.expenditure < self.trial_expenditure:
+                if sites is None or definition.output in sites:
                     trial.append(definition.name)
             else:
                 proven.append(definition.name)
-        proven.sort(key=lambda name: self.knowledge_priority(state.language.usage[name]), reverse=True)
+        proven.sort(key=lambda name: self.knowledge_priority(language.usage[name]), reverse=True)
+        if new_task:
+            def age(name):
+                use = language.usage.get(name)
+                return (0, 0) if use is None else (use.last_trial, use.expenditure)
+            trial = sorted(trial, key=age, reverse=True)
         limit = max(0, self.active_definitions - bool(trial))
         return tuple(proven[:limit] + trial[-1:]) if self.active_definitions else ()
 

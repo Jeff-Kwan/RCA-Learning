@@ -4,7 +4,7 @@ from dataclasses import dataclass, replace
 
 import numpy as np
 
-from .comparison import LossComparison
+from .comparison import compare_losses, fitting_rank
 
 from ..primitives.boolean import BOOLEAN, row_count
 from ..representation import ObservationScope, Observations, Rank, TypeRef
@@ -35,13 +35,11 @@ class ExactBooleanRequirement:
     def satisfied(self, behavior):
         return not np.any(self.loss(behavior.values))
 
-    def priority_rank(self, behavior):
-        return self.rank(self.loss(behavior.values), 0., 0.)
+    priority_rank = fitting_rank
 
 
 class ExactBoolean:
-    def comparison(self, size, incumbent, description, execution):
-        return LossComparison(self, size, incumbent, description, execution)
+    comparison = compare_losses
 
     def discrepancy(self, behavior):
         if behavior.structure.type != BOOLEAN:

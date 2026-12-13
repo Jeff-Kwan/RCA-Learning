@@ -135,6 +135,9 @@ class Telemetry:
     def admitted(self):
         self._counts['admissions'] += 1
 
+    def witness_instance_proposed(self):
+        self._counts['witness_instance_proposals'] += 1
+
     @staticmethod
     def _usage_totals(use):
         return use.activations, use.cpu_seconds, use.improvements, use.expenditure, use.retrieval_cpu_seconds
@@ -192,7 +195,8 @@ class Telemetry:
                          'staged_invalid': self._counts['staged_invalid']},
             'language': {**{key: self._counts[key] for key in (
                 'abstraction_proposals', 'invalid_abstractions', 'valid_abstraction_assessments',
-                'utility_rejections', 'other_policy_rejections', 'admissions')}, 'usage': usage,
+                'utility_rejections', 'other_policy_rejections', 'admissions',
+                'witness_instance_proposals')}, 'usage': usage,
                 'concrete': {'selected_terms': len(self._initial_concrete),
                              'activated_terms': 0 if state is None else len(state.activated_concrete), **concrete},
                 'task_identity': engine._task_identity},

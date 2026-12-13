@@ -7,8 +7,7 @@ import numpy as np
 
 from ..plugins import Argument, Definition, PrimitivePlugin, TypeDefinition
 from ..representation import Application, Behavior, Discovery, Hypothesis, Input, Slot, Value
-from .integer import INTEGER, integer_type, prepare_scalar_pairs, valid_integer, _probes
-from .matching import additive_on_evidence, inverse_matches
+from .integer import INTEGER, integer_type, inverse_arithmetic, prepare_scalar_pairs, valid_integer, _probes
 
 # Saved protocol proposal domains. Legality accepts all in-bounds windows and
 # all int32 shifts; these finite enumerations do not change operation semantics.
@@ -123,17 +122,9 @@ def _sequence(width):
                        admissible=window_admissible, enumerate_arguments=windows),
             Definition(f"{prefix}.shift", (Argument(kind), Argument(INTEGER, "parameter")), kind,
                        execute=shift, row_local=True, enumerate_arguments=shifts),
-            Definition(f"{prefix}.sub", (Argument(kind), Argument(kind)), kind,
-                       execute=lambda call: np.subtract(values(call, 0), values(call, 1)), row_local=True,
-                       propose=partial(inverse_matches, name=f"{prefix}.sub", kind=kind,
-                                       operation=np.subtract, inverse=partial(_probes, "sub")),
-                       on_evidence=partial(additive_on_evidence, name=f"{prefix}.sub", kind=kind,
-                                           operation=np.subtract, inverse=partial(_probes, "sub"))),
-            Definition(f"{prefix}.add", (Argument(kind), Argument(kind)), kind,
-                       execute=lambda call: np.add(values(call, 0), values(call, 1)), row_local=True,
-                       propose=partial(inverse_matches, name=f"{prefix}.add", kind=kind,
-                                       operation=np.add, inverse=partial(_probes, "add")),
-                       on_evidence=partial(additive_on_evidence, name=f"{prefix}.add", kind=kind,
-                                           operation=np.add, inverse=partial(_probes, "add"))),
+            inverse_arithmetic(f"{prefix}.sub", kind, np.subtract, partial(_probes, "sub"),
+                               lambda call: np.subtract(values(call, 0), values(call, 1))),
+            inverse_arithmetic(f"{prefix}.add", kind, np.add, partial(_probes, "add"),
+                               lambda call: np.add(values(call, 0), values(call, 1))),
         ),
     )

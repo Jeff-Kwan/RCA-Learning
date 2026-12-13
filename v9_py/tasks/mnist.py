@@ -183,7 +183,7 @@ def warmup(costs):
     metrics(predict(engine.computation, state.program, images), targets)
 
 
-def fit(dataset, output, cpu_seconds=30, *, key_docking=False, local_extensions=False, rectangles=True,
+def fit(dataset, output, cpu_seconds=30, *, seed=SEED, key_docking=False, local_extensions=False, rectangles=True,
         pilot_candidates=False):
     output.mkdir(parents=True, exist_ok=False)
     cost_bytes = Path(__file__).with_name("mnist-costs.json").read_bytes()
@@ -192,7 +192,7 @@ def fit(dataset, output, cpu_seconds=30, *, key_docking=False, local_extensions=
     wall_start, cpu_start = perf_counter(), process_time()
     images = read_idx(dataset / "train-images-idx3-ubyte.gz", (60_000, SIDE, SIDE))
     labels = read_idx(dataset / "train-labels-idx1-ubyte.gz", (60_000,))
-    order = np.random.default_rng(SEED).permutation(len(labels))
+    order = np.random.default_rng(seed).permutation(len(labels))
     parts = np.split(order, (48_000, 54_000))
     one_hot = np.eye(CLASSES, dtype=np.float32)
     xs = tuple(images[rows] for rows in parts)
@@ -224,7 +224,7 @@ def fit(dataset, output, cpu_seconds=30, *, key_docking=False, local_extensions=
         initial = predict(engine.computation, task.initial_program, x)
         results[name] = {"rows": len(y), "initial": metrics(initial, y), "final": metrics(fitted, y)}
     report = {
-        "format": FORMAT, "seed": SEED, "cpu_budget": cpu_seconds, "key_docking": key_docking,
+        "format": FORMAT, "seed": seed, "cpu_budget": cpu_seconds, "key_docking": key_docking,
         "local_extensions": local_extensions, "rectangles": rectangles,
         "pilot_candidates": pilot_candidates,
         "cpu_seconds": elapsed_cpu, "wall_seconds": elapsed_wall,
@@ -255,13 +255,14 @@ def main():
     parser.add_argument("--data", type=Path, required=True, help="directory containing the four IDX gzip files")
     parser.add_argument("--output", type=Path, required=True, help="new directory for model and measurements")
     parser.add_argument("--cpu-seconds", type=int, choices=(30, 60, 120), default=30)
+    parser.add_argument("--seed", type=int, default=SEED, help="seed for the training partition permutation")
     parser.add_argument("--key-docking", action="store_true", help="enable experimental lookup-key proposals")
     parser.add_argument("--local-extensions", action=argparse.BooleanOptionalAction, default=False,
                         help="also fit score corrections at compatible local occurrences")
     parser.add_argument("--rectangles", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--pilot-candidates", action=argparse.BooleanOptionalAction, default=False)
     args = parser.parse_args()
-    fit(args.data, args.output, args.cpu_seconds, key_docking=args.key_docking,
+    fit(args.data, args.output, args.cpu_seconds, seed=args.seed, key_docking=args.key_docking,
         local_extensions=args.local_extensions, rectangles=args.rectangles, pilot_candidates=args.pilot_candidates)
 
 

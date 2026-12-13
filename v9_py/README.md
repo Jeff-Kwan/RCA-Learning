@@ -1,9 +1,9 @@
 # RCA learner
 
 
-The [frozen reference2 snapshot](reference2/README.md) and its [three-trial baseline](runs/reference2-baseline/README.md) define the current benchmark standard.
+The [frozen reference2 snapshot](reference2/README.md) and its [three-trial baseline](../docs/reports/rca-reference2-baseline.md) define the current benchmark standard.
 
-The [saved run index](runs/README.md) points to the latest synthetic and MNIST validation and their comparison data.
+The [saved run index](../docs/reports/rca-run-index.md) points to the latest synthetic and MNIST validation and their comparison data.
 
 ## Rebuild example
 
@@ -27,6 +27,10 @@ The squaring task uses seed 59 with 64 rows per partition and additive Gaussian 
 | Development and termination | Keep the best verified improvement and increment the program revision on commitment. Offer one investigation phase at a time, check the budget before spending work, and stop on verified success. [Assessment and commitment](reference2/workflow.py#L241) · [Service accounting](reference2/workflow.py#L283) · [Exact offers and stopping](reference2/learner.py#L513) |
 
 The rebuild now supports progressive typed composition, contextual replacement, declared parameter enumeration and fitting, Boolean complementary matching, reconstruction through the same completion path, and typed structural abstraction with verified witness bindings. Exact and approximate objectives use the same RCA lifecycle. No domain plugin is imported by the core.
+
+Resolution can enumerate an unattached computation with no predictive requirement. An explicit operand demand can fit a parameterized template with closed operands through the usual completion callbacks. Its recipe cursor is separate from ordinary construction. Candidate ranking can reuse aligned row-local behavior and declared pullbacks. Scope-dependent contextual operations can instead score a term by substituting and executing it inside the enclosing program.
+
+Acquired definitions remain in the semantic catalog. Task initialization selects a bounded active subset and gives dormant definitions another opportunity based on trial history. A validated witness binding can be offered in a retrieval trial and verified as a replacement at the matching program occurrence.
 
 The reuse task continues development after objective satisfaction until an acquired definition is used. It learns a reusable square and then predicts the fourth power with zero fitting and verification MSE. The default policy still treats objective satisfaction as sufficient stopping evidence.
 

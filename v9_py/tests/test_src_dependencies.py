@@ -19,6 +19,40 @@ class PendingOnly(LearningPolicies):
 
 
 class DependencyTests(TestCase):
+    def test_operand_demand_fits_a_template_of_a_different_output_type(self):
+        from v9_py.src.objectives.exact_boolean import ExactBoolean
+        from v9_py.src.objectives.squared_error import SquaredErrorRequirement
+        from v9_py.src.primitives.boolean import BOOLEAN, boolean
+
+        real_fitter = replace(real.definitions[1], propose=None)
+        positive = Definition("positive", (Argument(REAL),), BOOLEAN,
+            execute=lambda call: call.argument(0).values > 0, row_local=True)
+        language = (replace(real, definitions=(real_fitter,)),
+                    replace(boolean, definitions=(positive,)))
+        task = squaring_task()
+        x = np.array([-1., -.25, .25, 1.])
+        v = np.array([-.75, -.125, .125, .75])
+        fit = replace(task.fit, inputs=x, targets=2*x + 1 > 0)
+        verification = replace(task.verification, inputs=v, targets=2*v + 1 > 0)
+        task = replace(task, language=language, output_type=BOOLEAN, target_type=BOOLEAN, fit=fit,
+                       verification=verification, objective=ExactBoolean(), budget=Budget(work=12),
+                       initial_program=Application("positive", (Input(REAL),), BOOLEAN))
+
+        class Seed(RCA):
+            def initialize(self):
+                self.state = state = super().initialize()
+                sketch = Application("positive", (Slot(0, REAL, "operand"),), BOOLEAN)
+                demand = SquaredErrorRequirement(fit.scope, 2*x + 1)
+                self.defer(Hypothesis(sketch, Context(0), ((0, demand),)),
+                           self.derive_requirement(Context(0), fit.scope))
+                return state
+
+        engine = Seed(task, policies=PendingOnly())
+        state = engine.run()
+        self.assertTrue(task.objective.satisfied(state.rank))
+        self.assertEqual(state.program.arguments[0].definition, "affine")
+        self.assertFalse(state.frontier.recipes)
+
     def test_inadmissible_deferred_binding_is_charged_and_later_binding_commits(self):
         slot = Slot(0, REAL, "operand")
         partial = Application("constant_plus_one", (slot,), REAL)
@@ -237,7 +271,7 @@ class DependencyTests(TestCase):
                     requirement = self.derive_requirement(context, task.fit.scope)
                     request = self.request(requirement, Hypothesis(self.state.program, context))
                     for discovery in xor_matches(request):
-                        yield from self.completed(discovery, requirement)
+                        yield from self.resolve_results((discovery,), requirement)
                     yield from self.complete(Hypothesis(Value(BOOLEAN, True)), requirement)
                 else:
                     yield from super().investigate(investigation)
