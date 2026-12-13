@@ -21,4 +21,4 @@ python -m benchmarks.v8.mnist evaluate --arms full-cpu one-cpu full30 one30 evid
 python -m benchmarks.v8.figures --output /tmp/rca-v8-study
 ```
 
-The MNIST commands use the [verified IDX data](../mnist/README.md). For a smoke test pass `--smoke --arms full30` and use a separate output. CPU-controlled experiments have a separate wall ceiling to accommodate shared hosts. The exact development-study source snapshot and replay instructions are in the [development records](../../../results/v8/development/README.md). Generic native and fitting warmup is measured separately. The [frozen records](../../../results/v8/README.md) include the actual budget used and model hashes.
+The MNIST commands use the [verified IDX data](../mnist/README.md). For a smoke test pass `--smoke --arms full30` and use a separate output. CPU-controlled experiments have a separate wall ceiling to accommodate shared hosts. Exact development-study replay requires the original source snapshot under `results/v8/development/`. See the [v8 report](../../../docs/archive/V8.md) for the recorded budgets and measurements.

@@ -35,6 +35,14 @@ Total: **1,128 → 1,776 lines, +648**. Core modules: **954 → 1,477**. Primiti
 
 No task names, objective names, primitive names, concrete value types or payload layouts are tested by the meta learner. Specialized methods and their domain assumptions remain in plugins.
 
+## Reference2 behavior used by the initial example
+
+| Decision | Reference2 behavior used by the example |
+| --- | --- |
+| Construction | Enumerate typed operand bindings and try negation on the available Boolean operand. [Typed arguments](../../v9_py/reference2/frontier.py#L370) · [Boolean negation probe](../../v9_py/reference2/learner.py#L269) · [Primitive semantics](../../v9_py/reference2/representation.py#L115) |
+| Verification | Evaluate the complete program on separate observations. The Boolean objective ranks verified exactness first and uses the structural-unit charge from Reference2. The example has one verification partition and its declared execution charge is zero. [Whole-program scoring](../../v9_py/reference2/learner.py#L172) |
+| Development and termination | Keep the best verified improvement and increment the program revision on commitment. Offer one investigation phase at a time, check the budget before spending work, and stop on verified success. [Assessment and commitment](../../v9_py/reference2/workflow.py#L241) · [Service accounting](../../v9_py/reference2/workflow.py#L283) · [Exact offers and stopping](../../v9_py/reference2/learner.py#L513) |
+
 ## Measurements and checks
 
 Commands, run from `RCA Learning`:

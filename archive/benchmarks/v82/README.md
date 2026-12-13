@@ -1,6 +1,6 @@
 # RCA v8.2 benchmarks
 
-These commands reproduce the historical v8.2 study. Extract the [frozen v8.2 source](../../../results/v85/v82-source.zip) into a scratch checkout. The [report](../../../docs/archive/V82.md) explains the comparisons and which controls received supplied operands. Use the [v8.5 commands](../v85/README.md) for the maintained learner.
+These commands reproduce the historical v8.2 study. Extract the frozen v8.2 source from `results/v85/v82-source.zip` into a scratch checkout. The [report](../../../docs/archive/V82.md) explains the comparisons and which controls received supplied operands. Use the [v8.5 commands](../v85/README.md) for the maintained learner.
 
 ```sh
 rca_project="$PWD"
@@ -32,7 +32,7 @@ python -m benchmarks.v82.mnist train --output /tmp/rca-v82-study/mnist
 python -m benchmarks.v82.mnist train --arms single --cpu-seconds 60 --output /tmp/rca-v82-study/mnist-extended
 ```
 
-Use the [v8.1 reverse patch](../../../results/v82/v81_source_snapshot.patch) in a scratch copy for the older composition baseline and MNIST reference. It restores the measured v8.1 core without installing another production learner. Apply the [composition snapshot patch](../../../results/v82/composition_source_snapshot.patch) in a separate v8.2 scratch copy for exact B and cumulative-transfer source provenance. Both patches apply from the source root with `patch -p1`.
+Use the v8.1 reverse patch from `results/v82/v81_source_snapshot.patch` in a scratch copy for the older composition baseline and MNIST reference. It restores the measured v8.1 core without installing another production learner. Apply the composition snapshot patch from `results/v82/composition_source_snapshot.patch` in a separate v8.2 scratch copy for exact B and cumulative-transfer source provenance. Both patches apply from the source root with `patch -p1`.
 
 ```sh
 rca_root="$PWD"

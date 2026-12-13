@@ -28,7 +28,7 @@ Use fresh destinations or a scratch copy so the commands preserve frozen results
 
 ## Earlier versions
 
-The v5.9 through v7 commands use the [recovered source snapshots](../../../results/throughput/legacy/recovered-source/README.md), the archived partitions and the original wall allowances. Use `--score-only` for an already frozen training run.
+The v5.9 through v7 commands use the recovered source snapshots under `results/throughput/legacy/recovered-source/`, the archived partitions and the original wall allowances. Use `--score-only` for an already frozen training run.
 
 ```sh
 for version in v59 v59-search v6 v61-original v61 v65 v7; do
@@ -59,4 +59,4 @@ done
 python -m benchmarks.v7.inversion --output "$root/legacy/v7-inversion"
 ```
 
-The v5.5 directory supplies its standalone source zip and exact Boolean task. Portable execution uses archived models and the current native runtime. The [report](../../../docs/THROUGHPUT.md) gives the protocols and [results](../../../results/throughput/README.md) index the measurements.
+The v5.5 directory supplies its standalone source zip and exact Boolean task. Portable execution uses archived models and the current native runtime. See the [throughput report](../../../docs/archive/THROUGHPUT.md) for protocols and measurements.

@@ -1,6 +1,6 @@
 # MNIST inference example
 
-[images.npy](images.npy) contains eight uint8 images from the validation partition. Run the [frozen v8 program](../../../results/v8/mnist/full60/model.json) or the older v6 image programs from the repository root.
+[images.npy](images.npy) contains eight uint8 images from the validation partition. Supply the indicated local models and run these commands from the [archive directory](../../README.md).
 
 ```sh
 python -m rca predict results/v8/mnist/full60/model.json examples/mnist/images.npy /tmp/rca-v8.npy

@@ -1,6 +1,6 @@
 # RCA v8.1 benchmarks
 
-For exact v8.1 measurements, restore the [final-v8.1 core snapshot](../../../results/v82/v81_source_snapshot.patch) in a scratch copy. The v8.2 experiments also reuse the structural and trajectory harnesses.
+For exact v8.1 measurements, restore the final-v8.1 core snapshot from `results/v82/v81_source_snapshot.patch` in a scratch copy. The v8.2 experiments also reuse the structural and trajectory harnesses.
 
 Run from the repository root with the [research dependencies](../../requirements.txt). The [v8.1 report](../../../docs/archive/V81.md) describes the protocols. Use fresh directories when repeating a study.
 
@@ -29,7 +29,7 @@ python -m benchmarks.v81.figures --output /tmp/rca-v81-study
 
 ## Exact final-v8 baseline replay
 
-Use a scratch directory. The patch restores the final-v8 sources from the active v8.1 sources and the benchmark commands use the same data, costs and frozen protocol. The exact source digests are in the [v8 activation baseline protocol](../../../results/v81/activation_v8_protocol.json).
+Use a scratch directory. The patch restores the final-v8 sources from the active v8.1 sources and the benchmark commands use the same data, costs and frozen protocol. The exact source digests are in the original protocol file at `results/v81/activation_v8_protocol.json`.
 
 ```sh
 rca_root="$PWD"
@@ -45,4 +45,4 @@ python "$rca_root/benchmarks/v81/mnist.py" train --arms v8-one --output /tmp/rca
 cd "$rca_root"
 ```
 
-The v8 patch is an archival reproduction artifact. v8.1 is the active learner. All program snapshots can run with the maintained native prediction command.
+Use the [archived native prediction command](../../README.md) to run these program snapshots.

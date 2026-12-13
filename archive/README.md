@@ -26,7 +26,7 @@ python -m rca predict examples/client.json examples/inputs.npy /tmp/rca-client.n
 
 The [v8.5 benchmarks](benchmarks/v85/README.md) cover construction, continuation, acquired language, consolidation, and longitudinal raw MNIST. The [MNIST tools](benchmarks/mnist/README.md) also provide the teacher-data and prediction interfaces.
 
-For benchmark replays, copy the contents of this directory to a scratch directory. Copy in the [MNIST data](../data/README.md) under `data/`. Some historical harnesses also require the original checkpoints, cost calibrations, or source snapshots under `results/`. Those inputs must be supplied separately for an exact replay.
+For benchmark replays, copy the contents of this directory to a scratch directory. Copy in the [MNIST IDX files](../v9_py/tasks/README.md#raw-mnist) under `data/`. Some historical harnesses also require the original checkpoints, cost calibrations, or source snapshots under `results/`. Those inputs must be supplied separately for an exact replay.
 
 ## Exact synthesis
 

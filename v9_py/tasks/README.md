@@ -1,6 +1,6 @@
 # Synthetic tasks on src.RCA
 
-From `RCA Learning`:
+Complete the [Python setup](../README.md#set-up-and-run) and run these commands from the repository root.
 
 ```sh
 python -B -m v9_py.tasks --panel all --exact-suite all
@@ -8,7 +8,7 @@ python -B -m v9_py.tasks --panel historical --exact-suite standalone --seed 401 
 python -B -m v9_py.tasks --panel historical --exact-suite overlap --seed 401 --max-batches 1
 ```
 
-The default full protocol contains 477 outputs. The generator preserves its seeds, target expressions, distributions, curriculum order and four observation partitions. Frozen Reference2 expressions generate labels only. All learning and prediction use `src.RCA` and the new primitive plugins.
+The full protocol defines 477 outputs. The generator preserves its seeds, target expressions, distributions, curriculum order and four observation partitions. Frozen Reference2 expressions generate labels only. All learning and prediction use `src.RCA` and the new primitive plugins.
 
 Fit observations supply construction evidence. Score and validation observations form the verification partition, weighted equally despite their different sizes. Held-out observations are evaluated only after training. The initial incumbent is false for Boolean output, zero for integer output, and the input for sequence output. The task uses the current structural cost model and exact-match objective.
 
@@ -24,21 +24,31 @@ Overlap outputs form one product-valued program with a shared frontier and one t
 
 Results default to a new `v9_py/runs/src-protocol-*.jsonl` file. `--output PATH` chooses a fresh file and never overwrites an existing one. Records use format `rca-src-synthetic-v1`, including exactness/error/loss on all four partitions, actual learner CPU and wall time, service/revision counts, the selected term, and acquired schemas. Timings exclude task generation, declaration and final evaluation. Product programs and their batch timings repeat across component records: aggregate CPU/wall once per `batch_id`, not once per output. These records are a new diagnostic format, not the retired learner's saved-model format.
 
-Exit status is nonzero if any requested output fails exactness on any partition, or if no tasks match. Failure still leaves the completed JSONL records available. A runnable protocol does not imply that the current learner solves all cases or matches historical runtime.
+Exit status is nonzero if any requested output fails exactness on any partition, or if no tasks match. Completed JSONL records remain available after a failed run.
 
 Each record now also contains the optional learner collector's `telemetry` summary. The runner enables it during training, so its overhead consumes the same declared budget. Like batch timings, this summary repeats across overlap outputs and should be counted once per `batch_id`. `telemetry.run.termination` records the actual engine exit branch; the existing `stop` field remains for compatibility. Accuracy, losses and held-out evaluation remain runner-owned and are computed after the collector finishes. No observation arrays or programs are embedded in telemetry traces.
 
 ## Raw MNIST
 
-Put the four original MNIST IDX gzip files in a local directory. The runner checks SHA-256 hashes and uses 48,000 fitting, 6,000 verification and 6,000 validation rows. The default permutation seed is 59. Use `--seed` to select another permutation with the same partition sizes. Validation and the official 10,000 test rows are only scored after training. RCA returns the final verified program.
+Download the four [original MNIST IDX gzip files](https://github.com/cvdfoundation/mnist/blob/master/README.md) into the ignored local data directory. Keep the files compressed and retain their original names.
+
+```sh
+mkdir -p data/mnist
+for file in train-images-idx3-ubyte.gz train-labels-idx1-ubyte.gz \
+            t10k-images-idx3-ubyte.gz t10k-labels-idx1-ubyte.gz; do
+  curl -fL "https://storage.googleapis.com/cvdf-datasets/mnist/$file" -o "data/mnist/$file" || exit 1
+done
+```
+
+The runner checks the [tracked SHA-256 digests](mnist.py#L31) and uses 48,000 fitting, 6,000 verification and 6,000 validation rows. The default permutation seed is 59. Use `--seed` to select another permutation with the same partition sizes. Validation and the official 10,000 test rows are only scored after training. RCA returns the final verified program.
 
 ```sh
 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMBA_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONHASHSEED=0 \
-  taskset -c 1 python -B -m v9_py.tasks.mnist --data /path/to/mnist \
+  python -B -m v9_py.tasks.mnist --data data/mnist \
   --cpu-seconds 30 --seed 59 --pilot-candidates --output v9_py/runs/mnist-src-30s
 ```
 
-Use `--cpu-seconds 60` or `--cpu-seconds 120` for a longer fresh run and choose a new output directory. The budget begins after a kernel warmup and charges training data loading and task setup. The wall guard is eight times the nominal CPU budget. Scoring and model writes follow the timed interval.
+For the second acceptance split, repeat the command with `--seed 60` and a new output directory. Use `--cpu-seconds 60` or `--cpu-seconds 120` for a longer fresh run and choose a new output directory. The budget begins after a kernel warmup and charges training data loading and task setup. The wall guard is eight times the nominal CPU budget. Scoring and model writes follow the timed interval.
 
 The initial class scores come from smoothed fitting-set frequencies. The score plugin screens pixel reads and rectangle sums in the same bounded batch, with up to eight quantile bins and a zero fallback. Shortlisted corrections refit on the fitting partition and RCA verifies the resulting program on the separate verification split. Use `--no-rectangles` for pixel-only features. Use `--local-extensions` to also fit corrections at compatible local score occurrences. Those fits use the current whole-program scores on the active fitting rows.
 
@@ -55,3 +65,5 @@ from v9_py.tasks.mnist import load_model, predict
 computation, program = load_model(Path("v9_py/runs/mnist-src-30s/model.json"))
 logits = predict(computation, program, images)  # uint8 array of shape (rows, 28, 28)
 ```
+
+For timing comparisons on Linux, prefix the training command with `taskset -c 1` when CPU 1 is available. See the [run report index](../../docs/reports/rca-run-index.md) for measured results.

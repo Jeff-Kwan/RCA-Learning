@@ -4,7 +4,7 @@ RCA v6 learns raw-pixel executable score programs using an independently verifie
 
 ## Run
 
-Put the four checksum-verified IDX gzip files in [data](../../../data/README.md) and install [the dependencies](../../requirements.txt). The full experiment reuses the archived ten-epoch MLP after verifying its checksum and split. If a compatible teacher is unavailable, the harness trains a fresh 784–64–10 MLP and accounts for it separately.
+Put the four [MNIST IDX gzip files](../../../v9_py/tasks/README.md#raw-mnist) in a local `data/` directory and install [the dependencies](../../requirements.txt). The full experiment reuses the archived ten-epoch MLP after verifying its checksum and split. If a compatible teacher is unavailable, the harness trains a fresh 784–64–10 MLP and accounts for it separately.
 
 ```sh
 bash benchmarks/mnist/reproduce.sh results/v6-reproduction data
